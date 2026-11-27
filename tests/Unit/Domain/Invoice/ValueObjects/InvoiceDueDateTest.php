@@ -146,4 +146,31 @@ final class InvoiceDueDateTest extends TestCase
             ),
         );
     }
+
+    #[Test]
+    public function counts_calendar_days_between_dates_in_different_zones(): void
+    {
+        // A due date read from the database in UTC, today taken at midnight in Prague
+        $dueDate = InvoiceDueDate::fromIssueDateAndDays(
+            new DateTimeImmutable(
+                '2024-01-01',
+                new DateTimeZone('UTC'),
+            ),
+            30,
+        );
+        $prague = new DateTimeZone('Europe/Prague');
+
+        $this->assertSame(
+            -1,
+            $dueDate->daysUntil(
+                new DateTimeImmutable('2024-02-01', $prague),
+            ),
+        );
+        $this->assertSame(
+            0,
+            $dueDate->daysUntil(
+                new DateTimeImmutable('2024-01-31', $prague),
+            ),
+        );
+    }
 }

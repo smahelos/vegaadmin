@@ -27,7 +27,7 @@ final class SendInvoiceRemindersHandler
         if ($daysBefore < 1 || $daysAfter < 1) {
             throw new InvalidArgumentException('Reminder offsets must be positive integers');
         }
-        $today = $this->clock->now();
+        $today = $this->clock->today();
         $counts = array_fill_keys(
             array_column(InvoiceReminderType::cases(), 'value'),
             0,

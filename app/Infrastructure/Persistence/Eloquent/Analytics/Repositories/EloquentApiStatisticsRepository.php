@@ -135,7 +135,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             $to,
             $contactIds,
         );
-        $today = $this->clock->now();
+        $today = $this->clock->today();
         $unpaid = array_map(static fn (InvoiceStatus $status): string => $status->value, InvoiceStatus::unpaid());
         $placeholders = implode(
             ', ',

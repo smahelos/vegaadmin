@@ -22,7 +22,7 @@ final class GetMonthlyRevenueHandler
 
         return $this->statistics->monthlyRevenue(
             $scope,
-            $filter->start($this->clock->now()),
+            $filter->start($this->clock->today()),
             $filter->to,
             $filter->contactIds,
         );

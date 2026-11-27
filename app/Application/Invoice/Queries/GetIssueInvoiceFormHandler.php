@@ -27,7 +27,7 @@ final class GetIssueInvoiceFormHandler
         if ($invoice->issue !== null) {
             throw new InvoiceIssuedException('An issued invoice cannot be issued again');
         }
-        $today = $this->clock->now();
+        $today = $this->clock->today();
 
         return new IssueInvoiceFormDTO(
             $this->invoiceService->nextNumber(

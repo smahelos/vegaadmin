@@ -21,6 +21,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserActivitySummary;
 use DateTimeImmutable;
+use DateTimeZone;
 
 final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterface
 {
@@ -170,10 +171,14 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
     {
         $query = Invoice::query();
         if ($since !== null) {
+            // Bindings are formatted without their zone, so the bound must be in the zone timestamps are stored in
+            $storedZone = new DateTimeZone(
+                config('app.timezone'),
+            );
             $query->where(
                 'created_at',
                 '>=',
-                $since,
+                $since->setTimezone($storedZone),
             );
         }
         $query->select('payment_currency');

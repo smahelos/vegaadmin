@@ -19,7 +19,7 @@ final class GetRevenueExpensesHandler
     public function handle(GetRevenueExpenses $query, ReadScope $scope): array
     {
         $filter = $query->filter;
-        $from = $filter->start($this->clock->now());
+        $from = $filter->start($this->clock->today());
         $revenue = $this->statistics->revenue(
             $scope,
             $from,

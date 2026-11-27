@@ -13,6 +13,7 @@ use App\Application\Invoice\Commands\SetInvoiceTemplate;
 use App\Application\Invoice\Commands\UpdateInvoice;
 use App\Application\Invoice\Contracts\TemporaryInvoiceStoreInterface;
 use App\Application\Invoice\DTO\InvoicePartySelection;
+use App\Application\Invoice\DTO\IssueInvoiceFormDTO;
 use App\Application\Invoice\Queries\GetGuestInvoicePdf;
 use App\Application\Invoice\Queries\GetInvoice;
 use App\Application\Invoice\Queries\GetInvoicePdf;
@@ -39,6 +40,7 @@ use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
+use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\Shared\Unit\Enums\Unit;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\Exceptions\PermissionDeniedException;
@@ -52,6 +54,8 @@ use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -59,6 +63,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\Support\BuildsInvoiceInput;
 use Tests\Support\BuildsParties;
+use Tests\Support\Fakes\Shared\FixedClock;
 use Tests\Support\RunsUseCases;
 use Tests\TestCase;
 
@@ -761,20 +766,49 @@ final class InvoiceUseCasesTest extends TestCase
         );
     }
 
+    #[Test]
+    public function the_issue_dialog_suggests_the_date_and_year_of_prague_after_its_midnight(): void
+    {
+        // 23:30 UTC on 31 December is already the new year in Prague
+        $this->app->instance(
+            ClockInterface::class,
+            new FixedClock(
+                new DateTimeImmutable(
+                    '2026-12-31 23:30',
+                    new DateTimeZone('UTC'),
+                ),
+            ),
+        );
+
+        $form = $this->issueForm($this->frontendUser());
+
+        $this->assertSame('20270001', $form->number->value);
+        $this->assertSame(
+            '2027-01-01',
+            $form->issueDate->format('Y-m-d'),
+        );
+    }
+
     private function suggestedNumber(User $user): string
+    {
+        $form = $this->issueForm($user);
+
+        return $form->number->value;
+    }
+
+    private function issueForm(User $user): IssueInvoiceFormDTO
     {
         $invoiceFactory = Invoice::factory();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create(['user_id' => $user->id]);
-        $form = $this->runAs(
+
+        return $this->runAs(
             $this->idOf($user),
             new GetIssueInvoiceForm(
                 $this->idOf($user),
                 InvoiceId::fromInt($draft->id),
             ),
         );
-
-        return $form->number->value;
     }
 
     private function search(?BusinessId $businessId): InvoiceSearch

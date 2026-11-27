@@ -24,7 +24,7 @@ final class SendInvoiceReminderHandler
         if ($invoice === null) {
             throw new InvoiceNotFoundException('Invoice not found');
         }
-        $days = $invoice->dueDate->daysUntil($this->clock->now());
+        $days = $invoice->dueDate->daysUntil($this->clock->today());
         foreach ($command->types as $type) {
             $this->sender->send(
                 $invoice,

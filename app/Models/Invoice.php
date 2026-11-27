@@ -132,28 +132,6 @@ class Invoice extends Model
         );
     }
 
-    /**
-     * Overdue is not stored: an unpaid invoice turns overdue the day after its due date.
-     *
-     * @return Attribute<bool, never>
-     */
-    protected function overdue(): Attribute
-    {
-        return Attribute::get(
-            function (): bool {
-                $status = $this->payment_status;
-                if ($status === null || !$status->isUnpaid() || $this->issue_date === null || $this->due_in === null) {
-                    return false;
-                }
-                $dueDate = InvoiceDueDate::fromIssueDateAndDays($this->issue_date->toDateTimeImmutable(), $this->due_in);
-
-                $today = CarbonImmutable::today();
-
-                return $dueDate->daysUntil($today->toDateTimeImmutable()) < 0;
-            },
-        );
-    }
-
     /*
     |--------------------------------------------------------------------------
     | SCOPES

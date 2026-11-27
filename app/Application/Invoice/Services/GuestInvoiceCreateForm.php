@@ -28,9 +28,9 @@ final class GuestInvoiceCreateForm
     {
         $paymentMethods = $this->paymentMethods->getAllForDropdown();
         // A guest has no numbering history: the first number of the current year (D-050, point 11)
-        $now = $this->clock->now();
+        $today = $this->clock->today();
         $number = InvoiceNumber::generateNext(
-            (int) $now->format('Y'),
+            (int) $today->format('Y'),
             null,
         );
 

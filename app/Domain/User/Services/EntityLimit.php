@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\User\Services;
 
-use App\Domain\Shared\Config\Contracts\Config;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\User\Contracts\LimitedEntityCounterInterface;
 use App\Domain\User\Contracts\RoleLimitReadRepositoryInterface;
@@ -17,7 +16,6 @@ use App\Domain\User\Exceptions\AmbiguousPlanRoleException;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
 use App\Domain\User\ValueObjects\UserId;
 use DateTimeImmutable;
-use DateTimeZone;
 
 /**
  * The one check of the plan limits (D-047): the owner's plan role sets the limit, the owner's records are the usage.
@@ -31,7 +29,6 @@ final class EntityLimit
         private readonly RoleLimitReadRepositoryInterface $roleLimits,
         private readonly LimitedEntityCounterInterface $counter,
         private readonly ClockInterface $clock,
-        private readonly Config $config,
     ) {}
 
     /**
@@ -124,12 +121,8 @@ final class EntityLimit
      */
     private function quotaWindowStart(UserId $owner): DateTimeImmutable
     {
-        $zone = new DateTimeZone(
-            (string) $this->config->get('app.schedule_timezone'),
-        );
-        $now = $this->clock->now();
-        $localNow = $now->setTimezone($zone);
-        $monthStart = $localNow->modify('midnight first day of this month');
+        $today = $this->clock->today();
+        $monthStart = $today->modify('first day of this month');
         $assigned = $this->userReads->planRoleAssignedAt($owner);
 
         if ($assigned === null || $assigned < $monthStart) {

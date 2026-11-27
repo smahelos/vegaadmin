@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Invoice\ValueObjects;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use InvalidArgumentException;
 
 /**
@@ -47,8 +48,18 @@ final readonly class InvoiceDueDate
      */
     public function daysUntil(DateTimeImmutable $day): int
     {
-        $start = $day->setTime(0, 0);
-        $interval = $start->diff($this->date());
+        // Each date is read in its own zone: today in Prague against a due date stored in UTC
+        $utc = new DateTimeZone('UTC');
+        $start = new DateTimeImmutable(
+            $day->format('Y-m-d'),
+            $utc,
+        );
+        $dueDate = $this->date();
+        $end = new DateTimeImmutable(
+            $dueDate->format('Y-m-d'),
+            $utc,
+        );
+        $interval = $start->diff($end);
 
         return (int) $interval->format('%r%a');
     }
