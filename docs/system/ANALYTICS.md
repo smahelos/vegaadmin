@@ -1,6 +1,6 @@
 # Analytics context
 
-Status: maintained map of the code on `main`, last checked 2026-11-24. Start with [the system overview](OVERVIEW.md). Analytics owns no records: it reads invoices ([INVOICE.md](INVOICE.md)), expenses ([EXPENSE.md](EXPENSE.md)), businesses and contacts ([PARTY.md](PARTY.md)), subscriptions ([PAYMENT.md](PAYMENT.md)) and users. Permissions are in `rules/permissions.md`.
+Status: maintained map of the code on `main`, last checked 2026-11-29. Start with [the system overview](OVERVIEW.md). Analytics owns no records: it reads invoices ([INVOICE.md](INVOICE.md)), expenses ([EXPENSE.md](EXPENSE.md)), businesses and contacts ([PARTY.md](PARTY.md)), subscriptions ([PAYMENT.md](PAYMENT.md)) and users. Permissions are in `rules/permissions.md`.
 
 The user's dashboard with its counts and charts, and the statistics of the admin dashboard over every owner. Composition root: `AnalyticsServiceProvider`.
 
@@ -8,13 +8,17 @@ The user's dashboard with its counts and charts, and the statistics of the admin
 
 | Read model | Source | Code |
 |---|---|---|
-| User statistics | counts of the owner's invoices, contacts and businesses, the sum of their invoices | `UserStatisticsDTO`; port `AnalyticsReadRepositoryInterface` (`EloquentAnalyticsRepository`) |
-| Customer totals | the owner's invoices grouped by customer (a contact, or a one-off customer by company number or name), then the contacts without an invoice | `CustomerTotalDTO`, `CustomerRevenueQuery`, mapper `EloquentAnalyticsMapper` |
-| Chart rows | the owner's invoices and expenses by month, customer, status and payment method | rows as `list<array<string, mixed>>`; port `ApiStatisticsRepository` in Application (`EloquentApiStatisticsRepository`) |
-| Platform statistics | counts of every owner's invoices, active businesses and contacts, users and active subscriptions; revenue per currency | `PlatformStatisticsDTO` |
-| User activity | the `user_activity_summary` database view (`database/migrations/2026_10_26_000004_count_businesses_and_contacts_in_user_activity.php`) | `App\Models\UserActivitySummary`, `UserActivityStatisticsDTO`, `UserActivityDTO`, `ActivityLevel` (by invoices in the last 30 days) |
+| User statistics | counts of the owner's issued invoices, contacts and businesses, the revenue of the issued invoices | `UserStatisticsDTO`; port `AnalyticsReadRepositoryInterface` (`EloquentAnalyticsRepository`) |
+| Customer totals | the revenue of the owner's issued invoices grouped by customer (a contact, or a one-off customer by company number or name), then the contacts without an invoice | `CustomerTotalDTO`, `CustomerRevenueQuery`, mapper `EloquentAnalyticsMapper` |
+| Chart rows | the owner's issued invoices and expenses by month, customer, status and payment method | rows as `list<array<string, mixed>>`; port `ApiStatisticsRepository` in Application (`EloquentApiStatisticsRepository`) |
+| Platform statistics | counts of every owner's issued invoices, active businesses and contacts, users and active subscriptions; revenue per currency | `PlatformStatisticsDTO` |
+| User activity | the `user_activity_summary` database view (`database/migrations/2026_11_27_000002_count_issued_invoices_in_user_activity.php`): issued invoices by `issued_at` | `App\Models\UserActivitySummary`, `UserActivityStatisticsDTO`, `UserActivityDTO`, `ActivityLevel` (by invoices in the last 30 days) |
 
 The chart period is `StatisticsPeriod` (whole months back from the current month); `StatisticsFilter` holds it with an optional date range, which wins, and the chosen contacts.
+
+## Revenue
+
+A draft is no revenue and no invoice in the counts (D-050). Every revenue sum, of the user and the admin dashboard alike, is the tax base of issued invoices: `RevenueQuery::issued()` selects the issued invoices with the sum of their VAT lines, and `RevenueQuery::BASE` subtracts it from the payment amount. A non-payer's invoice has no VAT lines, so its revenue is the payment amount. The charts take the period and the month of an invoice from its tax point date, the admin revenue of the month too (from the first day of the month in Billex's local time). An unpaid invoice past its due date counts as overdue in the status chart only when its amount is not zero. The expenses of the revenue-and-expenses chart still include VAT ("Expenses in the revenue chart include VAT" in [TECH_DEBT](../TECH_DEBT.md)).
 
 ## Use cases
 
@@ -39,7 +43,7 @@ Every sum adds amounts in different currencies into one number, and the dashboar
 
 ## The admin dashboard
 
-`GetAdminDashboardHandler` reads the platform statistics (recent counts from 30 days back, revenue per currency in total and from the start of the month) and the five most active users, both through `AnalyticsReadRepositoryInterface`. `AdminDashboardPresenter` formats the revenue, the activity rate, the last invoice date and the colour of the activity level for `resources/views/vendor/backpack/ui/dashboard.blade.php`. The admin dashboard has no charts ("Admin dashboard has no charts" in [TECH_DEBT](../TECH_DEBT.md)).
+`GetAdminDashboardHandler` reads the platform statistics (recent counts from 30 days back, recent invoices by `issued_at`; revenue per currency in total and from the start of the month) and the five most active users, both through `AnalyticsReadRepositoryInterface`. `AdminDashboardPresenter` formats the revenue, the activity rate, the last invoice date and the colour of the activity level for `resources/views/vendor/backpack/ui/dashboard.blade.php`. The admin dashboard has no charts ("Admin dashboard has no charts" in [TECH_DEBT](../TECH_DEBT.md)).
 
 ## Events
 

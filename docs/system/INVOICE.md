@@ -1,6 +1,6 @@
 # Invoice context
 
-Status: maintained map of the code on `main`, last checked 2026-11-27. Start with [the system overview](OVERVIEW.md). The parties an invoice stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money and invoice invariants in `rules/domain.md`. The document life cycle is [D-050](../adr/D-050-issued-documents.md): a draft is edited freely, issuing numbers and locks it. Reminders and statistics of issued invoices and corrective documents are the rest of step 12 of [TECH_DEBT](../TECH_DEBT.md#step-12-issued-invoices).
+Status: maintained map of the code on `main`, last checked 2026-11-29. Start with [the system overview](OVERVIEW.md). The parties an invoice stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money and invoice invariants in `rules/domain.md`. The document life cycle is [D-050](../adr/D-050-issued-documents.md): a draft is edited freely, issuing numbers and locks it. Corrective documents are the rest of step 12 of [TECH_DEBT](../TECH_DEBT.md#step-12-issued-invoices).
 
 Invoices the user issues, their lines, the PDF with the QR payment code, the one-off invoice of a guest and the payment reminders. Composition root: `InvoiceServiceProvider`.
 
@@ -70,9 +70,9 @@ The guest invoice is never stored in the database: `CreateGuestInvoiceHandler` p
 ## Status, payment and reminders
 
 - `SetInvoiceStatus` sets the status with a query update (`EloquentInvoiceDtoRepository::setStatus()`); the forms do not set it.
-- `PENDING` is unpaid (`InvoiceStatus::isUnpaid()`); only issued unpaid invoices get reminders. The list labels a draft `invoices.statuses.draft` and its status filter shows only issued invoices. Partial payments cannot be recorded: "Invoices have no payment records" in [TECH_DEBT](../TECH_DEBT.md).
+- `PENDING` is unpaid (`InvoiceStatus::isUnpaid()`); only issued unpaid invoices with an amount above zero get reminders, and only they count as overdue in the statistics ([ANALYTICS.md](ANALYTICS.md#revenue)). The list labels a draft `invoices.statuses.draft` and its status filter shows only issued invoices. Partial payments cannot be recorded: "Invoices have no payment records" in [TECH_DEBT](../TECH_DEBT.md).
 - Labels are `invoices.statuses.*` (with `overdue` for the derived state); `InvoiceStatusPresenter::color()` gives the colour of a status in the lists and on the detail page. The dashboard chart keeps its own palette in `resources/js/dashboard-statistics.js`.
-- `invoices:check-payment-status` (`CheckInvoicePaymentStatus`, a cron task managed in the admin) runs `SendInvoiceReminders`: for every issued unpaid invoice of all users (`EloquentInvoiceReminderRepository::unpaidForReminders()`) it sends one reminder on the day `--days-before` the due date, on the due date and on the day `--days-after` it. `InvoiceReminderSender` mails the supplier and the customer that have an email address, in the language of their country, through `LaravelInvoiceReminderNotifier`. `invoices:test-reminder` (`TestInvoiceReminder`) sends one with `SendInvoiceReminder`.
+- `invoices:check-payment-status` (`CheckInvoicePaymentStatus`, a cron task managed in the admin) runs `SendInvoiceReminders`: for every issued unpaid invoice of all users with an amount above zero (`EloquentInvoiceReminderRepository::unpaidForReminders()`) it sends one reminder on the day `--days-before` the due date, on the due date and on the day `--days-after` it. `InvoiceReminderSender` mails the supplier and the customer that have an email address, in the language of their country, through `LaravelInvoiceReminderNotifier`. `invoices:test-reminder` (`TestInvoiceReminder`) sends one with `SendInvoiceReminder`.
 - Reminders stop when the status is no longer unpaid, or after the overdue reminder.
 
 ## PDF
