@@ -110,11 +110,14 @@ final class MoneyFormatter implements MoneyFormatterInterface
             max($scale, $min),
         );
 
+        $rounded = $money->divideRounding(1, $displayMax);
         $numberFormatted = $this->formatNumberPortion(
-            $money,
+            $rounded,
             $locale,
             $displayMax,
         );
+        // The minus leads the whole amount: "-€48,00", "-CZK 48,00", "-48,00 Kč"
+        $sign = $rounded->isNegative() ? '-' : '';
 
         // Decide currency token (symbol or code)
         $currencyToken = $currency; // default to code
@@ -130,31 +133,30 @@ final class MoneyFormatter implements MoneyFormatterInterface
         }
 
         if ($currencyAfter) {
-            return $numberFormatted . "\u{00A0}" . $currencyToken;
+            return $sign . $numberFormatted . "\u{00A0}" . $currencyToken;
         }
 
         // Build final string
         if ($useSymbol) {
             // Symbol directly before amount without space: €1 234,56
-            return $currencyToken . $numberFormatted;
+            return $sign . $currencyToken . $numberFormatted;
         }
 
         // Code with space: CZK 1 234,56
-        return $currencyToken . ' ' . $numberFormatted;
+        return $sign . $currencyToken . ' ' . $numberFormatted;
     }
 
     /**
-     * The amount rounded half up to the fraction digits, with the separators of the locale.
+     * The absolute value of an amount rounded to the fraction digits, with the separators of the locale.
      */
     private function formatNumberPortion(
-        Money $money,
+        Money $rounded,
         string $locale,
         int $fractionDigits,
     ): string {
-        $rounded = $money->divideRounding(1, $fractionDigits);
         $parts = explode(
             '.',
-            $rounded->amount,
+            ltrim($rounded->amount, '-'),
             2,
         );
         $formatter = new NumberFormatter($locale, NumberFormatter::DECIMAL);
@@ -162,7 +164,7 @@ final class MoneyFormatter implements MoneyFormatterInterface
         // Amount columns are decimal(18, 2); a larger amount must not be clamped to PHP_INT_MAX
         $integerPart = filter_var($parts[0], FILTER_VALIDATE_INT);
         if ($integerPart === false) {
-            throw new InvalidArgumentException('Amount too large to format: ' . $money->amount);
+            throw new InvalidArgumentException('Amount too large to format: ' . $rounded->amount);
         }
         $integer = $formatter->format($integerPart);
         if ($integer === false) {

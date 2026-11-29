@@ -166,6 +166,31 @@ final class MoneyFormatterTest extends TestCase
     }
 
     #[Test]
+    public function a_negative_amount_leads_with_the_minus(): void
+    {
+        $money = Money::fromString('-1234.5', Currency::CZK);
+        $euros = Money::fromString('-48', Currency::EUR);
+        $almostZero = Money::fromString('-0.004', Currency::CZK);
+
+        $this->assertSame(
+            '-Kč1' . self::NBSP . '234,50',
+            $this->formatter->format($money),
+        );
+        $this->assertSame(
+            '-CZK 1' . self::NBSP . '234,50',
+            $this->formatter->formatWithCode($money),
+        );
+        $this->assertSame(
+            '-48,00' . self::NBSP . '€',
+            $this->formatter->formatWithCurrencyAfter($euros, 'cs'),
+        );
+        $this->assertSame(
+            'Kč0,00',
+            $this->formatter->format($almostZero),
+        );
+    }
+
+    #[Test]
     public function formats_in_the_current_locale_when_none_is_given(): void
     {
         $money = Money::fromString('1234.5', Currency::CZK);

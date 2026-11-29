@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Invoice\DTO;
 
+use App\Domain\Invoice\Exceptions\NegativeQuantityException;
 use App\Domain\Product\ValueObjects\ProductId;
+use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Unit\Enums\Unit;
 
@@ -26,7 +28,14 @@ final readonly class InvoiceProductWriteData
         public ?ProductId $productId = null,
         public ?string $category = null,
         public ?string $description = null,
-    ) {}
+    ) {
+        if ($price->isNegative()) {
+            throw new NegativeAmountException($price);
+        }
+        if (str_starts_with($quantity, '-')) {
+            throw new NegativeQuantityException($quantity);
+        }
+    }
 
     public function isCustomProduct(): bool
     {

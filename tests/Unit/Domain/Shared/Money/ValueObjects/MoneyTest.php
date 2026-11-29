@@ -22,10 +22,15 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function negative_amount_throws(): void
+    public function negative_amount_is_normalized_and_negative_zero_is_zero(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        Money::fromString('-5', Currency::USD);
+        $negative = Money::fromString('-005.50', Currency::USD);
+        $zero = Money::fromString('-0.00', Currency::USD);
+
+        $this->assertSame('-5.5', $negative->amount);
+        $this->assertTrue($negative->isNegative());
+        $this->assertSame('0', $zero->amount);
+        $this->assertFalse($zero->isNegative());
     }
 
     #[Test]
@@ -54,12 +59,89 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function subtract_throws_when_result_negative(): void
+    public function subtract_below_zero_gives_a_negative_amount(): void
     {
         $a = Money::fromString('1.00', Currency::USD);
-        $b = Money::fromString('2.00', Currency::USD);
-        $this->expectException(InvalidArgumentException::class);
-        $a->subtract($b);
+        $b = Money::fromString('2.50', Currency::USD);
+        $difference = $a->subtract($b);
+
+        $this->assertSame('-1.5', $difference->amount);
+    }
+
+    #[Test]
+    public function add_follows_the_signs(): void
+    {
+        foreach (
+            [
+                [
+                    '-1.5',
+                    '-2.25',
+                    '-3.75',
+                ],
+                [
+                    '-5',
+                    '2.5',
+                    '-2.5',
+                ],
+                [
+                    '5',
+                    '-2.5',
+                    '2.5',
+                ],
+                [
+                    '2.5',
+                    '-2.5',
+                    '0',
+                ],
+                [
+                    '-2.5',
+                    '5',
+                    '2.5',
+                ],
+            ] as [$a, $b, $expected]
+        ) {
+            $first = Money::fromString($a, Currency::CZK);
+            $second = Money::fromString($b, Currency::CZK);
+
+            $this->assertSame(
+                $expected,
+                $first->add($second)->amount,
+                $a . ' + ' . $b,
+            );
+        }
+    }
+
+    #[Test]
+    public function rounding_of_a_negative_amount_mirrors_the_positive_one(): void
+    {
+        $negative = Money::fromString('-2.345', Currency::CZK);
+        $positive = Money::fromString('2.345', Currency::CZK);
+
+        $this->assertSame(
+            '-2.35',
+            $negative->divideRounding(1, 2)->amount,
+        );
+        $this->assertSame(
+            '2.35',
+            $positive->divideRounding(1, 2)->amount,
+        );
+        $this->assertSame(
+            '-2.34',
+            $negative->divideRounding(
+                1,
+                2,
+                Money::ROUND_BANKERS,
+            )->amount,
+        );
+        $this->assertSame(
+            '-1.1725',
+            $negative->divide(2, 3)->amount,
+        );
+        $almostZero = Money::fromString('-0.004', Currency::CZK);
+        $this->assertSame(
+            '0',
+            $almostZero->divideRounding(1, 2)->amount,
+        );
     }
 
     #[Test]
@@ -116,11 +198,19 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function multiply_negative_factor_throws(): void
+    public function multiply_by_a_negative_factor_flips_the_sign(): void
     {
-        $m = Money::fromString('1', Currency::USD);
-        $this->expectException(InvalidArgumentException::class);
-        $m->multiply(-1);
+        $m = Money::fromString('1.25', Currency::USD);
+        $negative = Money::fromString('-1.25', Currency::USD);
+
+        $this->assertSame(
+            '-2.5',
+            $m->multiply(-2)->amount,
+        );
+        $this->assertSame(
+            '2.5',
+            $negative->multiply(-2)->amount,
+        );
     }
 
     #[Test]
@@ -305,11 +395,31 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function multiply_by_rejects_a_negative_or_malformed_factor(): void
+    public function multiply_by_a_signed_decimal_factor_rounds_symmetrically(): void
+    {
+        $price = Money::fromString('10.01', Currency::CZK);
+        $negativePrice = Money::fromString('-10.01', Currency::CZK);
+
+        $this->assertSame(
+            '-15.02',
+            $price->multiplyBy('-1.5')->amount,
+        );
+        $this->assertSame(
+            '15.02',
+            $negativePrice->multiplyBy('-1.5')->amount,
+        );
+        $this->assertSame(
+            '-2.1',
+            $negativePrice->multiplyBy('0.21')->amount,
+        );
+    }
+
+    #[Test]
+    public function multiply_by_rejects_a_malformed_factor(): void
     {
         foreach (
             [
-                '-1',
+                '--1',
                 '1,5',
                 '',
                 '1e3',

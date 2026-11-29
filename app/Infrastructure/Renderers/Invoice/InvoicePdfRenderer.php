@@ -57,11 +57,13 @@ final class InvoicePdfRenderer implements InvoicePdfRendererInterface
 
         $qrCode = null;
         $hasQr = false;
-        // A draft is no tax document and has no variable symbol to pay with (D-050, point 2)
+        // A draft is no tax document and has no variable symbol to pay with (D-050, point 2); a negative document is
+        // refunded, not paid (point 18)
         if (
             $data->paymentMethod === PaymentMethodCode::BANK_ACCOUNT
             && $data->account !== null
             && $data->variableSymbol !== null
+            && !$data->totalAmount->isNegative()
         ) {
             $qrPayload = $this->qrPaymentMapper->fromPrintableInvoice($data);
             $qrCode = $this->qrPaymentService->generateQrCodeBase64($qrPayload);

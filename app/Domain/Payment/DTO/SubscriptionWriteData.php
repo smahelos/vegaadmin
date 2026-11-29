@@ -6,6 +6,7 @@ namespace App\Domain\Payment\DTO;
 
 use App\Domain\Payment\Enums\SubscriptionStatus;
 use App\Domain\Payment\ValueObjects\SubscriptionPlanId;
+use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use DateTimeImmutable;
 
@@ -20,5 +21,9 @@ final readonly class SubscriptionWriteData
         public ?DateTimeImmutable $trialEnds = null,
         public ?DateTimeImmutable $nextBilling = null,
         public ?string $metadata = null,
-    ) {}
+    ) {
+        if ($amount->isNegative()) {
+            throw new NegativeAmountException($amount);
+        }
+    }
 }

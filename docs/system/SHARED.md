@@ -35,7 +35,7 @@ The `Locale` port of the User context is implemented here too (`LaravelLocaleAda
 
 | Block | Code | Rule |
 |---|---|---|
-| Money | `Money` (decimal string and `Currency`), `Currency` (the currencies a document can be in) | `rules/domain.md` |
+| Money | `Money` (signed decimal string and `Currency`; `isNegative()`), `Currency` (the currencies a document can be in); `InvoiceProductWriteData`, `QrPaymentDTO`, `SubscriptionWriteData` and `ExpenseWriteData` refuse a negative amount with `NegativeAmountException` | `rules/domain.md`, [D-046](../adr/D-046-money-amounts.md) |
 | VAT rates | `TaxDTO`, `TaxWriteData`; the rates are rows of `taxes`, see [Reference data](#reference-data) | `rules/domain.md` |
 | Units | `Unit`, stored on products and invoice items, labelled by `invoices.units.<value>` | `rules/translations.md` |
 | Countries | `Country` (ISO 3166-1 alpha-2 from ICU) | — |
