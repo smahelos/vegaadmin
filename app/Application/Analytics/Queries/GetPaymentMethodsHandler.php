@@ -22,7 +22,7 @@ final class GetPaymentMethodsHandler
 
         return $this->statistics->paymentMethods(
             $scope,
-            $filter->start($this->clock->now()),
+            $filter->start($this->clock->today()),
             $filter->to,
             $filter->contactIds,
         );

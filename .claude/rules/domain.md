@@ -22,7 +22,7 @@ Business rules in plain PHP. Allowed dependencies: `architecture.md`.
 
 ## Time
 
-- The current time comes from `ClockInterface::now()`; dates are `DateTimeImmutable`. No `new DateTime()`, `time()` or `date()` in the Domain.
+- The current time comes from `ClockInterface::now()`, a calendar day (today, an issue date, a due date, the start of a month) from `ClockInterface::today()`, which is in Billex's local time (`app.schedule_timezone`) while stored timestamps stay in UTC; dates are `DateTimeImmutable`. No `new DateTime()`, `time()` or `date()` in the Domain.
 - Periods and due dates are value objects (`InvoiceDueDate`), not ad-hoc `+ N days` arithmetic.
 
 ## Invoices

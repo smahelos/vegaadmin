@@ -16,6 +16,7 @@ use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Invoice;
 use App\Models\User;
+use App\Models\VatLine;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RunsUseCases;
@@ -41,6 +42,7 @@ final class CustomerRevenueTest extends TestCase
             'user_id' => $user->id,
             'business_id' => $business->id,
             'issue_date' => '2026-10-20',
+            'tax_point_date' => '2026-10-20',
         ];
         $invoiceFactory = Invoice::factory();
         foreach (
@@ -81,6 +83,33 @@ final class CustomerRevenueTest extends TestCase
         ) {
             $invoiceFactory->create($attributes + $base);
         }
+        // A payer's revenue is the tax base
+        $payerInvoice = $invoiceFactory->create(
+            [
+                'contact_id' => $contact->id,
+                'is_vat_payer' => true,
+                'payment_amount' => '121.00',
+            ] + $base,
+        );
+        $vatLineQuery = VatLine::query();
+        $vatLineQuery->create(
+            [
+                'invoice_id' => $payerInvoice->id,
+                'rate' => 21,
+                'base' => '100.00',
+                'vat' => '21.00',
+            ],
+        );
+        // A draft is no revenue
+        $draftFactory = $invoiceFactory->draft();
+        $draftFactory->create(
+            [
+                'user_id' => $user->id,
+                'business_id' => $business->id,
+                'contact_id' => $contact->id,
+                'payment_amount' => '5000',
+            ],
+        );
         $invoiceFactory->create(['issue_date' => '2026-10-20', 'payment_amount' => '9999']);
         $uid = UserId::fromInt($user->id);
         $rows = $this->runAs(
@@ -96,7 +125,7 @@ final class CustomerRevenueTest extends TestCase
         $this->assertSame('Current contact name', $rows[0]['customer_name']);
         $this->assertSame(
             [
-                '30.03',
+                '130.03',
                 '4.44',
                 '3.33',
                 '0.08',
@@ -116,7 +145,7 @@ final class CustomerRevenueTest extends TestCase
             ),
         );
         $this->assertCount(1, $filtered);
-        $this->assertSame('30.03', $filtered[0]['total']);
+        $this->assertSame('130.03', $filtered[0]['total']);
 
         $dashboard = $this->runAs(
             $uid,
@@ -124,8 +153,12 @@ final class CustomerRevenueTest extends TestCase
         );
         $statistics = $dashboard->statistics;
         $this->assertSame(
-            '37.95',
+            '137.95',
             $statistics->totalAmount->amount,
+        );
+        $this->assertSame(
+            10,
+            $statistics->invoiceCount,
         );
         $this->assertSame(
             1,
@@ -150,7 +183,7 @@ final class CustomerRevenueTest extends TestCase
                 $this->since('2026-10-01'),
             ),
         );
-        $this->assertSame('37.95', $months[0]['total']);
+        $this->assertSame('137.95', $months[0]['total']);
     }
 
     #[Test]

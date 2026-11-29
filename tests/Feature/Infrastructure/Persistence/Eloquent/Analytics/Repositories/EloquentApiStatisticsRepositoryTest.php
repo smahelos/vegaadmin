@@ -20,6 +20,7 @@ use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use App\Models\VatLine;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\Fakes\Shared\FixedClock;
@@ -103,6 +104,79 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                     'month' => '2026-01',
                     'total' => 1500.0,
                     'paid' => 1000.0,
+                ],
+                [
+                    'month' => '2026-02',
+                    'total' => 300.0,
+                    'paid' => 300.0,
+                ],
+            ],
+            $this->numeric($rows, ['total', 'paid']),
+        );
+    }
+
+    #[Test]
+    public function monthly_revenue_sums_the_tax_base_of_issued_invoices_by_the_month_of_their_tax_point(): void
+    {
+        $invoiceFactory = Invoice::factory();
+        $payerInvoice = $invoiceFactory->create(
+            [
+                'user_id' => $this->owner->value,
+                'contact_id' => $this->client->id,
+                'issue_date' => '2026-02-02',
+                'tax_point_date' => '2026-01-31',
+                'is_vat_payer' => true,
+                'payment_amount' => 1210,
+                'payment_status' => 'paid',
+            ],
+        );
+        $vatLineQuery = VatLine::query();
+        $vatLineQuery->create(
+            [
+                'invoice_id' => $payerInvoice->id,
+                'rate' => 21,
+                'base' => 1000,
+                'vat' => 210,
+            ],
+        );
+        // Issued in the range, but its tax point is before it
+        $invoiceFactory->create(
+            [
+                'user_id' => $this->owner->value,
+                'contact_id' => $this->client->id,
+                'issue_date' => '2026-01-05',
+                'tax_point_date' => '2025-12-30',
+                'payment_amount' => 800,
+            ],
+        );
+        // A draft is no revenue, whatever date it carries
+        $draftFactory = $invoiceFactory->draft();
+        $draftFactory->create(
+            [
+                'user_id' => $this->owner->value,
+                'contact_id' => $this->client->id,
+                'tax_point_date' => '2026-01-12',
+                'payment_amount' => 4000,
+            ],
+        );
+
+        $rows = $this->statistics(
+            new GetMonthlyRevenue(
+                $this->owner,
+                $this->filter(
+                    new DateTimeImmutable('2026-01-01'),
+                    new DateTimeImmutable('2026-02-28'),
+                    [],
+                ),
+            ),
+        );
+
+        $this->assertSame(
+            [
+                [
+                    'month' => '2026-01',
+                    'total' => 2500.0,
+                    'paid' => 2000.0,
                 ],
                 [
                     'month' => '2026-02',
@@ -202,6 +276,13 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     public function invoice_status_counts_unpaid_invoices_past_their_due_date_as_overdue(): void
     {
         $this->today('2026-02-04');
+        // A zero invoice asks for no payment, so it is never overdue
+        $this->invoice(
+            $this->client,
+            '2026-01-20',
+            0,
+            'pending',
+        );
         $rows = $this->statistics(
             new GetInvoiceStatus(
                 $this->owner,
@@ -221,7 +302,11 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
         ksort($counts);
 
         $this->assertSame(
-            ['overdue' => 1, 'paid' => 2],
+            [
+                'overdue' => 1,
+                'paid' => 2,
+                'pending' => 1,
+            ],
             array_map('intval', $counts),
         );
     }
@@ -338,9 +423,10 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
         );
     }
 
+    /** The invoice is issued and taxed on the same day */
     private function invoice(
         Contact $client,
-        string $issueDate,
+        string $date,
         int $amount,
         string $status,
     ): void {
@@ -350,7 +436,8 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
             [
                 'user_id' => $client->user_id,
                 'contact_id' => $client->id,
-                'issue_date' => $issueDate,
+                'issue_date' => $date,
+                'tax_point_date' => $date,
                 'due_in' => 14,
                 'payment_amount' => $amount,
                 'payment_status' => $status,

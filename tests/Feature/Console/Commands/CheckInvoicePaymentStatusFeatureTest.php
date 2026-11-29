@@ -108,6 +108,33 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
     }
 
     #[Test]
+    public function counts_days_from_todays_date_in_prague(): void
+    {
+        // 23:30 UTC on 28 October is already 29 October in Prague
+        $this->travelTo(
+            CarbonImmutable::parse('2026-10-28 23:30', 'UTC'),
+        );
+        $notifier = $this->captureReminders();
+        $invoiceFactory = Invoice::factory();
+        $invoiceFactory->create(
+            [
+                'issue_date' => '2026-10-19',
+                'due_in' => 10,
+                'payment_status' => InvoiceStatus::PENDING->value,
+                'supplier_email' => null,
+                'customer_email' => 'customer@example.test',
+            ],
+        );
+
+        $this->assertSame(
+            0,
+            Artisan::call('invoices:check-payment-status'),
+        );
+        $this->assertCount(1, $notifier->sent);
+        $this->assertSame(InvoiceReminderType::DUE_TODAY, $notifier->sent[0][0]);
+    }
+
+    #[Test]
     public function counts_only_sent_notifications_and_keeps_the_payment_status(): void
     {
         $notifier = $this->captureReminders();
@@ -126,12 +153,13 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
     }
 
     #[Test]
-    public function skips_paid_drafts_and_other_due_dates(): void
+    public function skips_paid_zero_drafts_and_other_due_dates(): void
     {
         $notifier = $this->captureReminders();
         $this->dueInvoice(
             ['payment_status' => InvoiceStatus::PAID->value],
         );
+        $this->dueInvoice(['payment_amount' => 0]);
         // A draft has no issue date, so it has no due date to remind of
         $this->dueInvoice(
             [

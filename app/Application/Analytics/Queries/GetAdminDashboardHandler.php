@@ -23,7 +23,7 @@ final class GetAdminDashboardHandler
     public function handle(GetAdminDashboard $query, AllOwnersScope $scope): AdminDashboardDTO
     {
         $now = $this->clock->now();
-        $today = $now->setTime(0, 0);
+        $today = $this->clock->today();
 
         return new AdminDashboardDTO(
             $this->analytics->getPlatformStatistics(

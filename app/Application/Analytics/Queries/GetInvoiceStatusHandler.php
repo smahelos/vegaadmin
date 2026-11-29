@@ -22,7 +22,7 @@ final class GetInvoiceStatusHandler
 
         return $this->statistics->invoiceStatus(
             $scope,
-            $filter->start($this->clock->now()),
+            $filter->start($this->clock->today()),
             $filter->to,
             $filter->contactIds,
         );

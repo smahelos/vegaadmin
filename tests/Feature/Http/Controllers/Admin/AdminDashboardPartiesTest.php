@@ -9,6 +9,8 @@ use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Invoice;
+use App\Models\VatLine;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tests\Traits\CreatesAdminTestEnvironment;
@@ -80,6 +82,57 @@ final class AdminDashboardPartiesTest extends TestCase
         $httpResponse->assertViewHas(
             'dashboard',
             fn (AdminDashboardDTO $dashboard): bool => $this->sums($dashboard->statistics->revenue) === ['CZK 300.75', 'EUR 10'],
+        );
+    }
+
+    #[Test]
+    public function revenue_is_the_tax_base_of_issued_invoices_and_the_month_follows_the_tax_point(): void
+    {
+        // 23:30 UTC on 28 February is already 1 March in Prague
+        $this->travelTo(
+            CarbonImmutable::parse('2026-02-28 23:30', 'UTC'),
+        );
+        $now = CarbonImmutable::now();
+        $this->setUpAdminTestEnvironment();
+        $invoiceFactory = Invoice::factory();
+        $invoiceFactory->create(
+            [
+                'user_id' => $this->regularUser->id,
+                'tax_point_date' => '2026-03-01',
+                'payment_amount' => '100.00',
+            ],
+        );
+        $payerInvoice = $invoiceFactory->create(
+            [
+                'user_id' => $this->regularUser->id,
+                'tax_point_date' => '2026-02-28',
+                'issued_at' => $now->subDays(31),
+                'is_vat_payer' => true,
+                'payment_amount' => '121.00',
+            ],
+        );
+        $vatLineQuery = VatLine::query();
+        $vatLineQuery->create(
+            [
+                'invoice_id' => $payerInvoice->id,
+                'rate' => 21,
+                'base' => '100.00',
+                'vat' => '21.00',
+            ],
+        );
+        $draftFactory = $invoiceFactory->draft();
+        $draftFactory->create(
+            ['user_id' => $this->regularUser->id, 'payment_amount' => '5000'],
+        );
+        $httpClient = $this->actingAs($this->adminUser, 'backpack');
+        $httpResponse = $httpClient->get('/admin/dashboard');
+
+        $httpResponse->assertViewHas(
+            'dashboard',
+            fn (AdminDashboardDTO $dashboard): bool => $this->sums($dashboard->statistics->revenue) === ['CZK 200']
+                && $this->sums($dashboard->statistics->monthlyRevenue) === ['CZK 100']
+                && $dashboard->statistics->invoiceCount === 2
+                && $dashboard->statistics->recentInvoiceCount === 1,
         );
     }
 

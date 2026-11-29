@@ -22,7 +22,7 @@ final class GetCustomerRevenueHandler
 
         return $this->statistics->customerRevenue(
             $scope,
-            $filter->start($this->clock->now()),
+            $filter->start($this->clock->today()),
             $filter->to,
             $filter->contactIds,
         );

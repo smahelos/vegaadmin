@@ -14,7 +14,7 @@ final class CustomerRevenueQuery
      * The name of a linked customer comes from the contact, including archived contacts. A one-off
      * customer's registration identity wins over its display name; unnamed identities group by name.
      *
-     * @param  Builder<Invoice>  $invoices
+     * @param  Builder<Invoice>  $invoices  built on RevenueQuery::issued()
      * @return Builder<Invoice>
      */
     public static function group(Builder $invoices): Builder
@@ -42,7 +42,7 @@ final class CustomerRevenueQuery
         $invoices->selectRaw(
             'COALESCE(MAX(contacts.name), MIN(invoices.customer_name)) as customer_name',
         );
-        $invoices->selectRaw('SUM(invoices.payment_amount) as total');
+        $invoices->selectRaw('SUM(' . RevenueQuery::BASE . ') as total');
         $invoices->groupBy('invoices.contact_id');
         $invoices->groupByRaw($kind);
         $invoices->groupByRaw($identity);

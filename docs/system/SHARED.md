@@ -10,7 +10,7 @@ Contracts in `app/Domain/Shared/<Area>/Contracts/`, implementations in `app/Infr
 
 | Port | Implementation | Used by |
 |---|---|---|
-| `ClockInterface` | `CarbonClock` | the current time in every context |
+| `ClockInterface` | `CarbonClock` | the current time and today's date in Billex's local time, in every context |
 | `DateFormatterInterface` | `IcuDateFormatter` | dates shown to people (PDFs, reminder emails, lists); `DateHelper` is the older formatter still in views |
 | `MoneyFormatterInterface` | `MoneyFormatter` (Domain, intl) | every amount shown to people |
 | `NumberFormatterInterface` | `IcuNumberFormatter` | quantities and VAT rates shown to people (invoice PDFs, the invoice detail page) |

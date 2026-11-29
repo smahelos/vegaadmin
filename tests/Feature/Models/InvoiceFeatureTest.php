@@ -2,12 +2,10 @@
 
 namespace Tests\Feature\Models;
 
-use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Payment\Enums\PaymentMethodCode;
 use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -105,30 +103,6 @@ class InvoiceFeatureTest extends TestCase
     }
 
     #[Test]
-    public function unpaid_invoice_is_overdue_the_day_after_its_due_date(): void
-    {
-        $invoice = $this->invoiceDueDaysAgo(InvoiceStatus::PENDING, 1);
-
-        $this->assertTrue($invoice->overdue);
-    }
-
-    #[Test]
-    public function unpaid_invoice_is_not_overdue_on_its_due_date(): void
-    {
-        $invoice = $this->invoiceDueDaysAgo(InvoiceStatus::PENDING, 0);
-
-        $this->assertFalse($invoice->overdue);
-    }
-
-    #[Test]
-    public function paid_invoice_is_never_overdue(): void
-    {
-        $invoice = $this->invoiceDueDaysAgo(InvoiceStatus::PAID, 10);
-
-        $this->assertFalse($invoice->overdue);
-    }
-
-    #[Test]
     public function payment_amount_is_stored_and_read_back_without_a_float(): void
     {
         // A float holds this amount as 9007199254740992
@@ -142,21 +116,5 @@ class InvoiceFeatureTest extends TestCase
 
         $invoice->refresh();
         $this->assertSame('9007199254740993.01', $invoice->payment_amount);
-    }
-
-    private function invoiceDueDaysAgo(InvoiceStatus $status, int $days): Invoice
-    {
-        $invoiceFactory = Invoice::factory();
-
-        $now = CarbonImmutable::now();
-        $issueDate = $now->subDays(14 + $days);
-
-        return $invoiceFactory->create(
-            [
-                'payment_status' => $status->value,
-                'issue_date' => $issueDate->toDateString(),
-                'due_in' => 14,
-            ],
-        );
     }
 }

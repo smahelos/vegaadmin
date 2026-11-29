@@ -9,6 +9,7 @@ use App\Models\Contact;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Models\UserActivitySummary;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -38,5 +39,37 @@ final class UserActivitySummaryFeatureTest extends TestCase
         $this->assertSame(2, $summary->total_contacts);
         $this->assertSame(2, $summary->total_businesses);
         $this->assertSame(1, $summary->total_invoices);
+        // Two businesses and two contacts repeat the invoice four times in the join
+        $this->assertSame(1, $summary->invoices_last_30_days);
+        $this->assertSame(1, $summary->invoices_last_7_days);
+    }
+
+    #[Test]
+    public function the_summary_counts_only_issued_invoices_by_when_they_were_issued(): void
+    {
+        $now = CarbonImmutable::now();
+        $userFactory = User::factory();
+        $user = $userFactory->create();
+        $invoiceFactory = Invoice::factory();
+        $invoiceFactory->create(
+            [
+                'user_id' => $user->id,
+                'created_at' => $now,
+                'issued_at' => $now->subDays(10),
+            ],
+        );
+        $draftFactory = $invoiceFactory->draft();
+        $draftFactory->create(['user_id' => $user->id, 'created_at' => $now]);
+        $userActivitySummaryQuery = UserActivitySummary::where('user_id', $user->id);
+        $summary = $userActivitySummaryQuery->sole();
+
+        $this->assertSame(1, $summary->total_invoices);
+        $this->assertSame(1, $summary->invoices_last_30_days);
+        $this->assertSame(0, $summary->invoices_last_7_days);
+        $lastInvoiceDate = $now->subDays(10);
+        $this->assertSame(
+            $lastInvoiceDate->format('Y-m-d H:i:s'),
+            $summary->last_invoice_date->format('Y-m-d H:i:s'),
+        );
     }
 }
