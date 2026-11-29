@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Domain\Invoice\DTO;
 
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
+use App\Domain\Invoice\Exceptions\NegativeQuantityException;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Money\Enums\Currency;
+use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Unit\Enums\Unit;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,6 +47,20 @@ final class InvoiceProductWriteDataTest extends TestCase
         $this->assertFalse(
             $line->isCustomProduct(),
         );
+    }
+
+    #[Test]
+    public function refuses_a_negative_unit_price(): void
+    {
+        $this->expectException(NegativeAmountException::class);
+        $this->line(price: '-1');
+    }
+
+    #[Test]
+    public function refuses_a_negative_quantity(): void
+    {
+        $this->expectException(NegativeQuantityException::class);
+        $this->line(quantity: '-1');
     }
 
     private function line(

@@ -9,8 +9,9 @@ use App\Domain\Shared\Money\Enums\Currency;
 use InvalidArgumentException;
 
 /**
- * A non-negative amount as a canonical decimal string (no exponent, no trailing zeros)
- * in a currency.
+ * A signed amount as a canonical decimal string (no exponent, no trailing zeros, no "-0") in a currency.
+ * Arithmetic works on the absolute value and sets the sign afterwards, so rounding is symmetric:
+ * -2.345 rounds half up to -2.35, as 2.345 rounds to 2.35.
  */
 final readonly class Money
 {
@@ -28,20 +29,27 @@ final readonly class Money
     /**
      * Create Money from string decimal amount (up to 8 fractional digits).
      *
-     * @param  string  $amount  Non-negative amount
-     *
-     * @throws InvalidArgumentException if the amount is not a non-negative decimal
+     * @throws InvalidArgumentException if the amount is not a decimal with a dot
      */
     public static function fromString(string $amount, Currency $currency): self
     {
-        if (!preg_match('/^\d+\.?\d{0,8}$/', $amount)) {
+        if (!preg_match('/^-?\d+\.?\d{0,8}$/', $amount)) {
             throw new InvalidArgumentException('Invalid money amount format: ' . $amount);
         }
+        [$negative, $magnitude] = self::splitSign($amount);
 
         return new self(
-            self::normalizeStringAmount($amount),
+            self::signed(
+                $negative,
+                self::normalizeStringAmount($magnitude),
+            ),
             $currency,
         );
+    }
+
+    public function isNegative(): bool
+    {
+        return str_starts_with($this->amount, '-');
     }
 
     /**
@@ -58,39 +66,53 @@ final readonly class Money
     public function add(Money $other): self
     {
         $this->assertSameCurrency($other);
-        $result = $this->addRaw($this->amount, $other->amount);
+        [$negative, $magnitude] = self::splitSign($this->amount);
+        [$otherNegative, $otherMagnitude] = self::splitSign($other->amount);
+        if ($negative === $otherNegative) {
+            $result = self::signed(
+                $negative,
+                $this->addRaw($magnitude, $otherMagnitude),
+            );
+        } elseif ($this->compareRaw($magnitude, $otherMagnitude) >= 0) {
+            $result = self::signed(
+                $negative,
+                $this->subtractRaw($magnitude, $otherMagnitude),
+            );
+        } else {
+            $result = self::signed(
+                $otherNegative,
+                $this->subtractRaw($otherMagnitude, $magnitude),
+            );
+        }
 
         return new self($result, $this->currency);
     }
 
-    /** Subtract another Money (result must stay non-negative).
+    /** Subtract another Money of the same currency.
      * @throws InvalidArgumentException if currencies do not match
      */
     public function subtract(Money $other): self
     {
-        $this->assertSameCurrency($other);
-        if ($this->isLessThan($other)) {
-            throw new InvalidArgumentException('Resulting money would be negative');
-        }
-        $result = $this->subtractRaw($this->amount, $other->amount);
-
-        return new self($result, $this->currency);
+        return $this->add(
+            $other->multiply(-1),
+        );
     }
 
-    /** Multiply by a non-negative integer factor.
-     * @param  int  $factor  Non-negative integer factor
-     *
-     * @throws InvalidArgumentException if factor is negative
+    /** Multiply by an integer factor.
+     * @throws InvalidArgumentException for PHP_INT_MIN, whose absolute value is no int
      */
     public function multiply(int $factor): self
     {
-        if ($factor < 0) {
-            throw new InvalidArgumentException('Factor must be >= 0');
+        if ($factor === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Factor out of range');
         }
         if ($factor === 0) {
             return new self('0', $this->currency);
         }
-        [$int, $frac] = $this->splitDecimal($this->amount);
+        [$negative, $magnitude] = self::splitSign($this->amount);
+        $negative = $negative !== $factor < 0;
+        $factor = abs($factor);
+        [$int, $frac] = $this->splitDecimal($magnitude);
         $digits = $int . $frac; // raw digits without decimal point
         $product = $this->multiplyIntegerStringByInt($digits, $factor);
         $scale = strlen($frac);
@@ -113,7 +135,10 @@ final readonly class Money
         }
 
         return new self(
-            self::normalizeStringAmount($result),
+            self::signed(
+                $negative,
+                self::normalizeStringAmount($result),
+            ),
             $this->currency,
         );
     }
@@ -135,7 +160,8 @@ final readonly class Money
         if ($scale < 0 || $scale > 8) {
             throw new InvalidArgumentException('Scale must be between 0 and 8');
         }
-        [$int, $frac] = $this->splitDecimal($this->amount);
+        [$negative, $magnitude] = self::splitSign($this->amount);
+        [$int, $frac] = $this->splitDecimal($magnitude);
         $digits = ltrim($int . $frac, '0');
         $originalScale = strlen($frac);
         if ($digits === '') {
@@ -188,7 +214,10 @@ final readonly class Money
         }
 
         return new self(
-            self::normalizeStringAmount($result),
+            self::signed(
+                $negative,
+                self::normalizeStringAmount($result),
+            ),
             $this->currency,
         );
     }
@@ -221,7 +250,8 @@ final readonly class Money
         ) {
             throw new InvalidArgumentException('Invalid rounding strategy: ' . $strategy);
         }
-        [$int, $frac] = $this->splitDecimal($this->amount);
+        [$negative, $magnitude] = self::splitSign($this->amount);
+        [$int, $frac] = $this->splitDecimal($magnitude);
         $digits = ltrim($int . $frac, '0');
         $origScale = strlen($frac);
         if ($digits === '') {
@@ -326,7 +356,10 @@ final readonly class Money
         $result = $integer . ($keptFraction !== '' ? '.' . $keptFraction : '');
 
         return new self(
-            self::normalizeStringAmount($result),
+            self::signed(
+                $negative,
+                self::normalizeStringAmount($result),
+            ),
             $this->currency,
         );
     }
@@ -397,15 +430,32 @@ final readonly class Money
             return false;
         }
 
-        return $this->compareRaw($this->amount, $other->amount) === 0;
+        // Both amounts are canonical, so equal numbers are equal strings
+        return $this->amount === $other->amount;
     }
 
-    /** Determine if this amount is less than other (same currency). */
-    private function isLessThan(Money $other): bool
+    /**
+     * The sign and the absolute value of a decimal string.
+     *
+     * @return array{bool, string}
+     */
+    private static function splitSign(string $amount): array
     {
-        $this->assertSameCurrency($other);
+        if (str_starts_with($amount, '-')) {
+            return [true, substr($amount, 1)];
+        }
 
-        return $this->compareRaw($this->amount, $other->amount) < 0;
+        return [false, $amount];
+    }
+
+    /** A normalized absolute value with its sign; zero has none. */
+    private static function signed(bool $negative, string $magnitude): string
+    {
+        if ($negative && $magnitude !== '0') {
+            return '-' . $magnitude;
+        }
+
+        return $magnitude;
     }
 
     /** Assert same currency. */
@@ -713,9 +763,9 @@ final readonly class Money
     }
 
     /**
-     * Multiply by a non-negative decimal factor (quantity, tax rate share) and round to scale digits.
+     * Multiply by a decimal factor (quantity, tax rate share) and round to scale digits.
      *
-     * @param  string  $factor  Non-negative decimal string, e.g. "1.5" or "0.21"
+     * @param  string  $factor  Decimal string, e.g. "1.5", "-2" or "0.21"
      *
      * @throws InvalidArgumentException if the factor, scale or strategy is invalid
      */
@@ -724,7 +774,7 @@ final readonly class Money
         int $scale = 2,
         string $strategy = self::ROUND_HALF_UP,
     ): self {
-        if (!preg_match('/^\d+(\.\d+)?$/', $factor)) {
+        if (!preg_match('/^-?\d+(\.\d+)?$/', $factor)) {
             throw new InvalidArgumentException('Invalid multiplication factor: ' . $factor);
         }
         if ($scale < 0 || $scale > 8) {
@@ -742,7 +792,7 @@ final readonly class Money
 
         return new self(
             $this->multiplyAndRound(
-                self::normalizeStringAmount($factor),
+                $factor,
                 $scale,
                 $strategy,
             ),
@@ -750,13 +800,35 @@ final readonly class Money
         );
     }
 
-    /** Exact product of the amount and a normalized decimal factor, rounded to scale digits. */
+    /** Exact product of the amount and a decimal factor, rounded to scale digits. */
     private function multiplyAndRound(
         string $factor,
         int $scale,
         string $strategy,
     ): string {
-        [$aInt, $aFrac] = $this->splitDecimal($this->amount);
+        [$negative, $magnitude] = self::splitSign($this->amount);
+        [$factorNegative, $factor] = self::splitSign($factor);
+        $factor = self::normalizeStringAmount($factor);
+
+        return self::signed(
+            $negative !== $factorNegative,
+            $this->multiplyMagnitudesAndRound(
+                $magnitude,
+                $factor,
+                $scale,
+                $strategy,
+            ),
+        );
+    }
+
+    /** Exact product of two normalized absolute values, rounded to scale digits. */
+    private function multiplyMagnitudesAndRound(
+        string $magnitude,
+        string $factor,
+        int $scale,
+        string $strategy,
+    ): string {
+        [$aInt, $aFrac] = $this->splitDecimal($magnitude);
         [$fInt, $fFrac] = $this->splitDecimal($factor);
         $aDigits = ltrim($aInt . $aFrac, '0');
         $rDigits = ltrim($fInt . $fFrac, '0');

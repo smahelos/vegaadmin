@@ -6,6 +6,7 @@ namespace App\Domain\Payment\DTO;
 
 use App\Domain\Payment\ValueObjects\BankAccount;
 use App\Domain\Payment\ValueObjects\VariableSymbol;
+use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
 
 final readonly class QrPaymentDTO
@@ -15,7 +16,11 @@ final readonly class QrPaymentDTO
         public Money $amount,
         public ?BankAccount $account,
         public ?string $message = null,
-    ) {}
+    ) {
+        if ($amount->isNegative()) {
+            throw new NegativeAmountException($amount);
+        }
+    }
 
     /**
      * The message in ASCII on one line, cut to the format's length: QR Platba reads ISO-8859-1, which lacks most

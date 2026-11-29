@@ -140,6 +140,23 @@ final class InvoicePdfServiceFeatureTest extends TestCase
     }
 
     #[Test]
+    public function a_negative_total_prints_no_payment_qr(): void
+    {
+        $qr = $this->createMock(QrPaymentServiceInterface::class);
+        $expectation = $qr->expects($this->never());
+        $expectation->method('generateQrCodeBase64');
+        $this->app->instance(QrPaymentServiceInterface::class, $qr);
+        $invoice = $this->invoice();
+        $invoice->update(
+            ['payment_amount' => '-1210'],
+        );
+        $html = $this->renderPdfHtml(
+            $this->printable($invoice),
+        );
+        $this->assertStringNotContainsString('data:image/png;base64,', $html);
+    }
+
+    #[Test]
     public function print_uses_only_the_document_logo_and_tolerates_a_missing_file(): void
     {
         Storage::fake('public');
