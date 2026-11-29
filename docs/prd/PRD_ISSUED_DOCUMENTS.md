@@ -203,7 +203,10 @@ To be confirmed before production (step 24), not before delivering this document
 | `ls-invoice-issue` | 3 (without the stored PDF), 5 (payment status of issued invoices), 7 (admin read-only, quota) | A01–A07 (without the PDF part), A10–A12, A14–A16, A27 (without the PDF), A28, A30 |
 | `ls-invoice-stored-pdf` | 3.2 and 3.3 (stored PDF, hash, download), 7 (admin PDF download) | A07 (PDF part), A08, A09, A27 (PDF download) |
 | `ls-invoice-reminders-statistics` | 5 (reminders, overdue count and revenue of issued invoices, without corrective documents) | A25 (without corrective documents), A26 (invoices) |
-| `ls-corrective-documents` | 4, 5 (amount owed, statistics with corrective documents) | A17–A26 |
+| `ls-negative-money` | `Money` signed ([D-046](../adr/D-046-money-amounts.md) amended); unit prices, QR payment and subscription amounts refuse a negative amount | — |
+| `ls-document-table` | `invoices` becomes `issued_documents` with a `type`, `invoice_products` becomes `issued_document_lines`, document columns lose their invoice prefix; no product behaviour | — |
+| `ls-corrective-documents` | 4 | A17–A23 |
+| `ls-amount-owed` | 5 (amount owed, "Fully corrected", reminders and statistics with corrective documents) | A24–A26 |
 | `ls-business-invoice-defaults` | 6 (last two fields) | A31 (second part) |
 
-`CANCELLED` leaves `InvoiceStatus` in `ls-invoice-issue`. The development database is rebuilt with `migrate:fresh --seed`, and `DevelopmentDataSeeder` issues its invoices through the issuing use case; no migration converts stored invoices.
+`CANCELLED` leaves `InvoiceStatus` in `ls-invoice-issue`. The project owner split the former single branch `ls-corrective-documents` into the four branches above on 2026-11-29. The development database is rebuilt with `migrate:fresh --seed`, and `DevelopmentDataSeeder` issues its invoices through the issuing use case; no migration converts stored invoices.
