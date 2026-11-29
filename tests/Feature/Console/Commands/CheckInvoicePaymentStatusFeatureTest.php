@@ -153,12 +153,13 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
     }
 
     #[Test]
-    public function skips_paid_drafts_and_other_due_dates(): void
+    public function skips_paid_zero_drafts_and_other_due_dates(): void
     {
         $notifier = $this->captureReminders();
         $this->dueInvoice(
             ['payment_status' => InvoiceStatus::PAID->value],
         );
+        $this->dueInvoice(['payment_amount' => 0]);
         // A draft has no issue date, so it has no due date to remind of
         $this->dueInvoice(
             [

@@ -30,6 +30,12 @@ final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepo
         $query = Invoice::query();
         $query->whereNotNull('issued_at');
         $query->whereIn('payment_status', $statuses);
+        // A zero invoice asks for no payment, so there is nothing to remind of
+        $query->where(
+            'payment_amount',
+            '>',
+            0,
+        );
         $invoices = $query->lazyById();
 
         foreach ($invoices as $invoice) {

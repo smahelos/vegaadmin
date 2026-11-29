@@ -10,6 +10,7 @@ use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\CustomerRevenueQuery;
+use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\RevenueQuery;
 use App\Models\Expense;
 use App\Models\Invoice;
 use DateTimeImmutable;
@@ -39,11 +40,11 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             $contactIds,
         );
         $query->select(
-            DB::raw('DATE_FORMAT(invoices.issue_date, "%Y-%m") as month'),
-            DB::raw('SUM(invoices.payment_amount) as total'),
+            DB::raw('DATE_FORMAT(invoices.tax_point_date, "%Y-%m") as month'),
+            DB::raw('SUM(' . RevenueQuery::BASE . ') as total'),
         );
         $query->selectRaw(
-            'SUM(CASE WHEN invoices.payment_status = ? THEN invoices.payment_amount ELSE 0 END) as paid',
+            'SUM(CASE WHEN invoices.payment_status = ? THEN ' . RevenueQuery::BASE . ' ELSE 0 END) as paid',
             [InvoiceStatus::PAID->value],
         );
         $query->groupBy('month');
@@ -84,8 +85,8 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             $contactIds,
         );
         $query->select(
-            DB::raw('DATE_FORMAT(invoices.issue_date, "%Y-%m") as month'),
-            DB::raw('SUM(invoices.payment_amount) as amount'),
+            DB::raw('DATE_FORMAT(invoices.tax_point_date, "%Y-%m") as month'),
+            DB::raw('SUM(' . RevenueQuery::BASE . ') as amount'),
             DB::raw('"revenue" as type'),
         );
         $query->groupBy('month');
@@ -146,7 +147,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             ),
         );
         $query->selectRaw(
-            'CASE WHEN invoices.payment_status IN (' . $placeholders . ') AND DATE_ADD(invoices.issue_date, INTERVAL invoices.due_in DAY) < ? THEN ? ELSE invoices.payment_status END as status',
+            'CASE WHEN invoices.payment_status IN (' . $placeholders . ') AND invoices.payment_amount > 0 AND DATE_ADD(invoices.issue_date, INTERVAL invoices.due_in DAY) < ? THEN ? ELSE invoices.payment_status END as status',
             [
                 ...$unpaid,
                 $today->format('Y-m-d'),
@@ -174,7 +175,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
         $query->select(
             'payment_methods.slug as method',
             'payment_methods.name as method_name',
-            DB::raw('SUM(invoices.payment_amount) as total'),
+            DB::raw('SUM(' . RevenueQuery::BASE . ') as total'),
             DB::raw('COUNT(*) as count'),
         );
         $query->leftJoin(
@@ -191,7 +192,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
     }
 
     /**
-     * Invoices of the user in the date range, optionally of the given customers only.
+     * Issued invoices of the user with their tax point in the date range, optionally of the given customers only.
      *
      * @param  list<ContactId>  $contactIds
      * @return Builder<Invoice>
@@ -202,17 +203,17 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
         ?DateTimeImmutable $to,
         array $contactIds,
     ): Builder {
-        $query = Invoice::query();
+        $query = RevenueQuery::issued();
         $query->where('invoices.user_id', $scope->owner->value);
         $query->where(
-            'invoices.issue_date',
+            'invoices.tax_point_date',
             '>=',
             $from->format('Y-m-d'),
         );
         $query->when(
             $to !== null,
             fn (Builder $query) => $query->where(
-                'invoices.issue_date',
+                'invoices.tax_point_date',
                 '<=',
                 $to?->format('Y-m-d'),
             ),

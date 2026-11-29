@@ -14,6 +14,7 @@ use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Infrastructure\Persistence\Eloquent\Analytics\Mappers\EloquentAnalyticsMapper;
 use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\CustomerRevenueQuery;
+use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\RevenueQuery;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Invoice;
@@ -21,20 +22,22 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserActivitySummary;
 use DateTimeImmutable;
-use DateTimeZone;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterface
 {
     public function getUserStats(ReadScope $scope): UserStatisticsDTO
     {
-        $query = Invoice::where('user_id', $scope->owner->value);
+        $query = RevenueQuery::issued();
+        $query->where('invoices.user_id', $scope->owner->value);
         $invoices = $query->count();
+        $revenue = $query->sum(
+            DB::raw(RevenueQuery::BASE),
+        );
         $query = Contact::where('user_id', $scope->owner->value);
         $contacts = $query->count();
         $query = Business::where('user_id', $scope->owner->value);
         $businesses = $query->count();
-        $query = Invoice::where('user_id', $scope->owner->value);
-        $revenue = $query->sum('payment_amount');
 
         return new UserStatisticsDTO(
             $invoices,
@@ -49,7 +52,8 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
 
     public function getCustomersWithTotals(ReadScope $scope): array
     {
-        $query = Invoice::where('invoices.user_id', $scope->owner->value);
+        $query = RevenueQuery::issued();
+        $query->where('invoices.user_id', $scope->owner->value);
         $query = CustomerRevenueQuery::group($query);
         $query->orderByDesc('total');
         $baseQuery = $query->toBase();
@@ -89,14 +93,15 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
         DateTimeImmutable $recentSince,
         DateTimeImmutable $monthStart,
     ): PlatformStatisticsDTO {
-        $invoices = Invoice::count();
+        $query = Invoice::whereNotNull('issued_at');
+        $invoices = $query->count();
         $query = Contact::whereNull('archived_at');
         $contacts = $query->count();
         $query = Business::whereNull('archived_at');
         $businesses = $query->count();
         $users = User::count();
         $query = Invoice::where(
-            'created_at',
+            'issued_at',
             '>=',
             $recentSince,
         );
@@ -169,22 +174,18 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
      */
     private function revenueByCurrency(?DateTimeImmutable $since): array
     {
-        $query = Invoice::query();
+        $query = RevenueQuery::issued();
         if ($since !== null) {
-            // Bindings are formatted without their zone, so the bound must be in the zone timestamps are stored in
-            $storedZone = new DateTimeZone(
-                config('app.timezone'),
-            );
             $query->where(
-                'created_at',
+                'invoices.tax_point_date',
                 '>=',
-                $since->setTimezone($storedZone),
+                $since->format('Y-m-d'),
             );
         }
-        $query->select('payment_currency');
-        $query->selectRaw('COALESCE(SUM(payment_amount), 0) AS total');
-        $query->groupBy('payment_currency');
-        $query->orderBy('payment_currency');
+        $query->select('invoices.payment_currency');
+        $query->selectRaw('SUM(' . RevenueQuery::BASE . ') AS total');
+        $query->groupBy('invoices.payment_currency');
+        $query->orderBy('invoices.payment_currency');
         $baseQuery = $query->toBase();
         $rows = $baseQuery->get();
         $revenue = [];
