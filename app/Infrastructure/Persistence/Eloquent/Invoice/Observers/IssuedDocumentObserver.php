@@ -6,23 +6,23 @@ namespace App\Infrastructure\Persistence\Eloquent\Invoice\Observers;
 
 use App\Domain\Shared\Events\Contracts\EventPublisherInterface;
 use App\Domain\User\Events\UserDataChanged;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 
-final class InvoiceObserver
+final class IssuedDocumentObserver
 {
     public function __construct(private readonly EventPublisherInterface $events) {}
 
-    public function created(Invoice $invoice): void
+    public function created(IssuedDocument $invoice): void
     {
         $this->publishUserDataChanged($invoice);
     }
 
-    public function updated(Invoice $invoice): void
+    public function updated(IssuedDocument $invoice): void
     {
         if (
             $invoice->isDirty(
                 [
-                    'payment_amount',
+                    'total',
                     'payment_status',
                     'issue_date',
                     'due_in',
@@ -33,12 +33,12 @@ final class InvoiceObserver
         }
     }
 
-    public function deleted(Invoice $invoice): void
+    public function deleted(IssuedDocument $invoice): void
     {
         $this->publishUserDataChanged($invoice);
     }
 
-    private function publishUserDataChanged(Invoice $invoice): void
+    private function publishUserDataChanged(IssuedDocument $invoice): void
     {
         if ($invoice->user_id) {
             $this->events->publish(

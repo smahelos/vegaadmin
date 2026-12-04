@@ -14,7 +14,7 @@ final class FieldDTOTest extends TestCase
     public function it_exports_legacy_array_structure(): void
     {
         $dto = new FieldDTO(
-            name: 'invoice_vs',
+            name: 'number',
             label: 'Invoice Number',
             type: 'text',
             options: [],
@@ -23,13 +23,13 @@ final class FieldDTOTest extends TestCase
             placeholder: 'Enter number',
             default: '2025-0001',
             entity: 'invoice',
-            attribute: 'invoice_vs',
+            attribute: 'number',
             model: 'App\\Models\\Invoice',
             accept: null,
         );
 
         $arr = $dto->toArray();
-        $this->assertSame('invoice_vs', $arr['name']);
+        $this->assertSame('number', $arr['name']);
         $this->assertSame('Invoice Number', $arr['label']);
         $this->assertSame('text', $arr['type']);
         $this->assertTrue($arr['required']);
@@ -37,7 +37,7 @@ final class FieldDTOTest extends TestCase
         $this->assertSame('Enter number', $arr['placeholder']);
         $this->assertSame('2025-0001', $arr['default']);
         $this->assertSame('invoice', $arr['entity']);
-        $this->assertSame('invoice_vs', $arr['attribute']);
+        $this->assertSame('number', $arr['attribute']);
         $this->assertSame('App\\Models\\Invoice', $arr['model']);
     }
 }

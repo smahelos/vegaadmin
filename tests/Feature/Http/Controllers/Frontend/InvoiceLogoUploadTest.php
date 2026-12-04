@@ -8,7 +8,7 @@ use App\Domain\User\Enums\Permission;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Permission as PermissionModel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -103,7 +103,7 @@ final class InvoiceLogoUploadTest extends TestCase
         );
         $httpResponse = $httpResponse->assertOk();
         $httpResponse->assertDontSee('name="invoice_logo"', false);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $invoice = $draftFactory->create(
             ['user_id' => $this->user->id, 'business_id' => $this->business->id],
@@ -197,7 +197,7 @@ final class InvoiceLogoUploadTest extends TestCase
             $disk->allFiles('documents/logos'),
         );
         $disk->assertExists($this->business->logo);
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $this->assertFalse($invoiceQuery->exists());
     }
 
@@ -255,9 +255,9 @@ final class InvoiceLogoUploadTest extends TestCase
     }
 
     /** A draft has no number yet, so the stored invoice is found as the newest of the user. */
-    private function latestInvoice(): Invoice
+    private function latestInvoice(): IssuedDocument
     {
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $invoiceQuery->orderByDesc('id');
 
         return $invoiceQuery->firstOrFail();

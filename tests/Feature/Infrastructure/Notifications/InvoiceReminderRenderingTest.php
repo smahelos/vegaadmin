@@ -14,7 +14,7 @@ use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Time\Contracts\DateFormatterInterface;
 use App\Models\Business;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,17 +44,17 @@ final class InvoiceReminderRenderingTest extends TestCase
     public function renders_both_recipients_from_stored_document_data(InvoiceReminderType $type, string $locale): void
     {
         Notification::fake();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
-                'invoice_vs' => '20260042',
+                'number' => '20260042',
                 'contact_id' => null,
                 'supplier_name' => 'Stored issuing business',
                 'supplier_email' => 'issuer@example.test',
                 'customer_name' => 'Stored one-off customer',
                 'customer_email' => 'customer@example.test',
-                'payment_amount' => '1234.56',
-                'payment_currency' => 'EUR',
+                'total' => '1234.56',
+                'currency' => 'EUR',
             ],
         );
         $businessQuery = Business::whereKey($invoice->business_id);

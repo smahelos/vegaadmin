@@ -10,21 +10,21 @@ use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Infrastructure\Persistence\Eloquent\Party\Mappers\EloquentDocumentPartiesMapper;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 
 final class EloquentReminderInvoiceMapper
 {
-    public static function toDTO(Invoice $invoice): ReminderInvoiceDTO
+    public static function toDTO(IssuedDocument $invoice): ReminderInvoiceDTO
     {
         $parties = EloquentDocumentPartiesMapper::toDocumentParties($invoice);
 
         return new ReminderInvoiceDTO(
             InvoiceId::fromInt($invoice->id),
             Money::fromString(
-                (string) $invoice->payment_amount,
-                Currency::from($invoice->payment_currency),
+                (string) $invoice->total,
+                Currency::from($invoice->currency),
             ),
-            $invoice->invoice_vs,
+            $invoice->number,
             InvoiceDueDate::fromIssueDateAndDays($invoice->issue_date->toDateTimeImmutable(), $invoice->due_in),
             $parties->supplier,
             $parties->customer,

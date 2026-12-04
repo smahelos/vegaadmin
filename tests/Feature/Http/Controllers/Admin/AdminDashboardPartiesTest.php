@@ -8,7 +8,7 @@ use App\Application\Analytics\DTO\AdminDashboardDTO;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\VatLine;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
@@ -54,26 +54,26 @@ final class AdminDashboardPartiesTest extends TestCase
     public function revenue_is_summed_per_currency(): void
     {
         $this->setUpAdminTestEnvironment();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->regularUser->id,
-                'payment_amount' => '100.50',
-                'payment_currency' => 'CZK',
+                'total' => '100.50',
+                'currency' => 'CZK',
             ],
         );
         $invoiceFactory->create(
             [
                 'user_id' => $this->regularUser->id,
-                'payment_amount' => '200.25',
-                'payment_currency' => 'CZK',
+                'total' => '200.25',
+                'currency' => 'CZK',
             ],
         );
         $invoiceFactory->create(
             [
                 'user_id' => $this->regularUser->id,
-                'payment_amount' => '10.00',
-                'payment_currency' => 'EUR',
+                'total' => '10.00',
+                'currency' => 'EUR',
             ],
         );
         $httpClient = $this->actingAs($this->adminUser, 'backpack');
@@ -94,12 +94,12 @@ final class AdminDashboardPartiesTest extends TestCase
         );
         $now = CarbonImmutable::now();
         $this->setUpAdminTestEnvironment();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->regularUser->id,
                 'tax_point_date' => '2026-03-01',
-                'payment_amount' => '100.00',
+                'total' => '100.00',
             ],
         );
         $payerInvoice = $invoiceFactory->create(
@@ -108,13 +108,13 @@ final class AdminDashboardPartiesTest extends TestCase
                 'tax_point_date' => '2026-02-28',
                 'issued_at' => $now->subDays(31),
                 'is_vat_payer' => true,
-                'payment_amount' => '121.00',
+                'total' => '121.00',
             ],
         );
         $vatLineQuery = VatLine::query();
         $vatLineQuery->create(
             [
-                'invoice_id' => $payerInvoice->id,
+                'document_id' => $payerInvoice->id,
                 'rate' => 21,
                 'base' => '100.00',
                 'vat' => '21.00',
@@ -122,7 +122,7 @@ final class AdminDashboardPartiesTest extends TestCase
         );
         $draftFactory = $invoiceFactory->draft();
         $draftFactory->create(
-            ['user_id' => $this->regularUser->id, 'payment_amount' => '5000'],
+            ['user_id' => $this->regularUser->id, 'total' => '5000'],
         );
         $httpClient = $this->actingAs($this->adminUser, 'backpack');
         $httpResponse = $httpClient->get('/admin/dashboard');

@@ -13,7 +13,7 @@ use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Product;
 use App\Models\RoleLimit;
 use App\Models\User;
@@ -79,7 +79,7 @@ final class EntityLimitTest extends TestCase
     public function an_unlimited_value_allows_any_number(): void
     {
         $owner = $this->ownerWithLimits(['invoices' => null]);
-        $invoiceFactory = Invoice::factory(3);
+        $invoiceFactory = IssuedDocument::factory(3);
         $invoiceFactory->create(['user_id' => $owner->id]);
 
         $this->assertAllowed($owner, LimitedEntity::INVOICE);
@@ -89,7 +89,7 @@ final class EntityLimitTest extends TestCase
     public function the_invoice_quota_counts_issued_invoices_not_drafts(): void
     {
         $owner = $this->ownerWithLimits(['invoices' => 1]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draftFactory->create(
             ['user_id' => $owner->id, 'created_at' => '2026-11-05 08:00:00'],
@@ -112,7 +112,7 @@ final class EntityLimitTest extends TestCase
     public function refuses_the_invoice_over_the_monthly_quota(): void
     {
         $owner = $this->ownerWithLimits(['invoices' => 2]);
-        $invoiceFactory = Invoice::factory(2);
+        $invoiceFactory = IssuedDocument::factory(2);
         $invoiceFactory->create(
             ['user_id' => $owner->id, 'issued_at' => '2026-11-02 08:00:00'],
         );
@@ -124,7 +124,7 @@ final class EntityLimitTest extends TestCase
     public function the_month_starts_at_midnight_local_time(): void
     {
         $owner = $this->ownerWithLimits(['invoices' => 1]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         // 23:59 on 31 October in Prague
         $invoiceFactory->create(
             ['user_id' => $owner->id, 'issued_at' => '2026-10-31 22:59:59'],
@@ -144,7 +144,7 @@ final class EntityLimitTest extends TestCase
         $owner = $this->ownerWithLimits(['invoices' => 1]);
         $owner->forceFill(['plan_role_assigned_at' => '2026-11-10 12:00:00']);
         $owner->save();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             ['user_id' => $owner->id, 'issued_at' => '2026-11-10 11:59:59'],
         );
@@ -220,7 +220,7 @@ final class EntityLimitTest extends TestCase
     public function usage_reports_the_count_and_the_limit_the_check_compares(): void
     {
         $owner = $this->ownerWithLimits(['invoices' => 2, 'products' => null]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             ['user_id' => $owner->id, 'issued_at' => '2026-11-02 08:00:00'],
         );

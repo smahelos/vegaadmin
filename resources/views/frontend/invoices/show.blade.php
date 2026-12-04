@@ -129,7 +129,7 @@
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                     @if($invoice->issue)
-                    <x-detail.item accent="border-indigo-500" :label="__('invoices.fields.invoice_vs_long')">{{ $invoice->issue->number->value }}</x-detail.item>
+                    <x-detail.item accent="border-indigo-500" :label="__('invoices.fields.number_long')">{{ $invoice->issue->number->value }}</x-detail.item>
                     <x-detail.item accent="border-blue-500" :label="__('invoices.fields.issue_date')">
                         {{ $presenter->date($invoice->issue->date, App::getLocale()) }}
                     </x-detail.item>
@@ -145,7 +145,7 @@
                     </x-detail.item>
                     @endif
                     <x-detail.item accent="border-gray-300" :label="__('invoices.fields.payment_method')">@if($detail->paymentMethod){{ __('payment_methods.methods.' . $detail->paymentMethod->value) }}@endif</x-detail.item>
-                    <x-detail.item accent="border-green-500" :label="__('invoices.fields.payment_amount')">
+                    <x-detail.item accent="border-green-500" :label="__('invoices.fields.amount')">
                         {{ $presenter->money($invoice->totalAmount, App::getLocale()) }}
                     </x-detail.item>
                     <x-detail.item :accent="'border-' . $statusColor . '-500'" :label="__('invoices.status.invoice_status')">
@@ -156,8 +156,8 @@
                         @endif
                     </x-detail.item>
 
-                    <x-detail.item accent="border-gray-300" :label="__('invoices.fields.invoice_ks')">{{ $invoice->constantSymbol }}</x-detail.item>
-                    <x-detail.item accent="border-gray-300" :label="__('invoices.fields.invoice_ss')">{{ $invoice->specificSymbol }}</x-detail.item>
+                    <x-detail.item accent="border-gray-300" :label="__('invoices.fields.constant_symbol')">{{ $invoice->constantSymbol }}</x-detail.item>
+                    <x-detail.item accent="border-gray-300" :label="__('invoices.fields.specific_symbol')">{{ $invoice->specificSymbol }}</x-detail.item>
                     @if($parties->account)
                     <x-detail.item accent="border-orange-300" :label="__('parties.bank_accounts.fields.number')">
                         @if($parties->account->account->number)
@@ -224,7 +224,7 @@
                 class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/3 rounded-md dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
                 <div class="mb-4 border-b border-white dark:border-gray-700 pb-2 flex justify-between items-center">
                     <h2 class="text-xl text-gray-900 dark:text-white font-semibold">{{
-                        __('invoices.sections.invoice_text') }}</h2>
+                        __('invoices.sections.note') }}</h2>
                 </div>
 
                 <div class="space-y-4">

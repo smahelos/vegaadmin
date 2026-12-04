@@ -46,12 +46,12 @@ final class CreateGuestInvoiceHandler
         // An unchecked checkbox sends nothing: a guest is not a VAT payer unless they say so
         $data['is_vat_payer'] = (bool) ($data['is_vat_payer'] ?? false);
         $totals = InvoiceTotals::forSupplier(
-            Currency::from((string) $data['payment_currency']),
+            Currency::from((string) $data['currency']),
             $this->products->fromValidated($data['invoice-products']),
             $data['is_vat_payer'],
         );
         $total = $totals->total();
-        $data['payment_amount'] = $total->amount;
+        $data['total'] = $total->amount;
 
         $token = $this->store->store($data);
 
@@ -59,10 +59,10 @@ final class CreateGuestInvoiceHandler
         try {
             if ($command->account !== null) {
                 $qrPayload = $this->qrPaymentMapper->fromSnapshot(
-                    new VariableSymbol($data['invoice_vs']),
+                    new VariableSymbol($data['number']),
                     $total,
                     $command->account,
-                    $data['invoice_text'] ?? null,
+                    $data['note'] ?? null,
                 );
                 $qrCode = $this->qrPayments->generateQrCodeBase64($qrPayload);
             }
@@ -78,7 +78,7 @@ final class CreateGuestInvoiceHandler
         return new CreateGuestInvoiceResult(
             $token,
             $locale,
-            $data['invoice_vs'] ?? null,
+            $data['number'] ?? null,
             $qrCode,
         );
     }

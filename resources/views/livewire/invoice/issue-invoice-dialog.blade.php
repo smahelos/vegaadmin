@@ -15,7 +15,7 @@
 
                 <div>
                     <label for="issue-number" class="block text-base font-medium text-gray-900 dark:text-white mb-2">
-                        {{ __('invoices.fields.invoice_vs') }} <span class="text-red-500">*</span>
+                        {{ __('invoices.fields.number') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="text" id="issue-number" wire:model="number" required
                         class="form-input block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">

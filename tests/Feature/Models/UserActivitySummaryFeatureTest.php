@@ -6,7 +6,7 @@ namespace Tests\Feature\Models;
 
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use App\Models\UserActivitySummary;
 use Carbon\CarbonImmutable;
@@ -28,7 +28,7 @@ final class UserActivitySummaryFeatureTest extends TestCase
         $contactFactory->create(['user_id' => $user->id]);
         $archivedContactFactory = $contactFactory->archived();
         $archivedContactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(['user_id' => $user->id, 'business_id' => $business->id]);
         $contactFactory->create();
         $businessFactory->create();
@@ -50,7 +50,7 @@ final class UserActivitySummaryFeatureTest extends TestCase
         $now = CarbonImmutable::now();
         $userFactory = User::factory();
         $user = $userFactory->create();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,

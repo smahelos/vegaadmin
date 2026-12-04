@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Livewire\Invoice;
 
 use App\Livewire\Invoice\InvoiceListRecent;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Livewire\Livewire;
@@ -20,7 +20,7 @@ final class InvoiceListRecentFeatureTest extends TestCase
         $user = $this->frontendUser();
         $userFactory = User::factory();
         $other = $userFactory->create();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $now = CarbonImmutable::now();
         $numbers = [];
         for ($day = 1; $day <= 6; $day++) {
@@ -30,7 +30,7 @@ final class InvoiceListRecentFeatureTest extends TestCase
                     'created_at' => $now->subDays($day),
                 ],
             );
-            $numbers[] = $invoice->invoice_vs;
+            $numbers[] = $invoice->number;
         }
         $foreign = $invoiceFactory->create(['user_id' => $other->id, 'created_at' => $now]);
         $this->actingAs($user);
@@ -45,7 +45,7 @@ final class InvoiceListRecentFeatureTest extends TestCase
             ),
         );
         $component->assertDontSee($numbers[5]);
-        $component->assertDontSee($foreign->invoice_vs);
+        $component->assertDontSee($foreign->number);
     }
 
     #[Test]

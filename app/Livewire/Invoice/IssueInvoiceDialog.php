@@ -168,7 +168,7 @@ final class IssueInvoiceDialog extends Component
     protected function validationAttributes(): array
     {
         return [
-            'number' => __('invoices.fields.invoice_vs'),
+            'number' => __('invoices.fields.number'),
             'issueDate' => __('invoices.fields.issue_date'),
             'taxPointDate' => __('invoices.fields.tax_point_date'),
         ];

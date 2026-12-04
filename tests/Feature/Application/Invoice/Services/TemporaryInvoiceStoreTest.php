@@ -15,7 +15,7 @@ final class TemporaryInvoiceStoreTest extends TestCase
     {
         $store = app(TemporaryInvoiceStoreInterface::class);
         $data = [
-            'invoice_vs' => 'INV-UNIT',
+            'number' => 'INV-UNIT',
             'lang' => 'en',
             'amount' => 123.45,
         ];
@@ -28,7 +28,7 @@ final class TemporaryInvoiceStoreTest extends TestCase
         );
         $retrieved = $store->get($token);
         $this->assertNotNull($retrieved);
-        $this->assertSame('INV-UNIT', $retrieved['invoice_vs']);
+        $this->assertSame('INV-UNIT', $retrieved['number']);
         $this->assertSame('en', $retrieved['lang']);
     }
 
@@ -46,7 +46,7 @@ final class TemporaryInvoiceStoreTest extends TestCase
     public function deleted_token_returns_nothing(): void
     {
         $store = app(TemporaryInvoiceStoreInterface::class);
-        $token = $store->store(['invoice_vs' => 'INV-DEL', 'lang' => 'cs'], minutes: 5);
+        $token = $store->store(['number' => 'INV-DEL', 'lang' => 'cs'], minutes: 5);
 
         $this->assertTrue(
             $store->delete($token),

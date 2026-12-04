@@ -11,7 +11,7 @@ The user's own catalogue of products with a price, currency, VAT rate and catego
 | Product | `products`, owned by a user; `slug` unique per user | `App\Models\Product`, `ProductDTO`, `ProductId`, `ProductWriteData`, `ProductSearch`, `ProductSort`; ports `ProductDtoReadRepositoryInterface` and `ProductDtoWriteRepositoryInterface` (`EloquentProductDtoRepository`, mapper `EloquentProductMapper`) |
 | Catalogue product | `products`, as an invoice line links them | port `CatalogProductReadRepositoryInterface` (`EloquentCatalogProductRepository`) |
 | Product category | `product_categories` (reference data without an owner, the same for every user) | `App\Models\ProductCategory`; no DTO, no port |
-| Invoice line | `invoice_products` | Invoice's entity, written with the invoice ([INVOICE.md](INVOICE.md#entities)) |
+| Invoice line | `issued_document_lines` | Invoice's entity, written with the invoice ([INVOICE.md](INVOICE.md#entities)) |
 
 Values: `ProductName`, `ProductPrice` (a float, "Product prices are not `Money` on the write path" in [TECH_DEBT](../TECH_DEBT.md)); `ProductDTO::$price` is `Money`, the unit Shared's `Unit`. The VAT rate is a row of `taxes` (`App\Models\Tax`, the rates with slug `dph`).
 
@@ -47,7 +47,7 @@ Product categories have no use cases: `Admin\ProductCategoryCrudController` writ
 
 What the model still does on save: the image is stored by `Product`'s image mutator through `HasFileUploads`, inside the transaction ("Product images are stored inside the transaction" in [TECH_DEBT](../TECH_DEBT.md)); the slug comes from `Sluggable`; marking a product default clears the flag on the owner's other products (`Product::boot()`). Nothing outside the product pages reads the default flag ("Default product has no effect" in [TECH_DEBT](../TECH_DEBT.md)).
 
-A product used on an invoice cannot be deleted: the `invoice_products` foreign key restricts it and `ProductInUseException` is answered with a flash message (`ExceptionHandling`, 409 for JSON; the admin's `destroy` answers it itself). Archiving instead is "Products cannot be archived" in [TECH_DEBT](../TECH_DEBT.md) (step 12).
+A product used on an invoice cannot be deleted: the `issued_document_lines` foreign key restricts it and `ProductInUseException` is answered with a flash message (`ExceptionHandling`, 409 for JSON; the admin's `destroy` answers it itself). Archiving instead is "Products cannot be archived" in [TECH_DEBT](../TECH_DEBT.md) (step 12).
 
 ## Products on invoices
 

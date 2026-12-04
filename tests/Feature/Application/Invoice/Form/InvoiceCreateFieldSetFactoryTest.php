@@ -20,13 +20,13 @@ final class InvoiceCreateFieldSetFactoryTest extends TestCase
 
         $draftNames = array_column($draftFields->toArray(), 'name');
         $guestNames = array_column($guestFields->toArray(), 'name');
-        $this->assertNotContains('invoice_vs', $draftNames);
+        $this->assertNotContains('number', $draftNames);
         $this->assertNotContains('issue_date', $draftNames);
         $this->assertNotContains('tax_point_date', $draftNames);
-        $this->assertContains('document_language', $draftNames);
-        $this->assertContains('invoice_vs', $guestNames);
+        $this->assertContains('language', $draftNames);
+        $this->assertContains('number', $guestNames);
         $this->assertContains('issue_date', $guestNames);
         $this->assertContains('tax_point_date', $guestNames);
-        $this->assertNotContains('document_language', $guestNames);
+        $this->assertNotContains('language', $guestNames);
     }
 }

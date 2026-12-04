@@ -3,7 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Domain\User\Enums\Permission;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocumentLine;
 use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -242,7 +242,7 @@ class ProductCrudControllerTest extends TestCase
     public function a_product_on_an_invoice_line_answers_the_delete_with_a_notification(): void
     {
         $this->actingAs($this->adminUser, 'backpack');
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProduct = $invoiceProductFactory->create();
 
         $response = $this->deleteJson('/admin/product/' . $invoiceProduct->product_id);

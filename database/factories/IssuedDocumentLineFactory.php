@@ -8,17 +8,17 @@ use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Unit\Enums\Unit;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<InvoiceProduct>
+ * @extends Factory<IssuedDocumentLine>
  */
-class InvoiceProductFactory extends Factory
+class IssuedDocumentLineFactory extends Factory
 {
-    protected $model = InvoiceProduct::class;
+    protected $model = IssuedDocumentLine::class;
 
     public function definition(): array
     {
@@ -48,7 +48,7 @@ class InvoiceProductFactory extends Factory
         $optional = $this->faker->optional();
 
         return [
-            'invoice_id' => Invoice::factory(),
+            'document_id' => IssuedDocument::factory(),
             'product_id' => Product::factory(),
             'name' => $line->name,
             'quantity' => $line->quantity,

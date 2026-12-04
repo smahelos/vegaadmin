@@ -58,9 +58,9 @@ final class InvoiceRequestFeatureTest extends TestCase
             $this->business,
             $this->account,
             [
-                'invoice_ks' => '0308',
-                'invoice_ss' => '1234',
-                'invoice_text' => 'Thank you for your order.',
+                'constant_symbol' => '0308',
+                'specific_symbol' => '1234',
+                'note' => 'Thank you for your order.',
                 'customer_email' => 'ucetni@odberatel.test',
                 'customer_phone' => '+420 700 111 222',
                 'invoice-products' => [$this->item()],
@@ -151,10 +151,10 @@ final class InvoiceRequestFeatureTest extends TestCase
             $data = $this->invoiceInput(
                 $business,
                 $account,
-                ['invoice-products' => $items, 'payment_currency' => $currency],
+                ['invoice-products' => $items, 'currency' => $currency],
             );
         } else {
-            $data = ['invoice-products' => $items, 'payment_currency' => $currency] + $this->validInvoiceData;
+            $data = ['invoice-products' => $items, 'currency' => $currency] + $this->validInvoiceData;
         }
 
         return $this->errors($data, $user);
@@ -186,7 +186,7 @@ final class InvoiceRequestFeatureTest extends TestCase
     {
         $data = $this->guestInvoiceInput(
             [
-                'payment_currency' => 'EUR',
+                'currency' => 'EUR',
                 'supplier_registration_country' => 'CZ',
                 'supplier_company_number' => '27082440',
                 'customer_vat_number' => 'CZ699001182',
@@ -233,10 +233,10 @@ final class InvoiceRequestFeatureTest extends TestCase
     {
         $requiredFields = [
             'payment_method_id',
-            'payment_currency',
+            'currency',
             'due_in',
             'template',
-            'document_language',
+            'language',
             'business_id',
         ];
 
@@ -254,7 +254,7 @@ final class InvoiceRequestFeatureTest extends TestCase
         $guestData = $this->guestInvoiceInput(['invoice-products' => [$this->item()]]);
         foreach (
             [
-                'invoice_vs',
+                'number',
                 'issue_date',
                 'tax_point_date',
             ] as $field
@@ -275,7 +275,7 @@ final class InvoiceRequestFeatureTest extends TestCase
     {
         $request = $this->validator(
             [
-                'invoice_vs' => 'not a number',
+                'number' => 'not a number',
                 'issue_date' => 'not a date',
             ] + $this->validInvoiceData,
             null,
@@ -288,7 +288,7 @@ final class InvoiceRequestFeatureTest extends TestCase
             $errors->toArray(),
         );
         $validated = $request->validated();
-        $this->assertArrayNotHasKey('invoice_vs', $validated);
+        $this->assertArrayNotHasKey('number', $validated);
         $this->assertArrayNotHasKey('issue_date', $validated);
     }
 
@@ -422,8 +422,8 @@ final class InvoiceRequestFeatureTest extends TestCase
     public function validation_fails_with_invalid_currency_format(): void
     {
         $this->assertArrayHasKey(
-            'payment_currency',
-            $this->errors(['payment_currency' => 'INVALID'] + $this->validInvoiceData),
+            'currency',
+            $this->errors(['currency' => 'INVALID'] + $this->validInvoiceData),
         );
     }
 
@@ -459,16 +459,16 @@ final class InvoiceRequestFeatureTest extends TestCase
             ] as $number
         ) {
             $this->assertSame(
-                ['invoice_vs'],
+                ['number'],
                 array_keys(
-                    $this->errors(['invoice_vs' => $number] + $guestData, guest: true),
+                    $this->errors(['number' => $number] + $guestData, guest: true),
                 ),
                 "{$number} should be rejected",
             );
         }
         $this->assertSame(
             [],
-            $this->errors(['invoice_vs' => '2026123456'] + $guestData, guest: true),
+            $this->errors(['number' => '2026123456'] + $guestData, guest: true),
         );
     }
 
@@ -532,9 +532,9 @@ final class InvoiceRequestFeatureTest extends TestCase
         $data = $this->validInvoiceData;
         foreach (
             [
-                'invoice_ks',
-                'invoice_ss',
-                'invoice_text',
+                'constant_symbol',
+                'specific_symbol',
+                'note',
                 'contact_id',
                 'customer_email',
                 'customer_phone',
@@ -567,7 +567,7 @@ final class InvoiceRequestFeatureTest extends TestCase
             ] as $currency
         ) {
             $data = [
-                'payment_currency' => $currency,
+                'currency' => $currency,
                 'invoice-products' => [$this->item(['currency' => $currency])],
             ] + $this->validInvoiceData;
 
@@ -803,7 +803,7 @@ final class InvoiceRequestFeatureTest extends TestCase
             currency: 'XYZ',
         );
         $this->assertArrayHasKey('invoice-products.0.currency', $errors);
-        $this->assertArrayHasKey('payment_currency', $errors);
+        $this->assertArrayHasKey('currency', $errors);
     }
 
     #[Test]
@@ -861,13 +861,13 @@ final class InvoiceRequestFeatureTest extends TestCase
     }
 
     #[Test]
-    public function the_typed_payment_amount_is_neither_required_nor_kept(): void
+    public function the_typed_total_is_neither_required_nor_kept(): void
     {
         foreach ([null, -100] as $amount) {
-            $validator = $this->validator(['payment_amount' => $amount] + $this->validInvoiceData);
+            $validator = $this->validator(['total' => $amount] + $this->validInvoiceData);
 
             $this->assertTrue($validator->passes());
-            $this->assertArrayNotHasKey('payment_amount', $validator->validated());
+            $this->assertArrayNotHasKey('total', $validator->validated());
         }
     }
 }

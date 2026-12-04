@@ -32,7 +32,7 @@ final class TemporaryInvoicePrintDataFactory implements TemporaryInvoicePrintDat
     public function fromArray(array $invoiceData): PrintableInvoiceDTO
     {
         $currency = Currency::from(
-            (string) ($invoiceData['payment_currency'] ?? Currency::CZK->value),
+            (string) ($invoiceData['currency'] ?? Currency::CZK->value),
         );
         $issue = $this->toImmutable($invoiceData['issue_date'] ?? null);
         $dueDate = null;
@@ -64,7 +64,7 @@ final class TemporaryInvoicePrintDataFactory implements TemporaryInvoicePrintDat
         // Use a positive sentinel ID for temporary invoices to satisfy InvoiceId validation
         return new PrintableInvoiceDTO(
             id: InvoiceId::fromInt(1),
-            number: $invoiceData['invoice_vs'] ?? null,
+            number: $invoiceData['number'] ?? null,
             issueDate: $issue,
             taxPointDate: $this->toImmutable($invoiceData['tax_point_date'] ?? null),
             dueDate: $dueDate,
@@ -79,13 +79,13 @@ final class TemporaryInvoicePrintDataFactory implements TemporaryInvoicePrintDat
             customer: PartyPrintDTO::fromDocumentParty($customer),
             account: $account,
             supplierLogo: $invoiceData['invoice_logo'] ?? null,
-            variableSymbol: new VariableSymbol($invoiceData['invoice_vs']),
-            constantSymbol: $invoiceData['invoice_ks'] ?? null,
-            specificSymbol: $invoiceData['invoice_ss'] ?? null,
+            variableSymbol: new VariableSymbol($invoiceData['number']),
+            constantSymbol: $invoiceData['constant_symbol'] ?? null,
+            specificSymbol: $invoiceData['specific_symbol'] ?? null,
             paymentMethod: $this->paymentMethods->findById(
                 PaymentMethodId::fromInt((int) $invoiceData['payment_method_id']),
             )?->code,
-            notes: $invoiceData['invoice_text'] ?? null,
+            notes: $invoiceData['note'] ?? null,
             draft: false,
             registerEntry: null,
         );

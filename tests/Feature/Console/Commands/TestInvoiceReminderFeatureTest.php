@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Console\Commands;
 
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +20,7 @@ class TestInvoiceReminderFeatureTest extends TestCase
     #[Test]
     public function command_executes_successfully(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
         $exitCode = Artisan::call('invoices:test-reminder', [
@@ -33,7 +33,7 @@ class TestInvoiceReminderFeatureTest extends TestCase
     #[Test]
     public function command_accepts_invoice_option(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
         $exitCode = Artisan::call('invoices:test-reminder', [
@@ -74,7 +74,7 @@ class TestInvoiceReminderFeatureTest extends TestCase
     #[Test]
     public function command_sends_test_reminder(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
                 'customer_email' => 'test@example.com',

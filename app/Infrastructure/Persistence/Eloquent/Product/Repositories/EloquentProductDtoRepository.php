@@ -18,7 +18,7 @@ use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Persistence\Eloquent\Product\Mappers\EloquentProductMapper;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -31,7 +31,7 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
     private const RELATIONS = [
         'category',
         'tax',
-        'invoices',
+        'documents',
     ];
 
     public function __construct(
@@ -86,8 +86,8 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
         }
         $column = $search->sort->value;
         if ($search->sort === ProductSort::INVOICES) {
-            $query->withCount('invoices');
-            $column = 'invoices_count';
+            $query->withCount('documents');
+            $column = 'documents_count';
         }
         $query->orderBy($column, $search->ascending ? 'asc' : 'desc');
         $found = $query->paginate(
@@ -141,7 +141,7 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
 
     public function isUsedOnInvoices(ProductId $id): bool
     {
-        $query = InvoiceProduct::where('product_id', $id->value);
+        $query = IssuedDocumentLine::where('product_id', $id->value);
 
         return $query->exists();
     }

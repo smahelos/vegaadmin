@@ -7,7 +7,7 @@ namespace Tests\Feature\Domain\Analytics\Services;
 use App\Domain\User\Events\UserDataChanged;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 use PHPUnit\Framework\Attributes\Test;
@@ -34,12 +34,12 @@ final class DashboardServiceCachingFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 10,
+                'total' => 10,
             ],
         );
 
@@ -54,7 +54,7 @@ final class DashboardServiceCachingFeatureTest extends TestCase
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 20,
+                'total' => 20,
             ],
         );
 
@@ -69,7 +69,7 @@ final class DashboardServiceCachingFeatureTest extends TestCase
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 5,
+                'total' => 5,
             ],
         );
         $statsAfterThird = $this->dashboardOf(
@@ -99,12 +99,12 @@ final class DashboardServiceCachingFeatureTest extends TestCase
         $contactFactory = Contact::factory();
         $contactA = $contactFactory->create(['user_id' => $userA->id]);
         $contactB = $contactFactory->create(['user_id' => $userB->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $userA->id,
                 'contact_id' => $contactA->id,
-                'payment_amount' => 50,
+                'total' => 50,
             ],
         );
 
@@ -119,14 +119,14 @@ final class DashboardServiceCachingFeatureTest extends TestCase
             [
                 'user_id' => $userB->id,
                 'contact_id' => $contactB->id,
-                'payment_amount' => 30,
+                'total' => 30,
             ],
         );
         $invoiceFactory->create(
             [
                 'user_id' => $userA->id,
                 'contact_id' => $contactA->id,
-                'payment_amount' => 25,
+                'total' => 25,
             ],
         );
 

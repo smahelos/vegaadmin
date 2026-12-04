@@ -6,7 +6,7 @@ namespace Tests\Feature\Http\Controllers\Frontend;
 
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\User\Enums\Permission;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Permission as PermissionModel;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -81,7 +81,7 @@ final class InvoicePermissionsTest extends TestCase
         array $parameters,
     ): void {
         $user = $this->userWith([Permission::INVOICE_CREATE]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
         $invoice = $invoiceFactory->create(
             [
@@ -113,7 +113,7 @@ final class InvoicePermissionsTest extends TestCase
     public function setting_a_template_outside_the_known_templates_is_rejected(): void
     {
         $user = $this->userWith([Permission::INVOICE_UPDATE]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
         $invoice = $invoiceFactory->create(
             [
@@ -143,7 +143,7 @@ final class InvoicePermissionsTest extends TestCase
     public function setting_a_template_with_the_update_permission_stores_it(): void
     {
         $user = $this->userWith([Permission::INVOICE_UPDATE]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
         $invoice = $invoiceFactory->create(
             [

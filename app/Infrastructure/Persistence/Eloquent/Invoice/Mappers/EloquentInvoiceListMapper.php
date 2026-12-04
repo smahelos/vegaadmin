@@ -15,11 +15,11 @@ use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 
 final class EloquentInvoiceListMapper
 {
-    public static function toDTO(Invoice $invoice): InvoiceListDTO
+    public static function toDTO(IssuedDocument $invoice): InvoiceListDTO
     {
         if ($invoice->issue_date === null || $invoice->due_in === null) {
             $dueDate = null;
@@ -30,11 +30,11 @@ final class EloquentInvoiceListMapper
         return new InvoiceListDTO(
             id: InvoiceId::fromInt($invoice->id),
             contactId: $invoice->contact_id === null ? null : ContactId::fromInt($invoice->contact_id),
-            number: $invoice->invoice_vs,
+            number: $invoice->number,
             customerName: $invoice->customer_name,
             amount: Money::fromString(
-                (string) $invoice->payment_amount,
-                Currency::from($invoice->payment_currency),
+                (string) $invoice->total,
+                Currency::from($invoice->currency),
             ),
             dueDate: $dueDate,
             status: $invoice->issued_at === null ? null : $invoice->payment_status,

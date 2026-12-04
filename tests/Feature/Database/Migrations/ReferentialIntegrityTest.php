@@ -8,8 +8,8 @@ use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Status;
@@ -35,7 +35,7 @@ final class ReferentialIntegrityTest extends TestCase
     #[Test]
     public function an_invoice_keeps_its_business_contact_account_payment_method_status_and_owner(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         $business = Business::findOrFail($invoice->business_id);
         $bankAccountFactory = BankAccount::factory();
@@ -57,7 +57,7 @@ final class ReferentialIntegrityTest extends TestCase
         );
 
         $this->assertDatabaseHas(
-            'invoices',
+            'issued_documents',
             [
                 'id' => $invoice->id,
                 'business_id' => $business->id,
@@ -72,29 +72,29 @@ final class ReferentialIntegrityTest extends TestCase
     #[Test]
     public function an_invoice_line_keeps_its_product(): void
     {
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $line = $invoiceProductFactory->create();
 
         $this->assertDeleteRefused(
             Product::findOrFail($line->product_id),
         );
-        $this->assertDatabaseHas('invoice_products', ['id' => $line->id, 'product_id' => $line->product_id]);
+        $this->assertDatabaseHas('issued_document_lines', ['id' => $line->id, 'product_id' => $line->product_id]);
     }
 
     #[Test]
     public function the_same_product_can_be_on_several_lines_of_one_invoice(): void
     {
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $line = $invoiceProductFactory->create();
 
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $line->invoice_id,
+                'document_id' => $line->document_id,
                 'product_id' => $line->product_id,
             ],
         );
 
-        $invoiceProductQuery = InvoiceProduct::where('invoice_id', $line->invoice_id);
+        $invoiceProductQuery = IssuedDocumentLine::where('document_id', $line->document_id);
         $this->assertSame(
             2,
             $invoiceProductQuery->count(),
@@ -104,13 +104,13 @@ final class ReferentialIntegrityTest extends TestCase
     #[Test]
     public function deleting_an_invoice_deletes_its_lines(): void
     {
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $line = $invoiceProductFactory->create();
 
-        $invoice = Invoice::findOrFail($line->invoice_id);
+        $invoice = IssuedDocument::findOrFail($line->document_id);
         $invoice->delete();
 
-        $this->assertDatabaseMissing('invoice_products', ['id' => $line->id]);
+        $this->assertDatabaseMissing('issued_document_lines', ['id' => $line->id]);
     }
 
     #[Test]

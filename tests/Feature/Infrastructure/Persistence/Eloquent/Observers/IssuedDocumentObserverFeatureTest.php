@@ -5,26 +5,26 @@ declare(strict_types=1);
 namespace Tests\Feature\Infrastructure\Persistence\Eloquent\Observers;
 
 use App\Domain\User\Events\UserDataChanged;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-final class InvoiceObserverFeatureTest extends TestCase
+final class IssuedDocumentObserverFeatureTest extends TestCase
 {
     #[Test]
-    public function changing_the_invoice_text_keeps_the_items(): void
+    public function changing_the_note_keeps_the_items(): void
     {
-        $invoiceFactory = Invoice::factory();
-        $invoice = $invoiceFactory->create(['invoice_text' => null]);
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceFactory = IssuedDocument::factory();
+        $invoice = $invoiceFactory->create(['note' => null]);
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory = $invoiceProductFactory->count(2);
-        $invoiceProductFactory->create(['invoice_id' => $invoice->id]);
+        $invoiceProductFactory->create(['document_id' => $invoice->id]);
 
-        $invoice->update(['invoice_text' => 'Děkujeme za spolupráci']);
+        $invoice->update(['note' => 'Děkujeme za spolupráci']);
 
-        $invoiceProductQuery = InvoiceProduct::where('invoice_id', $invoice->id);
+        $invoiceProductQuery = IssuedDocumentLine::where('document_id', $invoice->id);
         $this->assertSame(
             2,
             $invoiceProductQuery->count(),
@@ -36,7 +36,7 @@ final class InvoiceObserverFeatureTest extends TestCase
     {
         Event::fake([UserDataChanged::class]);
 
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
         Event::assertDispatched(
@@ -48,23 +48,23 @@ final class InvoiceObserverFeatureTest extends TestCase
     #[Test]
     public function changing_the_amount_publishes_user_data_changed(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         Event::fake([UserDataChanged::class]);
 
-        $invoice->update(['payment_amount' => 4321]);
+        $invoice->update(['total' => 4321]);
 
         Event::assertDispatched(UserDataChanged::class);
     }
 
     #[Test]
-    public function changing_only_the_invoice_text_publishes_nothing(): void
+    public function changing_only_the_note_publishes_nothing(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         Event::fake([UserDataChanged::class]);
 
-        $invoice->update(['invoice_text' => 'Poznámka']);
+        $invoice->update(['note' => 'Poznámka']);
 
         Event::assertNotDispatched(UserDataChanged::class);
     }

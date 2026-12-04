@@ -9,8 +9,8 @@ use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Enums\Permission;
 use App\Livewire\Invoice\IssueInvoiceDialog;
 use App\Models\Business;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\App;
@@ -29,7 +29,7 @@ final class IssueInvoiceDialogTest extends TestCase
 
     private User $user;
 
-    private Invoice $draft;
+    private IssuedDocument $draft;
 
     private int $year;
 
@@ -45,7 +45,7 @@ final class IssueInvoiceDialogTest extends TestCase
         $this->user = $this->frontendUser();
         $businessFactory = Business::factory();
         $business = $businessFactory->create(['user_id' => $this->user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
         $this->draft = $invoiceFactory->create(
             [
@@ -97,7 +97,7 @@ final class IssueInvoiceDialogTest extends TestCase
         $component->assertRedirect(
             route('frontend.invoice.show', ['locale' => App::getLocale(), 'id' => $this->draft->id]),
         );
-        $this->assertSame($this->year . '0001', $this->draft->fresh()->invoice_vs);
+        $this->assertSame($this->year . '0001', $this->draft->fresh()->number);
     }
 
     #[Test]
@@ -120,11 +120,11 @@ final class IssueInvoiceDialogTest extends TestCase
     #[Test]
     public function a_taken_number_shows_the_next_free_one(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
-                'invoice_vs' => $this->year . '0001',
+                'number' => $this->year . '0001',
                 'issue_date' => $this->today,
             ],
         );
@@ -161,7 +161,7 @@ final class IssueInvoiceDialogTest extends TestCase
     #[Test]
     public function an_issued_invoice_returns_to_its_detail(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $issued = $invoiceFactory->create(['user_id' => $this->user->id]);
         $this->actingAs($this->user, 'web');
 
@@ -178,16 +178,16 @@ final class IssueInvoiceDialogTest extends TestCase
     public function a_vat_rate_of_a_business_that_stopped_paying_vat_returns_to_the_detail(): void
     {
         // setUp's business is a non-payer, so a line with a rate stands for a business changed after the save
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $this->draft->id,
+                'document_id' => $this->draft->id,
                 'product_id' => null,
                 'is_custom_product' => true,
                 'name' => 'Konzultace',
                 'quantity' => '1',
                 'price' => '100',
-                'currency' => $this->draft->payment_currency,
+                'currency' => $this->draft->currency,
                 'tax_rate' => '21',
             ],
         );

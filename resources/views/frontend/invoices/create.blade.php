@@ -38,13 +38,13 @@ if (!function_exists('renderCreateInputAttributes')) {
         $attributes[] = 'id="' . $field['name'] . '"';
 
         // The amount is the sum of the items: the script fills it in and the server computes it again
-        if($field['name'] === 'payment_amount') {
+        if($field['name'] === 'total') {
             $attributes[] = 'step="0.01"';
             $attributes[] = 'readonly';
         }
 
         // Required field
-        if(isset($field['required']) && $field['required'] === true && $field['name'] !== 'payment_amount') {
+        if(isset($field['required']) && $field['required'] === true && $field['name'] !== 'total') {
             $attributes[] = 'required';
         }
 
@@ -59,7 +59,7 @@ if (!function_exists('renderCreateInputAttributes')) {
             $attributes[] = 'value="' . old($field['name'], $today->format('Y-m-d')) . '"';
         } elseif($field['name'] === 'tax_point_date') {
             $attributes[] = 'value="' . old($field['name'], $today->format('Y-m-d')) . '"';
-        } elseif($field['name'] === 'invoice_vs') {
+        } elseif($field['name'] === 'number') {
             $attributes[] = 'value="' . old($field['name'], $suggestedNumber ?? '') . '"';
         } else {
             $attributes[] = 'value="' . old($field['name']) . '"';
@@ -69,12 +69,12 @@ if (!function_exists('renderCreateInputAttributes')) {
     }
 }
 
-$fieldDescription = getCreateFieldByName($fields, 'invoice_text');
+$fieldDescription = getCreateFieldByName($fields, 'note');
 
 // Fields to determine start and end of sections
 // A guest enters the number and the dates; a draft gets them at issue and has a document language instead
-$sectionStartFields = ['invoice_vs', 'invoice_ks', 'payment_method_id'];
-$sectionEndFields = ['invoice_vs', 'tax_point_date', 'document_language', 'payment_currency'];
+$sectionStartFields = ['number', 'constant_symbol', 'payment_method_id'];
+$sectionEndFields = ['number', 'tax_point_date', 'language', 'currency'];
 
 $storeRoute = $userLoggedIn ? 'frontend.invoice.store' : 'frontend.invoice.store.guest';
 $formAction = route($storeRoute, ['locale' => App::getLocale()]);
@@ -120,7 +120,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                 __('invoices.sections.invoice_details') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-5 md:col-span-4 gap-6">
                 @foreach($fields as $field)
-                @if($field['name'] !== 'invoice_text' && $field['name'] !== 'template')
+                @if($field['name'] !== 'note' && $field['name'] !== 'template')
                 @if(in_array($field['name'], $sectionStartFields))
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-5">
                     @endif
@@ -156,10 +156,10 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                     <!-- Start 4 col parent grid -->
                     <div @class(['grid grid-cols-1', 'md:col-span-4' => !Auth::check(), 'md:col-span-6' => Auth::check()])>
 
-                        @elseif($field['name'] === 'invoice_vs')
+                        @elseif($field['name'] === 'number')
                         <!-- Invoice number -->
                         <div class="md:col-span-3">
-                            <label for="invoice_vs"
+                            <label for="number"
                                 class="block text-base font-medium text-gray-900 dark:text-white mb-2">
                                 {{ $field['label'] }} <span class="text-red-500">*</span>
                             </label>
@@ -186,7 +186,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                             @enderror
                         </div>
 
-                        @elseif($field['name'] === 'document_language')
+                        @elseif($field['name'] === 'language')
                         <div class="md:col-span-1">
                             <x-select name="{{ $field['name'] }}" label="{{ $field['label'] }}"
                                 id="{{ $field['name'] }}" :selected="old($field['name'], $documentLanguage)"
@@ -210,7 +210,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                                 class="bg-blue-50 {{ $marginBottomClass }}" labelClass="" />
                         </div>
 
-                        @elseif($field['name'] === 'payment_currency')
+                        @elseif($field['name'] === 'currency')
                         <div class="md:col-span-1">
                             <x-currency-select name="{{ $field['name'] }}" label="{{ $field['label'] }}"
                                 id="{{ $field['name'] }}" :selected="old($field['name'], 'CZK')"
@@ -236,7 +236,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                             hint="{{ $field['hint'] }}" class="bg-blue-50" labelClass="" />
                     </div>
 
-                    @elseif($field['name'] === 'invoice_ks')
+                    @elseif($field['name'] === 'constant_symbol')
                     <div class="md:col-span-1">
                         <label for="{{ $field['name'] }}"
                             class="block text-base font-medium text-gray-900 dark:text-white mb-2">
@@ -284,7 +284,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                 </div>
                 @endif
 
-                @if($field['name'] === 'payment_currency')
+                @if($field['name'] === 'currency')
             </div> <!-- close 5 col grid -->
         </div> <!-- close p-6 -->
     </div> <!-- close bg-white -->
@@ -437,18 +437,18 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
 
                 <!-- Description field -->
                 <div class="mt-6">
-                    <label for="invoice_text" class="block text-base font-medium text-gray-900 dark:text-white mb-2">
+                    <label for="note" class="block text-base font-medium text-gray-900 dark:text-white mb-2">
                         {{ __('invoices.fields.invoice_note') }}
                     </label>
-                    <textarea name="invoice_text" id="invoice_text" rows="3"
-                        class="form-textarea mt-1 block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:focus:border-indigo-500 dark:focus:ring-indigo-500">{{ old('invoice_text') }}</textarea>
+                    <textarea name="note" id="note" rows="3"
+                        class="form-textarea mt-1 block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:focus:border-indigo-500 dark:focus:ring-indigo-500">{{ old('note') }}</textarea>
 
                     @if(isset($fieldDescription['hint']) && $fieldDescription['hint'] !== '')
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                         {{ $fieldDescription['hint'] }}
                     </p>
                     @endif
-                    @error('invoice_text')
+                    @error('note')
                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
@@ -541,7 +541,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                 </p>
 
                 <p class="mt-2 text-sm font-bold" id="invoice-number-container">
-                    {{ __('invoices.fields.invoice_vs') }}: <span id="invoice-number"></span>
+                    {{ __('invoices.fields.number') }}: <span id="invoice-number"></span>
                 </p>
 
                 <div class="mt-6">

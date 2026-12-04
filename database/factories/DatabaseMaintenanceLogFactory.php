@@ -47,7 +47,7 @@ class DatabaseMaintenanceLogFactory extends Factory
             'table_name' => $this->faker->randomElement(
                 [
                     'users',
-                    'invoices',
+                    'issued_documents',
                     'businesses',
                     'contacts',
                     'products',

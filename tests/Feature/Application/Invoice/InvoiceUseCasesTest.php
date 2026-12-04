@@ -48,8 +48,8 @@ use App\Domain\User\ValueObjects\UserId;
 use App\Models\Address;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\User;
@@ -81,17 +81,17 @@ final class InvoiceUseCasesTest extends TestCase
     public function a_failure_while_storing_the_lines_leaves_the_invoice_and_its_lines_untouched(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $invoice = $draftFactory->create(
             [
                 'user_id' => $user->id,
                 'due_in' => 30,
-                'payment_currency' => 'CZK',
+                'currency' => 'CZK',
             ],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
-        $line = $invoiceProductFactory->create(['invoice_id' => $invoice->id]);
+        $invoiceProductFactory = IssuedDocumentLine::factory();
+        $line = $invoiceProductFactory->create(['document_id' => $invoice->id]);
 
         try {
             $this->runAs(
@@ -120,7 +120,7 @@ final class InvoiceUseCasesTest extends TestCase
         }
 
         $this->assertSame(30, $invoice->fresh()->due_in);
-        $invoiceProductQuery = InvoiceProduct::where('invoice_id', $invoice->id);
+        $invoiceProductQuery = IssuedDocumentLine::where('document_id', $invoice->id);
         $invoiceProductValues = $invoiceProductQuery->pluck('id');
         $this->assertSame(
             [$line->id],
@@ -194,9 +194,9 @@ final class InvoiceUseCasesTest extends TestCase
             ),
         );
         $this->assertDatabaseHas(
-            'invoice_products',
+            'issued_document_lines',
             [
-                'invoice_id' => $invoice->id->value,
+                'document_id' => $invoice->id->value,
                 'name' => 'Consulting',
                 'product_id' => null,
                 'is_custom_product' => true,
@@ -208,9 +208,9 @@ final class InvoiceUseCasesTest extends TestCase
             ],
         );
         $this->assertDatabaseHas(
-            'invoice_products',
+            'issued_document_lines',
             [
-                'invoice_id' => $invoice->id->value,
+                'document_id' => $invoice->id->value,
                 'product_id' => $product->id,
                 'is_custom_product' => false,
                 'price' => '74.67',
@@ -222,16 +222,16 @@ final class InvoiceUseCasesTest extends TestCase
     public function updating_an_invoice_replaces_its_lines_and_returns_the_new_ones(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $invoice = $draftFactory->create(
             [
                 'user_id' => $user->id,
-                'payment_currency' => 'CZK',
+                'currency' => 'CZK',
             ],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
-        $oldLine = $invoiceProductFactory->create(['invoice_id' => $invoice->id]);
+        $invoiceProductFactory = IssuedDocumentLine::factory();
+        $oldLine = $invoiceProductFactory->create(['document_id' => $invoice->id]);
 
         $updated = $this->runAs(
             $this->idOf($user),
@@ -269,7 +269,7 @@ final class InvoiceUseCasesTest extends TestCase
                 Money::fromString('10', Currency::CZK),
             ),
         );
-        $this->assertDatabaseMissing('invoice_products', ['id' => $oldLine->id]);
+        $this->assertDatabaseMissing('issued_document_lines', ['id' => $oldLine->id]);
     }
 
     #[Test]
@@ -312,7 +312,7 @@ final class InvoiceUseCasesTest extends TestCase
             0,
             $contactQuery->count(),
         );
-        $invoiceQuery = Invoice::where('user_id', $user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $user->id);
         $this->assertSame(
             0,
             $invoiceQuery->count(),
@@ -355,7 +355,7 @@ final class InvoiceUseCasesTest extends TestCase
         } catch (PermissionDeniedException) {
         }
 
-        $this->assertDatabaseMissing('invoices', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('issued_documents', ['user_id' => $user->id]);
         $this->assertDatabaseMissing('contacts', ['user_id' => $user->id]);
     }
 
@@ -413,7 +413,7 @@ final class InvoiceUseCasesTest extends TestCase
         $owner = $userFactory->create();
         $this->beforeApplicationDestroyed(
             function () use ($connection, $owner): void {
-                $query = $connection->table('invoices');
+                $query = $connection->table('issued_documents');
                 $query->where('user_id', $owner->id);
                 $query->delete();
                 $query = $connection->table('contacts');
@@ -440,7 +440,7 @@ final class InvoiceUseCasesTest extends TestCase
         $businessFactory = Business::factory();
         $businessFactory = $businessFactory->connection('contact_race');
         $business = $businessFactory->create(['user_id' => $owner->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
         $invoiceFactory = $invoiceFactory->connection('contact_race');
         $paymentMethodQuery = PaymentMethod::on('contact_race');
@@ -454,7 +454,7 @@ final class InvoiceUseCasesTest extends TestCase
                 'customer_company_number' => null,
             ],
         );
-        $invoiceQuery = Invoice::query();
+        $invoiceQuery = IssuedDocument::query();
         $this->assertNull(
             $invoiceQuery->find($invoice->id)?->contact_id,
         );
@@ -463,7 +463,7 @@ final class InvoiceUseCasesTest extends TestCase
         $contact = $contactFactory->create(['user_id' => $owner->id, 'company_number' => null]);
         $invoice->update(['contact_id' => $contact->id]);
         // A non-locking reread still sees the earlier snapshot after the other request commits.
-        $invoiceQuery = Invoice::query();
+        $invoiceQuery = IssuedDocument::query();
         $this->assertNull(
             $invoiceQuery->find($invoice->id)?->contact_id,
         );
@@ -482,7 +482,7 @@ final class InvoiceUseCasesTest extends TestCase
             1,
             $contactQuery->get(),
         );
-        $invoiceQuery = Invoice::query();
+        $invoiceQuery = IssuedDocument::query();
         $invoiceQuery->lockForUpdate();
         $this->assertSame(
             $contact->id,
@@ -494,7 +494,7 @@ final class InvoiceUseCasesTest extends TestCase
     public function the_owner_sets_the_template_of_a_draft(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $invoice = $draftFactory->create(['user_id' => $user->id]);
 
@@ -508,7 +508,7 @@ final class InvoiceUseCasesTest extends TestCase
         );
 
         $this->assertDatabaseHas(
-            'invoices',
+            'issued_documents',
             [
                 'id' => $invoice->id,
                 'template' => InvoiceTemplate::MODERN->value,
@@ -520,7 +520,7 @@ final class InvoiceUseCasesTest extends TestCase
     public function another_users_invoice_cannot_be_changed(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(['user_id' => $user->id]);
         $other = $this->frontendUser();
 
@@ -540,9 +540,9 @@ final class InvoiceUseCasesTest extends TestCase
     public function the_owner_gets_the_pdf(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf();
-        $invoice = $invoiceFactory->create(['user_id' => $user->id, 'payment_currency' => 'EUR']);
+        $invoice = $invoiceFactory->create(['user_id' => $user->id, 'currency' => 'EUR']);
 
         $pdf = $this->runAs(
             $this->idOf($user),
@@ -553,14 +553,14 @@ final class InvoiceUseCasesTest extends TestCase
         );
 
         $this->assertStringStartsWith('%PDF', $pdf->content);
-        $this->assertSame('faktura-' . $invoice->invoice_vs . '.pdf', $pdf->filename);
+        $this->assertSame('faktura-' . $invoice->number . '.pdf', $pdf->filename);
     }
 
     #[Test]
     public function another_users_invoice_is_not_rendered(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(['user_id' => $user->id]);
         $other = $this->frontendUser();
 
@@ -627,7 +627,7 @@ final class InvoiceUseCasesTest extends TestCase
     public function list_filters_offer_only_the_owners_parties_and_reject_a_foreign_one(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(['user_id' => $user->id]);
         $other = $this->frontendUser();
         $otherInvoice = $invoiceFactory->create(['user_id' => $other->id]);
@@ -675,9 +675,9 @@ final class InvoiceUseCasesTest extends TestCase
         $now = CarbonImmutable::now();
         $year = $now->year;
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '0007']);
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '0012']);
+        $invoiceFactory = IssuedDocument::factory();
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '0007']);
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '0012']);
 
         $this->assertSame(
             $year . '0013',
@@ -691,8 +691,8 @@ final class InvoiceUseCasesTest extends TestCase
         $now = CarbonImmutable::now();
         $year = $now->year;
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '-A1']);
+        $invoiceFactory = IssuedDocument::factory();
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '-A1']);
 
         $this->assertSame(
             $year . '0001',
@@ -706,9 +706,9 @@ final class InvoiceUseCasesTest extends TestCase
         $now = CarbonImmutable::now();
         $year = $now->year;
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '9999']);
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '10000']);
+        $invoiceFactory = IssuedDocument::factory();
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '9999']);
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '10000']);
 
         $this->assertSame(
             $year . '10001',
@@ -722,10 +722,10 @@ final class InvoiceUseCasesTest extends TestCase
         $now = CarbonImmutable::now();
         $year = $now->year;
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
-        $invoiceFactory->create(['user_id' => $user->id, 'invoice_vs' => $year . '0005']);
+        $invoiceFactory = IssuedDocument::factory();
+        $invoiceFactory->create(['user_id' => $user->id, 'number' => $year . '0005']);
         $invoiceFactory->create(
-            ['user_id' => $user->id, 'invoice_vs' => $year . '-ZZZ-LONG-NUMBER'],
+            ['user_id' => $user->id, 'number' => $year . '-ZZZ-LONG-NUMBER'],
         );
 
         $this->assertSame(
@@ -798,7 +798,7 @@ final class InvoiceUseCasesTest extends TestCase
 
     private function issueForm(User $user): IssueInvoiceFormDTO
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create(['user_id' => $user->id]);
 
@@ -884,13 +884,13 @@ final class InvoiceUseCasesTest extends TestCase
         $today = $now->format('Y-m-d');
 
         return [
-            'invoice_vs' => $this->invoiceNumber(),
+            'number' => $this->invoiceNumber(),
             'payment_method_id' => $paymentMethodQuery->value('id'),
-            'payment_currency' => 'EUR',
+            'currency' => 'EUR',
             'issue_date' => $today,
             'tax_point_date' => $today,
             'due_in' => 14,
-            'invoice_text' => 'Test invoice',
+            'note' => 'Test invoice',
             'template' => InvoiceTemplate::DEFAULT->value,
             'is_vat_payer' => true,
             'invoice-products' => [
@@ -941,7 +941,7 @@ final class InvoiceUseCasesTest extends TestCase
     /** @param array<string, mixed> $attributes */
     private function contactToLink(User $user, array $attributes): ?DuplicatePartyDTO
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $invoice = $draftFactory->create(
             $attributes + ['user_id' => $user->id, 'customer_registration_country' => 'CZ'],

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Domain\Invoice\Enums\InvoiceStatus;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Status;
 use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Storage;
@@ -51,7 +51,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function the_status_filter_lists_only_invoices_in_that_status(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(['payment_status' => InvoiceStatus::PAID->value]);
         $invoiceFactory->create(['payment_status' => InvoiceStatus::PENDING->value]);
 
@@ -71,7 +71,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function show_uses_the_saved_names(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             ['supplier_name' => 'Saved supplier', 'customer_name' => 'Saved customer'],
         );
@@ -84,7 +84,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function a_draft_is_listed_without_a_status_and_the_status_filter_skips_it(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draftFactory->create(['customer_name' => 'Draft customer']);
         $invoiceFactory->create(['payment_status' => InvoiceStatus::PENDING->value]);
@@ -106,7 +106,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function invoices_are_read_only_in_the_admin(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
         // The write operations are not registered at all
@@ -140,7 +140,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function the_admin_downloads_the_stored_pdf_of_an_issued_invoice(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf('%PDF-1.4 admin copy');
         $invoice = $invoiceFactory->create();
 
@@ -160,7 +160,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function a_damaged_stored_pdf_points_the_admin_to_the_log(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf();
         $invoice = $invoiceFactory->create();
         $disk = Storage::disk('documents');
@@ -181,7 +181,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function a_draft_has_no_pdf_to_download_in_the_admin(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create();
 
@@ -195,7 +195,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function guests_and_admin_users_without_permission_cannot_download_a_pdf(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf();
         $invoice = $invoiceFactory->create();
         $auth = auth('backpack');
@@ -218,7 +218,7 @@ final class InvoiceCrudControllerTest extends TestCase
     #[Test]
     public function only_an_issued_invoice_offers_the_pdf_download(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create();

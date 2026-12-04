@@ -10,6 +10,7 @@ use App\Domain\Invoice\DTO\InvoiceDTO;
 use App\Domain\Invoice\DTO\InvoiceIssue;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\DTO\InvoiceWriteData;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\Exceptions\InvoiceNumberTakenException;
@@ -24,13 +25,14 @@ use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use InvalidArgumentException;
 
 final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInterface, InvoiceDtoWriteRepositoryInterface
 {
-    private const RELATIONS = ['invoiceProducts', 'vatLines'];
+    private const RELATIONS = ['lines', 'vatLines'];
 
     public function __construct(
         private readonly EloquentInvoiceMapper $mapper,
@@ -39,7 +41,8 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
     public function findById(InvoiceId $id, ReadScope|AllOwnersScope $scope): ?InvoiceDTO
     {
         // The mapper reads the lines and the VAT lines
-        $query = Invoice::with(self::RELATIONS);
+        $query = $this->invoices();
+        $query->with(self::RELATIONS);
         if ($scope instanceof ReadScope) {
             $query->where('user_id', $scope->owner->value);
         }
@@ -50,7 +53,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
 
     public function findByIdForUpdate(InvoiceId $id, WriteScope $scope): ?InvoiceDTO
     {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->with(self::RELATIONS);
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
@@ -78,7 +81,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         $attributes['user_id'] = $scope->owner->value;
         $attributes['payment_status'] = $status->value;
 
-        $model = Invoice::create($attributes);
+        $model = IssuedDocument::create($attributes);
         $this->createLines($model, $lines);
         $model->load(self::RELATIONS);
 
@@ -99,11 +102,11 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
             $parties,
             $total,
         );
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->where('user_id', $scope->owner->value);
         $model = $query->findOrFail($id->value);
         $model->update($attributes);
-        $lineQuery = $model->invoiceProducts();
+        $lineQuery = $model->lines();
         $lineQuery->delete();
         $this->createLines($model, $lines);
         $model->load(self::RELATIONS);
@@ -118,7 +121,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         InvoiceIssue $issue,
         array $vatLines,
     ): InvoiceDTO {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->where('user_id', $scope->owner->value);
         $model = $query->findOrFail($id->value);
         try {
@@ -144,7 +147,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         WriteScope $scope,
         StoredPdf $pdf,
     ): InvoiceDTO {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->where('user_id', $scope->owner->value);
         $model = $query->findOrFail($id->value);
         $model->update(
@@ -158,8 +161,8 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
     public function delete(InvoiceId $id, WriteScope $scope): void
     {
         // The lines and VAT lines go with the invoice (foreign keys with cascade). The model is deleted, not the query,
-        // so InvoiceObserver publishes UserDataChanged
-        $query = Invoice::query();
+        // so IssuedDocumentObserver publishes UserDataChanged
+        $query = $this->invoices();
         $query->where('user_id', $scope->owner->value);
         $model = $query->findOrFail($id->value);
         $model->delete();
@@ -170,7 +173,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         WriteScope $scope,
         InvoiceTemplate $template,
     ): void {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
         $query->update(['template' => $template->value]);
@@ -181,7 +184,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         WriteScope $scope,
         InvoiceStatus $status,
     ): void {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
         $query->update(['payment_status' => $status->value]);
@@ -192,7 +195,7 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         WriteScope $scope,
         ContactId $contactId,
     ): void {
-        $query = Invoice::query();
+        $query = $this->invoices();
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
         $query->update(['contact_id' => $contactId->value]);
@@ -201,15 +204,16 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
     public function findLastInvoiceNumber(ReadScope $scope, int $year): ?string
     {
         // Highest sequence among numbers in the standard format; sorting the strings would put
-        // 20259999 after 202510000, and non-standard numbers must not affect the sequence
-        $query = Invoice::query();
+        // 20259999 after 202510000, and non-standard numbers must not affect the sequence. All document types
+        // share the series (D-050, point 9)
+        $query = IssuedDocument::query();
         $query->where('user_id', $scope->owner->value);
         $query->where(
-            'invoice_vs',
+            'number',
             'like',
             $year . '%',
         );
-        $numbers = $query->pluck('invoice_vs');
+        $numbers = $query->pluck('number');
 
         $last = null;
         foreach ($numbers as $number) {
@@ -226,10 +230,21 @@ final class EloquentInvoiceDtoRepository implements InvoiceDtoReadRepositoryInte
         return $last?->value;
     }
 
-    /** @param  list<InvoiceProductWriteData>  $lines */
-    private function createLines(Invoice $model, array $lines): void
+    /**
+     * @return Builder<IssuedDocument>
+     */
+    private function invoices(): Builder
     {
-        $relation = $model->invoiceProducts();
+        $query = IssuedDocument::query();
+        $query->where('type', DocumentType::INVOICE->value);
+
+        return $query;
+    }
+
+    /** @param  list<InvoiceProductWriteData>  $lines */
+    private function createLines(IssuedDocument $model, array $lines): void
+    {
+        $relation = $model->lines();
         foreach ($lines as $line) {
             $relation->create(
                 $this->mapper->toLineAttributes($line),

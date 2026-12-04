@@ -12,13 +12,13 @@ The user's dashboard with its counts and charts, and the statistics of the admin
 | Customer totals | the revenue of the owner's issued invoices grouped by customer (a contact, or a one-off customer by company number or name), then the contacts without an invoice | `CustomerTotalDTO`, `CustomerRevenueQuery`, mapper `EloquentAnalyticsMapper` |
 | Chart rows | the owner's issued invoices and expenses by month, customer, status and payment method | rows as `list<array<string, mixed>>`; port `ApiStatisticsRepository` in Application (`EloquentApiStatisticsRepository`) |
 | Platform statistics | counts of every owner's issued invoices, active businesses and contacts, users and active subscriptions; revenue per currency | `PlatformStatisticsDTO` |
-| User activity | the `user_activity_summary` database view (`database/migrations/2026_11_27_000002_count_issued_invoices_in_user_activity.php`): issued invoices by `issued_at` | `App\Models\UserActivitySummary`, `UserActivityStatisticsDTO`, `UserActivityDTO`, `ActivityLevel` (by invoices in the last 30 days) |
+| User activity | the `user_activity_summary` database view (`database/migrations/2026_11_30_000001_move_invoices_to_issued_documents.php`): issued invoices by `issued_at` | `App\Models\UserActivitySummary`, `UserActivityStatisticsDTO`, `UserActivityDTO`, `ActivityLevel` (by invoices in the last 30 days) |
 
 The chart period is `StatisticsPeriod` (whole months back from the current month); `StatisticsFilter` holds it with an optional date range, which wins, and the chosen contacts.
 
 ## Revenue
 
-A draft is no revenue and no invoice in the counts (D-050). Every revenue sum, of the user and the admin dashboard alike, is the tax base of issued invoices: `RevenueQuery::issued()` selects the issued invoices with the sum of their VAT lines, and `RevenueQuery::BASE` subtracts it from the payment amount. A non-payer's invoice has no VAT lines, so its revenue is the payment amount. The charts take the period and the month of an invoice from its tax point date, the admin revenue of the month too (from the first day of the month in Billex's local time). An unpaid invoice past its due date counts as overdue in the status chart only when its amount is not zero. The expenses of the revenue-and-expenses chart still include VAT ("Expenses in the revenue chart include VAT" in [TECH_DEBT](../TECH_DEBT.md)).
+A draft is no revenue and no invoice in the counts (D-050). Revenue includes issued documents of every type, so corrective documents will lower or raise it; the invoice counts, the user activity and the status and payment method charts read only the `invoice` type. Every revenue sum, of the user and the admin dashboard alike, is the tax base of issued invoices: `RevenueQuery::issued()` selects the issued invoices with the sum of their VAT lines, and `RevenueQuery::BASE` subtracts it from the payment amount. A non-payer's invoice has no VAT lines, so its revenue is the payment amount. The charts take the period and the month of an invoice from its tax point date, the admin revenue of the month too (from the first day of the month in Billex's local time). An unpaid invoice past its due date counts as overdue in the status chart only when its amount is not zero. The expenses of the revenue-and-expenses chart still include VAT ("Expenses in the revenue chart include VAT" in [TECH_DEBT](../TECH_DEBT.md)).
 
 ## Use cases
 
@@ -52,6 +52,6 @@ Analytics publishes no events; it clears the owner's cached dashboard (`Dashboar
 | Event | Published by | Listener |
 |---|---|---|
 | Party events (`PartyEvent`) | the Party command handlers | `InvalidateOwnerDashboard` |
-| `UserDataChanged` | `InvoiceObserver` | User's `InvalidateUserCache` |
+| `UserDataChanged` | `IssuedDocumentObserver` | User's `InvalidateUserCache` |
 
 Expenses do not reach the cached dashboard; their only statistics are the uncached revenue-and-expenses chart. The observer is "Move cache invalidation from observers to domain event handlers" in [TECH_DEBT](../TECH_DEBT.md).

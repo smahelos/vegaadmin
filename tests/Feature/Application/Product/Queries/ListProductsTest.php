@@ -12,7 +12,7 @@ use App\Domain\Product\DTO\ProductSearch;
 use App\Domain\Product\Enums\ProductSort;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
@@ -77,7 +77,7 @@ final class ListProductsTest extends TestCase
         $owner = $this->frontendUser();
         $unused = $this->productOf($owner, ['name' => 'Unused']);
         $used = $this->productOf($owner, ['name' => 'Used']);
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(['product_id' => $used->id]);
 
         $names = $this->names(

@@ -9,6 +9,7 @@ use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
@@ -26,8 +27,8 @@ use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\User;
 use Database\Factories\CzechCompanyNumbers;
@@ -178,7 +179,7 @@ final class DevelopmentDataSeeder extends Seeder
 
     private function deleteData(User $user): void
     {
-        $query = DB::table('invoices');
+        $query = DB::table('issued_documents');
         $query->where('user_id', $user->id);
         $invoiceIds = $query->pluck('id');
         // The new invoices get new ids, so their files would not overwrite these
@@ -187,11 +188,11 @@ final class DevelopmentDataSeeder extends Seeder
             $this->pdfs->delete($path);
         }
 
-        $query = DB::table('invoice_products');
-        $query->whereIn('invoice_id', $invoiceIds);
+        $query = DB::table('issued_document_lines');
+        $query->whereIn('document_id', $invoiceIds);
         $query->delete();
 
-        $query = DB::table('invoices');
+        $query = DB::table('issued_documents');
         $query->where('user_id', $user->id);
         $query->delete();
 
@@ -705,8 +706,8 @@ final class DevelopmentDataSeeder extends Seeder
             ...$this->documentAccount($account),
         ];
         $invoiceMapper = new EloquentInvoiceMapper;
-        $invoiceQuery = Invoice::query();
-        $lineQuery = InvoiceProduct::query();
+        $invoiceQuery = IssuedDocument::query();
+        $lineQuery = IssuedDocumentLine::query();
         $owner = UserId::fromInt($user->id);
         $actor = Actor::user($owner);
         $sequences = [];
@@ -759,13 +760,14 @@ final class DevelopmentDataSeeder extends Seeder
                 $invoice = $invoiceQuery->create(
                     [
                         'user_id' => $user->id,
+                        'type' => DocumentType::INVOICE->value,
                         ...$supplier,
                         ...$customer,
                         'payment_method_id' => $bankTransfer,
                         'due_in' => self::DUE_IN_DAYS,
                         'payment_status' => InvoiceStatus::PENDING->value,
-                        'payment_amount' => $total->amount,
-                        'payment_currency' => Currency::CZK->value,
+                        'total' => $total->amount,
+                        'currency' => Currency::CZK->value,
                         'created_at' => $date,
                         'updated_at' => $date,
                     ],
@@ -773,7 +775,7 @@ final class DevelopmentDataSeeder extends Seeder
                 foreach ($lines as $line) {
                     $lineQuery->create(
                         [
-                            'invoice_id' => $invoice->id,
+                            'document_id' => $invoice->id,
                             ...$invoiceMapper->toLineAttributes($line),
                         ],
                     );

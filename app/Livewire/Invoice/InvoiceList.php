@@ -77,9 +77,9 @@ final class InvoiceList extends Component
     {
         return [
             'created_at' => 'created_at',
-            'invoice_vs' => 'invoice_vs',
+            'number' => 'number',
             'customer_name' => 'customer_name',
-            'payment_amount' => 'payment_amount',
+            'total' => 'total',
             'payment_method_id' => 'payment_method_id',
             'payment_status' => 'payment_status',
             'due_date' => 'due_date',

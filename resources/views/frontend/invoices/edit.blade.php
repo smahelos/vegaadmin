@@ -23,11 +23,11 @@ return null;
 }
 }
 
-$fieldDescription = getEditFieldByName($fields, 'invoice_text');
+$fieldDescription = getEditFieldByName($fields, 'note');
 
 // Fields for the start and end of the section
-$sectionStartFields = ['invoice_ks', 'payment_method_id'];
-$sectionEndFields = ['document_language', 'payment_currency'];
+$sectionStartFields = ['constant_symbol', 'payment_method_id'];
+$sectionEndFields = ['language', 'currency'];
 
 @endphp
 
@@ -68,7 +68,7 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                 __('invoices.sections.invoice_details') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-5 md:col-span-4 gap-6">
                 @foreach($fields as $field)
-                @if($field['name'] !== 'invoice_text' && $field['name'] !== 'template')
+                @if($field['name'] !== 'note' && $field['name'] !== 'template')
                 @if(in_array($field['name'], $sectionStartFields))
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-5">
                     @endif
@@ -77,10 +77,10 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                     <!-- Start 4 col parent grid -->
                     <div class="md:col-span-6 grid grid-cols-1">
 
-                        @elseif($field['name'] === 'document_language')
+                        @elseif($field['name'] === 'language')
                         <div class="md:col-span-1">
                             <x-select name="{{ $field['name'] }}" label="{{ $field['label'] }}"
-                                id="{{ $field['name'] }}" :selected="old($field['name'], $values['document_language'])"
+                                id="{{ $field['name'] }}" :selected="old($field['name'], $values['language'])"
                                 required="{{ isset($field['required']) ? $field['required'] : ''}}" :options="$languages"
                                 hint="{{ $field['hint'] }}" class="bg-blue-50" labelClass="" />
                         </div>
@@ -103,10 +103,10 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                                 class="bg-blue-50 {{ $marginBottomClass }}" labelClass="" />
                         </div>
 
-                        @elseif($field['name'] === 'payment_currency')
+                        @elseif($field['name'] === 'currency')
                         <div class="md:col-span-1">
                             <x-currency-select name="{{ $field['name'] }}" label="{{ $field['label'] }}"
-                                id="{{ $field['name'] }}" :selected="old($field['name'], $values['payment_currency'])"
+                                id="{{ $field['name'] }}" :selected="old($field['name'], $values['currency'])"
                                 required="{{ isset($field['required']) ? $field['required'] : ''}}"
                                 hint="{{ $field['hint'] }}" class="bg-red-50" />
                         </div>
@@ -129,7 +129,7 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                             hint="{{ $field['hint'] }}" class="bg-blue-50" labelClass="" />
                     </div>
 
-                    @elseif($field['name'] === 'invoice_ks')
+                    @elseif($field['name'] === 'constant_symbol')
                     <div class="md:col-span-1">
                         <label for="{{ $field['name'] }}"
                             class="block text-base font-medium text-gray-900 dark:text-white mb-2">
@@ -140,7 +140,7 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                         </label>
                         <input data-help="{{ old($field['name'], $values[$field['name']]) }}"
                             name="{{ $field['name'] }}" id="{{ $field['name'] }}" value="{{ old($field['name'], $values[$field['name']]) }}"
-                            @if($field['name']==='payment_amount') readonly
+                            @if($field['name']==='total') readonly
                             @elseif(isset($field['required']) && $field['required']===true) required @endif
                             class="form-input block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:focus:border-indigo-500 dark:focus:ring-indigo-500">
                         @if(isset($field['hint']) && $field['hint'] !== '')
@@ -183,7 +183,7 @@ $sectionEndFields = ['document_language', 'payment_currency'];
                 </div>
                 @endif
 
-                @if($field['name'] === 'payment_currency')
+                @if($field['name'] === 'currency')
             </div> <!-- close 5 col grid -->
         </div> <!-- close p-6 -->
     </div> <!-- close bg-white -->
@@ -334,17 +334,17 @@ $sectionEndFields = ['document_language', 'payment_currency'];
 
                 <!-- Add field for message -->
                 <div class="mt-6">
-                    <label for="invoice_text" class="block text-base font-medium text-gray-900 dark:text-white mb-2">
+                    <label for="note" class="block text-base font-medium text-gray-900 dark:text-white mb-2">
                         {{ __('invoices.fields.invoice_note') }}
                     </label>
-                    <textarea name="invoice_text" id="invoice_text" rows="3"
-                        class="form-textarea mt-1 block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:focus:border-indigo-500 dark:focus:ring-indigo-500">{{ old('invoice_text', $values['invoice_text']) }}</textarea>
+                    <textarea name="note" id="note" rows="3"
+                        class="form-textarea mt-1 block w-full rounded-sm border-blue-100 focus:border-indigo-600 focus:ring-indigo-600 text-base px-4 py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:focus:border-indigo-500 dark:focus:ring-indigo-500">{{ old('note', $values['note']) }}</textarea>
                     @if(isset($fieldDescription['hint']) && $fieldDescription['hint'] !== '')
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                         {{ $fieldDescription['hint'] }}
                     </p>
                     @endif
-                    @error('invoice_text')
+                    @error('note')
                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>

@@ -31,8 +31,8 @@ use App\Domain\User\Events\UserDataChanged;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\User;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\Event;
@@ -86,10 +86,10 @@ final class InvoiceIssuingTest extends TestCase
         $this->issue($draft, '20260001');
 
         $this->assertDatabaseHas(
-            'invoices',
+            'issued_documents',
             [
                 'id' => $draft->id,
-                'invoice_vs' => '20260001',
+                'number' => '20260001',
                 'issue_date' => self::ISSUE_DATE,
                 // An empty tax point date is the issue date
                 'tax_point_date' => self::ISSUE_DATE,
@@ -102,7 +102,7 @@ final class InvoiceIssuingTest extends TestCase
         $this->assertDatabaseHas(
             'vat_lines',
             [
-                'invoice_id' => $draft->id,
+                'document_id' => $draft->id,
                 'rate' => '21.00',
                 'base' => '100.00',
                 'vat' => '21.00',
@@ -128,7 +128,7 @@ final class InvoiceIssuingTest extends TestCase
             '2026-03-01',
             $issued->tax_point_date->format('Y-m-d'),
         );
-        $this->assertDatabaseMissing('vat_lines', ['invoice_id' => $draft->id]);
+        $this->assertDatabaseMissing('vat_lines', ['document_id' => $draft->id]);
     }
 
     #[Test]
@@ -165,18 +165,18 @@ final class InvoiceIssuingTest extends TestCase
     public function the_number_of_another_owner_does_not_count(): void
     {
         $other = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $other->id,
-                'invoice_vs' => '20260001',
+                'number' => '20260001',
             ],
         );
         $draft = $this->draft();
 
         $this->issue($draft, '20260001');
 
-        $this->assertSame('20260001', $draft->fresh()->invoice_vs);
+        $this->assertSame('20260001', $draft->fresh()->number);
     }
 
     #[Test]
@@ -292,8 +292,8 @@ final class InvoiceIssuingTest extends TestCase
             ),
         );
 
-        $this->assertDatabaseMissing('invoices', ['id' => $draft->id]);
-        $this->assertDatabaseMissing('invoice_products', ['invoice_id' => $draft->id]);
+        $this->assertDatabaseMissing('issued_documents', ['id' => $draft->id]);
+        $this->assertDatabaseMissing('issued_document_lines', ['document_id' => $draft->id]);
         $disk->assertMissing('documents/logos/logo.png');
         // The owner's cached dashboard forgets the draft
         Event::assertDispatched(
@@ -322,7 +322,7 @@ final class InvoiceIssuingTest extends TestCase
         $this->assertCount(1, $copy->items);
         $this->assertSame('Konzultace', $copy->items[0]->name);
         $this->assertSame($source->customer_name, $copy->parties->customer->name);
-        $this->assertSame('20260001', $source->fresh()->invoice_vs);
+        $this->assertSame('20260001', $source->fresh()->number);
     }
 
     #[Test]
@@ -349,7 +349,7 @@ final class InvoiceIssuingTest extends TestCase
     public function the_pdf_of_a_draft_is_named_by_its_id_and_printed_in_the_document_language(): void
     {
         $draft = $this->draft();
-        $draft->update(['document_language' => 'de']);
+        $draft->update(['language' => 'de']);
         $owner = $this->idOf($this->user);
 
         $pdf = $this->runAs(
@@ -369,7 +369,7 @@ final class InvoiceIssuingTest extends TestCase
     public function the_pdf_of_an_issued_invoice_is_named_by_its_number(): void
     {
         $draft = $this->draft();
-        $draft->update(['document_language' => 'en']);
+        $draft->update(['language' => 'en']);
         $this->issue($draft, '20260001');
         $owner = $this->idOf($this->user);
 
@@ -431,10 +431,10 @@ final class InvoiceIssuingTest extends TestCase
         }
 
         $this->assertDatabaseHas(
-            'invoices',
+            'issued_documents',
             [
                 'id' => $draft->id,
-                'invoice_vs' => null,
+                'number' => null,
                 'issued_at' => null,
                 'pdf_path' => null,
             ],
@@ -481,7 +481,7 @@ final class InvoiceIssuingTest extends TestCase
     #[DataProvider('damagedPdfs')]
     public function a_damaged_stored_pdf_is_refused_and_logged_as_critical(?string $damage): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf();
         $issued = $invoiceFactory->create(['user_id' => $this->user->id]);
         $disk = Storage::disk('documents');
@@ -526,21 +526,21 @@ final class InvoiceIssuingTest extends TestCase
         $this->assertSame('20310001', $form->suggestedNumber);
     }
 
-    private function draft(string $taxRate = '21'): Invoice
+    private function draft(string $taxRate = '21'): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create(
             [
                 'user_id' => $this->user->id,
                 'business_id' => $this->business->id,
-                'payment_currency' => 'CZK',
+                'currency' => 'CZK',
             ],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $draft->id,
+                'document_id' => $draft->id,
                 'product_id' => null,
                 'is_custom_product' => true,
                 'name' => 'Konzultace',
@@ -554,21 +554,21 @@ final class InvoiceIssuingTest extends TestCase
         return $draft;
     }
 
-    private function issuedInvoice(string $number): Invoice
+    private function issuedInvoice(string $number): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
 
         return $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
                 'business_id' => $this->business->id,
-                'invoice_vs' => $number,
+                'number' => $number,
             ],
         );
     }
 
     private function issue(
-        Invoice $draft,
+        IssuedDocument $draft,
         string $number,
         ?DateTimeImmutable $taxPointDate = null,
     ): void {

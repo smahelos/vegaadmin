@@ -3,8 +3,8 @@
 namespace Tests\Feature\Providers;
 
 use App\Http\Controllers\Admin\UserCrudController;
-use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\InvoiceObserver;
-use App\Models\Invoice;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\IssuedDocumentObserver;
+use App\Models\IssuedDocument;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\App;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,10 +23,10 @@ class AppServiceProviderFeatureTest extends TestCase
     public function invoice_observer_is_registered(): void
     {
         // Test that observer is actually working by creating an invoice
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
-                'invoice_text' => json_encode(
+                'note' => json_encode(
                     [
                         [
                             'name' => 'Test Product',
@@ -38,11 +38,11 @@ class AppServiceProviderFeatureTest extends TestCase
             ],
         );
 
-        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $invoice->id]);
 
         // Check if observer is registered by testing that observer class exists
         $this->assertTrue(
-            class_exists(InvoiceObserver::class),
+            class_exists(IssuedDocumentObserver::class),
         );
     }
 

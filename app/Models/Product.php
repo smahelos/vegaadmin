@@ -79,13 +79,18 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
     /**
-     * Get invoices associated with this product through the pivot table
+     * Get the issued documents with a line of this product
      *
-     * @return BelongsToMany<Invoice, $this>
+     * @return BelongsToMany<IssuedDocument, $this>
      */
-    public function invoices(): BelongsToMany
+    public function documents(): BelongsToMany
     {
-        $relation = $this->belongsToMany(Invoice::class, 'invoice_products');
+        $relation = $this->belongsToMany(
+            IssuedDocument::class,
+            'issued_document_lines',
+            'product_id',
+            'document_id',
+        );
         $relation->withPivot(
             [
                 'name',
@@ -132,16 +137,6 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class, 'category_id');
-    }
-
-    /**
-     * Get the count of invoices that include this product
-     */
-    public function getInvoiceCountAttribute(): int
-    {
-        $invoices = $this->invoices();
-
-        return $invoices->count();
     }
 
     /**

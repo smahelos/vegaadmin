@@ -59,7 +59,7 @@ trait BuildsInvoiceInput
     ): array {
         return $overrides + [
             ...$this->invoiceDetailsInput(),
-            'document_language' => Language::CS->value,
+            'language' => Language::CS->value,
             'business_id' => $business->id,
             'bank_account_id' => $account?->id,
             ...$this->partyInput('customer', 'Odběratel s.r.o.'),
@@ -76,7 +76,7 @@ trait BuildsInvoiceInput
 
         return $overrides + [
             ...$this->invoiceDetailsInput(),
-            'invoice_vs' => $this->invoiceNumber(),
+            'number' => $this->invoiceNumber(),
             'issue_date' => $now->toDateString(),
             'tax_point_date' => $now->toDateString(),
             ...$this->partyInput('supplier', 'Dodavatel s.r.o.'),
@@ -114,7 +114,7 @@ trait BuildsInvoiceInput
             'payment_method_id' => $paymentMethodQuery->firstOrFail()->id,
             'template' => InvoiceTemplate::DEFAULT->value,
             'due_in' => 14,
-            'payment_currency' => 'CZK',
+            'currency' => 'CZK',
             'invoice-products' => json_encode([$this->invoiceItem()]),
         ];
     }

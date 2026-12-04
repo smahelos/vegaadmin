@@ -7,7 +7,6 @@ namespace Tests\Feature\Models;
 use App\Domain\User\Enums\Permission;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
 use App\Models\Permission as PermissionModel;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -287,20 +286,6 @@ final class UserFeatureTest extends TestCase
         );
         $this->assertTrue(
             $this->user->hasRole($this->userRole),
-        );
-    }
-
-    #[Test]
-    public function invoices_belong_directly_to_the_user_including_one_off_customers(): void
-    {
-        $invoiceFactory = Invoice::factory();
-        $own = $invoiceFactory->create(['user_id' => $this->user->id, 'contact_id' => null]);
-        $invoiceFactory->create();
-        $invoiceQuery = $this->user->invoices();
-        $invoiceIds = $invoiceQuery->pluck('id');
-        $this->assertSame(
-            [$own->id],
-            $invoiceIds->all(),
         );
     }
 }

@@ -16,14 +16,14 @@ final class InvoiceFormPresenter
     public function values(InvoiceDTO $invoice): array
     {
         return [
-            'invoice_ks' => $invoice->constantSymbol ?? '',
-            'invoice_ss' => $invoice->specificSymbol ?? '',
-            'document_language' => $invoice->language->value,
+            'constant_symbol' => $invoice->constantSymbol ?? '',
+            'specific_symbol' => $invoice->specificSymbol ?? '',
+            'language' => $invoice->language->value,
             'payment_method_id' => $invoice->paymentMethodId === null ? '' : (string) $invoice->paymentMethodId->value,
             'due_in' => (string) $invoice->dueIn,
-            'payment_amount' => $invoice->totalAmount->amount,
-            'payment_currency' => $invoice->totalAmount->currency->value,
-            'invoice_text' => $invoice->text ?? '',
+            'total' => $invoice->totalAmount->amount,
+            'currency' => $invoice->totalAmount->currency->value,
+            'note' => $invoice->text ?? '',
         ];
     }
 

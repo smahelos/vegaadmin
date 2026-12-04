@@ -9,7 +9,7 @@ use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -62,7 +62,7 @@ final class DocumentPartyPickerTest extends TestCase
     public function a_stored_invoice_shows_its_business_copy_until_the_user_reloads_it(): void
     {
         $business = $this->businessWithAddress(['name' => 'Aktuální název']);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
@@ -127,7 +127,7 @@ final class DocumentPartyPickerTest extends TestCase
         $bankAccountFactory = BankAccount::factory();
         $bankAccountFactory = $bankAccountFactory->ownedBy($business);
         $account = $bankAccountFactory->create(['bank_name' => 'Aktuální banka']);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,

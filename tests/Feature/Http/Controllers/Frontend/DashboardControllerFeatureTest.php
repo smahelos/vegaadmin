@@ -8,7 +8,7 @@ use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Enums\Permission;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsParties;
@@ -38,12 +38,12 @@ final class DashboardControllerFeatureTest extends TestCase
         $contactFactory = Contact::factory();
         $contactFactory->create(['user_id' => $user->id, 'name' => 'My contact']);
         $contactFactory->create(['name' => 'Private other contact']);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'business_id' => $business->id,
-                'payment_amount' => '123.45',
+                'total' => '123.45',
             ],
         );
 
@@ -88,7 +88,7 @@ final class DashboardControllerFeatureTest extends TestCase
     public function one_off_invoices_keep_the_date_filters_available_without_a_contact_selector(): void
     {
         $user = $this->frontendUser();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(['user_id' => $user->id, 'contact_id' => null]);
 
         $httpClient = $this->actingAs($user);

@@ -7,8 +7,8 @@ namespace Tests\Feature\Http\Controllers\Frontend;
 use App\Domain\User\Enums\Permission;
 use App\Models\BankAccount;
 use App\Models\Business;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Permission as PermissionModel;
 use App\Models\Tax;
 use PHPUnit\Framework\Attributes\Test;
@@ -81,8 +81,8 @@ final class InvoiceItemsFeatureTest extends TestCase
         $response->assertSessionHas('success');
         $invoice = $this->storedInvoice();
         // 373.95 + 44.87 and 224.01 + 47.04; the typed payment amount 1 is ignored
-        $this->assertSame('689.87', $invoice->fresh()->payment_amount);
-        $invoiceProductQuery = InvoiceProduct::where('invoice_id', $invoice->id);
+        $this->assertSame('689.87', $invoice->fresh()->total);
+        $invoiceProductQuery = IssuedDocumentLine::where('document_id', $invoice->id);
         $invoiceProductQuery->orderBy('id');
         $invoiceProductValues = $invoiceProductQuery->pluck('quantity');
         $this->assertSame(
@@ -116,11 +116,11 @@ final class InvoiceItemsFeatureTest extends TestCase
         );
 
         $response->assertSessionHasNoErrors();
-        $invoiceProductQuery = InvoiceProduct::where('invoice_id', $invoice->id);
+        $invoiceProductQuery = IssuedDocumentLine::where('document_id', $invoice->id);
         $lines = $invoiceProductQuery->get();
         $this->assertCount(1, $lines);
         $this->assertSame('0.50', $lines[0]->price);
-        $this->assertSame('1.21', $invoice->fresh()->payment_amount);
+        $this->assertSame('1.21', $invoice->fresh()->total);
     }
 
     #[Test]
@@ -141,7 +141,7 @@ final class InvoiceItemsFeatureTest extends TestCase
         // Base 2 x 0.045 = 0.09 and VAT 0.0189 of the rate; rounding each line would give 0.10 + 0.02
         $this->assertSame(
             '0.11',
-            $this->storedInvoice()->payment_amount,
+            $this->storedInvoice()->total,
         );
     }
 
@@ -155,7 +155,7 @@ final class InvoiceItemsFeatureTest extends TestCase
         );
 
         $response->assertSessionHasErrors(['invoice-products']);
-        $this->assertDatabaseMissing('invoices', ['user_id' => $this->user->id]);
+        $this->assertDatabaseMissing('issued_documents', ['user_id' => $this->user->id]);
 
         $response = $this->post(
             route('frontend.invoice.store', ['locale' => 'cs']),
@@ -167,7 +167,7 @@ final class InvoiceItemsFeatureTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertSame(
             '100.00',
-            $this->storedInvoice()->payment_amount,
+            $this->storedInvoice()->total,
         );
     }
 
@@ -184,7 +184,7 @@ final class InvoiceItemsFeatureTest extends TestCase
         );
 
         $response->assertSessionHasErrors(['invoice-products.0.tax_rate']);
-        $this->assertDatabaseMissing('invoices', ['user_id' => $this->user->id]);
+        $this->assertDatabaseMissing('issued_documents', ['user_id' => $this->user->id]);
     }
 
     /**
@@ -197,15 +197,15 @@ final class InvoiceItemsFeatureTest extends TestCase
             $this->business,
             $this->account,
             [
-                'payment_amount' => 1,
+                'total' => 1,
                 'invoice-products' => json_encode($items),
             ],
         );
     }
 
-    private function storedInvoice(): Invoice
+    private function storedInvoice(): IssuedDocument
     {
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $invoiceQuery->latest('id');
 
         return $invoiceQuery->firstOrFail();

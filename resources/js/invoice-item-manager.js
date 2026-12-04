@@ -65,13 +65,13 @@ export default class InvoiceItemManager {
         this.addButton = document.getElementById('add-invoice-item');
         this.itemTemplate = document.querySelector('.invoice-item-template').innerHTML;
         this.jsonInput = document.getElementById('invoice-products');
-        this.paymentAmountInput = document.getElementById('payment_amount');
+        this.paymentAmountInput = document.getElementById('total');
         this.taxAmountInput = document.getElementById('tax_amount');
         this.paymentWithoutTaxAmountInput = document.getElementById('payment_without_tax_amount');
         this.totalDisplay = document.getElementById('invoice-items-total');
         this.totalTaxDisplay = document.getElementById('invoice-items-total-tax');
         this.totalWithoutTaxDisplay = document.getElementById('invoice-items-total-without-tax');
-        this.currencySelect = document.getElementById('payment_currency');
+        this.currencySelect = document.getElementById('currency');
         this.productModal = document.getElementById('product-selection-modal');
         this.invoiceProductsInput = document.getElementById('invoice-products');
 
@@ -469,7 +469,7 @@ export default class InvoiceItemManager {
     applyDocumentLanguage(flag) {
         const businessId = flag.dataset.businessId;
         const language = flag.dataset.documentLanguage;
-        const select = document.getElementById('document_language');
+        const select = document.getElementById('language');
         if (!select || !language || businessId === this.supplierId) {
             return;
         }
@@ -947,7 +947,7 @@ export default class InvoiceItemManager {
             }
 
             // Get current currency from the payment field
-            const currentCurrency = document.getElementById('payment_currency')?.value || 'CZK';
+            const currentCurrency = document.getElementById('currency')?.value || 'CZK';
 
             // Get product's original currency and price
             const productCurrency = data.currency || 'CZK';

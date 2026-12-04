@@ -45,9 +45,9 @@
                 <tr>
                     <th scope="col"
                         class="px-6 py-3 text-left text-xs font-semibold text-[#490BF4] dark:text-indigo-400 uppercase tracking-wider">
-                        <div class="flex items-center cursor-pointer" wire:click="sortBy('invoice_vs')">
-                            {{ __('invoices.fields.invoice_vs') }}
-                            @if($orderBy === 'invoice_vs')
+                        <div class="flex items-center cursor-pointer" wire:click="sortBy('number')">
+                            {{ __('invoices.fields.number') }}
+                            @if($orderBy === 'number')
                                 <span class="ml-1">
                                     @if($orderAsc)
                                         <i class="fas fa-sort-up text-green-600"></i>
@@ -79,9 +79,9 @@
                     </th>
                     <th scope="col"
                         class="px-6 py-3 text-left text-xs font-semibold text-[#490BF4] dark:text-indigo-400 uppercase tracking-wider">
-                        <div class="flex items-center cursor-pointer" wire:click="sortBy('payment_amount')">
-                            {{ __('invoices.fields.payment_amount') }}
-                            @if($orderBy === 'payment_amount')
+                        <div class="flex items-center cursor-pointer" wire:click="sortBy('total')">
+                            {{ __('invoices.fields.amount') }}
+                            @if($orderBy === 'total')
                                 <span class="ml-1">
                                     @if($orderAsc)
                                         <i class="fas fa-sort-up text-green-600"></i>

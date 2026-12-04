@@ -20,14 +20,14 @@ use App\Domain\Invoice\Contracts\InvoiceReminderReadRepositoryInterface;
 use App\Domain\Invoice\Notifications\Contracts\InvoiceReminderNotifierInterface;
 use App\Domain\Invoice\Services\InvoicePrintDataBuilder;
 use App\Infrastructure\Notifications\Invoice\LaravelInvoiceReminderNotifier;
-use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\InvoiceObserver;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\IssuedDocumentObserver;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\TaxObserver;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceDtoRepository;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceListRepository;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceReminderRepository;
 use App\Infrastructure\Renderers\Invoice\InvoicePdfRenderer;
 use App\Infrastructure\Storage\Invoice\PrivateDocumentPdfStorage;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Tax;
 use Illuminate\Support\ServiceProvider;
 
@@ -116,7 +116,7 @@ class InvoiceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Invoice::observe(InvoiceObserver::class);
+        IssuedDocument::observe(IssuedDocumentObserver::class);
         Tax::observe(TaxObserver::class);
     }
 }

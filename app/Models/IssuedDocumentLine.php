@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class InvoiceProduct extends Model
+class IssuedDocumentLine extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'invoice_id',
+        'document_id',
         'product_id',
         'name',
         'quantity',
@@ -37,11 +37,11 @@ class InvoiceProduct extends Model
     }
 
     /**
-     * @return BelongsTo<Invoice, $this>
+     * @return BelongsTo<IssuedDocument, $this>
      */
-    public function invoice(): BelongsTo
+    public function document(): BelongsTo
     {
-        return $this->belongsTo(Invoice::class);
+        return $this->belongsTo(IssuedDocument::class, 'document_id');
     }
 
     /**

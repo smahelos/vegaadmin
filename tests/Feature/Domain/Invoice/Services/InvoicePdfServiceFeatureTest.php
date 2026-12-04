@@ -18,7 +18,7 @@ use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMappe
 use App\Infrastructure\Renderers\Invoice\InvoicePdfRenderer;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use DOMDocument;
 use DOMXPath;
@@ -148,7 +148,7 @@ final class InvoicePdfServiceFeatureTest extends TestCase
         $this->app->instance(QrPaymentServiceInterface::class, $qr);
         $invoice = $this->invoice();
         $invoice->update(
-            ['payment_amount' => '-1210'],
+            ['total' => '-1210'],
         );
         $html = $this->renderPdfHtml(
             $this->printable($invoice),
@@ -216,7 +216,7 @@ final class InvoicePdfServiceFeatureTest extends TestCase
     {
         $invoice = $this->invoice();
         $invoiceMapper = app(EloquentInvoiceMapper::class);
-        $invoice->load('invoiceProducts');
+        $invoice->load('lines');
         $dto = $invoiceMapper->toDto($invoice);
         $temporaryInvoicePrintDataFactory = app(TemporaryInvoicePrintDataFactoryInterface::class);
         $print = $temporaryInvoicePrintDataFactory->fromArray(
@@ -224,13 +224,13 @@ final class InvoicePdfServiceFeatureTest extends TestCase
                 'supplier' => $dto->parties->supplier,
                 'customer' => $dto->parties->customer,
                 'account' => $dto->parties->account,
-                'invoice_vs' => '20260002',
+                'number' => '20260002',
                 'issue_date' => '2026-03-05',
                 'tax_point_date' => '2026-03-04',
                 'due_in' => 14,
-                'payment_currency' => 'CZK',
+                'currency' => 'CZK',
                 'payment_method_id' => $invoice->payment_method_id,
-                'payment_amount' => '999999',
+                'total' => '999999',
                 'template' => $template,
                 'is_vat_payer' => true,
                 'invoice-products' => [[
@@ -273,19 +273,19 @@ final class InvoicePdfServiceFeatureTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $pdf);
     }
 
-    private function invoice(): Invoice
+    private function invoice(): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
 
         return $invoiceFactory->create(
             [
-                'invoice_vs' => '20260001',
+                'number' => '20260001',
                 'issue_date' => '2026-03-05',
                 'tax_point_date' => '2026-03-04',
                 'due_in' => 14,
-                'invoice_text' => 'Saved notes',
-                'payment_currency' => 'CZK',
-                'payment_amount' => '1210',
+                'note' => 'Saved notes',
+                'currency' => 'CZK',
+                'total' => '1210',
                 'supplier_name' => 'Saved supplier',
                 'supplier_street' => 'Saved street',
                 'supplier_city' => 'Saved city',
@@ -303,10 +303,10 @@ final class InvoicePdfServiceFeatureTest extends TestCase
         );
     }
 
-    private function printable(Invoice $invoice): PrintableInvoiceDTO
+    private function printable(IssuedDocument $invoice): PrintableInvoiceDTO
     {
         $invoiceMapper = app(EloquentInvoiceMapper::class);
-        $invoice->load('invoiceProducts');
+        $invoice->load('lines');
         $dto = $invoiceMapper->toDto($invoice);
 
         $invoicePrintDataBuilder = app(InvoicePrintDataBuilder::class);

@@ -11,8 +11,8 @@ use App\Domain\Shared\Unit\Enums\Unit;
 use App\Domain\User\Enums\Permission;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\User;
@@ -27,7 +27,7 @@ class InvoiceControllerFeatureTest extends TestCase
 {
     use BuildsInvoiceInput, CreatesFrontendTestEnvironment;
 
-    private Invoice $invoice;
+    private IssuedDocument $invoice;
 
     protected function setUp(): void
     {
@@ -42,7 +42,7 @@ class InvoiceControllerFeatureTest extends TestCase
         );
 
         // A draft: only a draft is edited
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $this->invoice = $draftFactory->create(
             [
@@ -95,7 +95,7 @@ class InvoiceControllerFeatureTest extends TestCase
         $response->assertSessionHas('success');
 
         // Verify database was updated
-        $this->assertDatabaseHas('invoices', [
+        $this->assertDatabaseHas('issued_documents', [
             'id' => $this->invoice->id,
             'template' => 'modern',
         ]);
@@ -124,7 +124,7 @@ class InvoiceControllerFeatureTest extends TestCase
         $response->assertSessionHas('success');
 
         // Verify request parameter was used
-        $this->assertDatabaseHas('invoices', [
+        $this->assertDatabaseHas('issued_documents', [
             'id' => $this->invoice->id,
             'template' => 'modern',
         ]);
@@ -150,7 +150,7 @@ class InvoiceControllerFeatureTest extends TestCase
         $response->assertSessionHas('success');
 
         // Verify default template was set
-        $this->assertDatabaseHas('invoices', [
+        $this->assertDatabaseHas('issued_documents', [
             'id' => $this->invoice->id,
             'template' => 'default',
         ]);
@@ -204,7 +204,7 @@ class InvoiceControllerFeatureTest extends TestCase
         // Create another user and their invoice
         $userFactory = User::factory();
         $otherUser = $userFactory->create();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $otherInvoice = $invoiceFactory->create([
             'user_id' => $otherUser->id,
             'template' => 'default',
@@ -229,7 +229,7 @@ class InvoiceControllerFeatureTest extends TestCase
         $response->assertNotFound();
 
         // Verify template was not changed
-        $this->assertDatabaseHas('invoices', [
+        $this->assertDatabaseHas('issued_documents', [
             'id' => $otherInvoice->id,
             'template' => 'default',
         ]);
@@ -264,7 +264,7 @@ class InvoiceControllerFeatureTest extends TestCase
             $response->assertRedirect();
             $response->assertSessionHas('success');
 
-            $this->assertDatabaseHas('invoices', [
+            $this->assertDatabaseHas('issued_documents', [
                 'id' => $this->invoice->id,
                 'template' => $template,
             ]);
@@ -292,8 +292,8 @@ class InvoiceControllerFeatureTest extends TestCase
             $business,
             $account,
             [
-                'invoice_ks' => '0308',
-                'invoice_text' => 'Thank you',
+                'constant_symbol' => '0308',
+                'note' => 'Thank you',
                 'template' => InvoiceTemplate::MODERN->value,
             ],
         );
@@ -304,25 +304,25 @@ class InvoiceControllerFeatureTest extends TestCase
         );
 
         $response->assertSessionHas('success');
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
-        $invoiceQuery->where('invoice_ks', '0308');
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
+        $invoiceQuery->where('constant_symbol', '0308');
         $invoice = $invoiceQuery->sole();
         // A draft until issued: no number, no dates
         $this->assertNull($invoice->issued_at);
-        $this->assertNull($invoice->invoice_vs);
+        $this->assertNull($invoice->number);
         $this->assertNull($invoice->issue_date);
         $this->assertSame('modern', $invoice->template);
-        $this->assertSame('cs', $invoice->document_language);
-        $this->assertSame('100.00', $invoice->payment_amount);
+        $this->assertSame('cs', $invoice->language);
+        $this->assertSame('100.00', $invoice->total);
 
         $response = $this->put(
             route('frontend.invoice.update', ['locale' => 'cs', 'id' => $invoice->id]),
             array_replace(
                 $data,
                 [
-                    'invoice_ks' => null,
-                    'invoice_text' => null,
-                    'document_language' => 'de',
+                    'constant_symbol' => null,
+                    'note' => null,
+                    'language' => 'de',
                     'due_in' => 30,
                 ],
             ),
@@ -330,10 +330,10 @@ class InvoiceControllerFeatureTest extends TestCase
 
         $response->assertSessionHasNoErrors();
         $invoice = $invoice->fresh();
-        $this->assertNull($invoice->invoice_ks);
-        $this->assertNull($invoice->invoice_text);
+        $this->assertNull($invoice->constant_symbol);
+        $this->assertNull($invoice->note);
         $this->assertSame('modern', $invoice->template);
-        $this->assertSame('de', $invoice->document_language);
+        $this->assertSame('de', $invoice->language);
         $this->assertSame(30, $invoice->due_in);
     }
 
@@ -347,7 +347,7 @@ class InvoiceControllerFeatureTest extends TestCase
             route('frontend.invoice.store', ['locale' => 'cs']),
             $data,
         );
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $invoiceQuery->whereNull('issued_at');
         $invoiceQuery->latest('id');
         $draft = $invoiceQuery->firstOrFail();
@@ -471,7 +471,7 @@ class InvoiceControllerFeatureTest extends TestCase
             ),
             ['template' => 'modern'],
         );
-        $this->assertDatabaseHas('invoices', [
+        $this->assertDatabaseHas('issued_documents', [
             'id' => $this->invoice->id,
             'template' => 'modern',
         ]);
@@ -513,7 +513,7 @@ class InvoiceControllerFeatureTest extends TestCase
 
         $locale = App::getLocale();
         $response->assertOk();
-        $response->assertSee($issued->invoice_vs);
+        $response->assertSee($issued->number);
         $response->assertSee(
             __('invoices.messages.issued_note'),
         );
@@ -546,11 +546,11 @@ class InvoiceControllerFeatureTest extends TestCase
     #[Test]
     public function show_view_prints_the_stored_lines_in_the_page_language(): void
     {
-        $this->invoice->update(['payment_amount' => '242.00']);
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $this->invoice->update(['total' => '242.00']);
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $this->invoice->id,
+                'document_id' => $this->invoice->id,
                 'product_id' => null,
                 'is_custom_product' => true,
                 'name' => 'Consulting',
@@ -603,10 +603,10 @@ class InvoiceControllerFeatureTest extends TestCase
         $product = $productFactory->create(
             ['user_id' => $this->user->id, 'name' => 'Renamed in the catalog'],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $this->invoice->id,
+                'document_id' => $this->invoice->id,
                 'product_id' => $product->id,
                 'name' => 'Name on the invoice',
             ],
@@ -620,8 +620,8 @@ class InvoiceControllerFeatureTest extends TestCase
         $response->assertOk();
         $response->assertViewHas(
             'values',
-            fn (array $values): bool => $values['document_language'] === 'cs'
-                && !array_key_exists('invoice_vs', $values),
+            fn (array $values): bool => $values['language'] === 'cs'
+                && !array_key_exists('number', $values),
         );
         $response->assertViewHas(
             'items',
@@ -653,7 +653,7 @@ class InvoiceControllerFeatureTest extends TestCase
             ),
         );
         $this->assertStringContainsString(
-            $issued->invoice_vs,
+            $issued->number,
             $response->headers->get('content-disposition'),
         );
     }
@@ -702,7 +702,7 @@ class InvoiceControllerFeatureTest extends TestCase
             $invoiceData,
         );
         $httpResponse->assertSessionHasErrors('customer_company_number');
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $invoiceQuery->whereKeyNot($this->invoice->id);
         $this->assertFalse($invoiceQuery->exists());
         $contactQuery = Contact::where('user_id', $this->user->id);
@@ -712,9 +712,9 @@ class InvoiceControllerFeatureTest extends TestCase
         );
     }
 
-    private function issuedInvoice(): Invoice
+    private function issuedInvoice(): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->withStoredPdf();
 
         return $invoiceFactory->create(['user_id' => $this->user->id]);

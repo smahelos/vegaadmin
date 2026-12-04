@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Infrastructure\Persistence\Eloquent\Analytics\Repositories;
 
 use App\Application\Analytics\Queries\GetCustomerRevenue;
+use App\Application\Analytics\Queries\GetDashboard;
 use App\Application\Analytics\Queries\GetInvoiceStatus;
 use App\Application\Analytics\Queries\GetMonthlyRevenue;
 use App\Application\Analytics\Queries\GetPaymentMethods;
@@ -17,11 +18,12 @@ use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use App\Models\VatLine;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\Fakes\Shared\FixedClock;
 use Tests\Support\RunsUseCases;
@@ -118,7 +120,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     #[Test]
     public function monthly_revenue_sums_the_tax_base_of_issued_invoices_by_the_month_of_their_tax_point(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $payerInvoice = $invoiceFactory->create(
             [
                 'user_id' => $this->owner->value,
@@ -126,14 +128,14 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'issue_date' => '2026-02-02',
                 'tax_point_date' => '2026-01-31',
                 'is_vat_payer' => true,
-                'payment_amount' => 1210,
+                'total' => 1210,
                 'payment_status' => 'paid',
             ],
         );
         $vatLineQuery = VatLine::query();
         $vatLineQuery->create(
             [
-                'invoice_id' => $payerInvoice->id,
+                'document_id' => $payerInvoice->id,
                 'rate' => 21,
                 'base' => 1000,
                 'vat' => 210,
@@ -146,7 +148,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'contact_id' => $this->client->id,
                 'issue_date' => '2026-01-05',
                 'tax_point_date' => '2025-12-30',
-                'payment_amount' => 800,
+                'total' => 800,
             ],
         );
         // A draft is no revenue, whatever date it carries
@@ -156,7 +158,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'user_id' => $this->owner->value,
                 'contact_id' => $this->client->id,
                 'tax_point_date' => '2026-01-12',
-                'payment_amount' => 4000,
+                'total' => 4000,
             ],
         );
 
@@ -332,6 +334,55 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function another_document_type_counts_in_revenue_but_not_as_an_invoice(): void
+    {
+        $this->invoice(
+            $this->client,
+            '2026-01-25',
+            -200,
+            'paid',
+        );
+        $documentQuery = IssuedDocument::query();
+        $document = $documentQuery->latest('id');
+        $documentId = $document->value('id');
+        // No other type exists yet, so the row gets one the enum does not know
+        $rowQuery = DB::table('issued_documents');
+        $rowQuery->where('id', $documentId);
+        $rowQuery->update(['type' => 'other', 'payment_status' => null]);
+        $filter = $this->filter(
+            new DateTimeImmutable('2026-01-01'),
+            null,
+            [],
+        );
+
+        $statuses = $this->statistics(
+            new GetInvoiceStatus($this->owner, $filter),
+        );
+        $methods = $this->statistics(
+            new GetPaymentMethods($this->owner, $filter),
+        );
+        $months = $this->statistics(
+            new GetMonthlyRevenue($this->owner, $filter),
+        );
+        $dashboard = $this->runAs(
+            $this->owner,
+            new GetDashboard($this->owner),
+        );
+
+        $this->assertSame(
+            3,
+            array_sum(
+                array_column($statuses, 'count'),
+            ),
+        );
+        $this->assertSame(3, (int) $methods[0]['count']);
+        $this->assertSame(1300.0, (float) $months[0]['total']);
+        $statistics = $dashboard->statistics;
+        $this->assertSame(4, $statistics->invoiceCount);
+        $this->assertSame('8600', $statistics->totalAmount->amount);
+    }
+
+    #[Test]
     public function expenses_sum_the_users_expenses_in_the_range_by_month(): void
     {
         $expenseFactory = Expense::factory();
@@ -430,7 +481,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
         int $amount,
         string $status,
     ): void {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $paymentMethodQuery = PaymentMethod::where('slug', 'bankaccount');
         $invoiceFactory->create(
             [
@@ -439,7 +490,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'issue_date' => $date,
                 'tax_point_date' => $date,
                 'due_in' => 14,
-                'payment_amount' => $amount,
+                'total' => $amount,
                 'payment_status' => $status,
                 'payment_method_id' => $paymentMethodQuery->value('id'),
             ],

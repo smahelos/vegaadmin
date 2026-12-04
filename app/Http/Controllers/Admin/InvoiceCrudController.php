@@ -6,11 +6,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Application\Invoice\Queries\GetIssuedInvoicePdf;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\User\Enums\Permission;
 use App\Infrastructure\Forms\User\OwnerFormFields;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
@@ -45,7 +46,12 @@ final class InvoiceCrudController extends CrudController
      */
     public function setup(): void
     {
-        CRUD::setModel(Invoice::class);
+        CRUD::setModel(IssuedDocument::class);
+        CRUD::addClause(
+            'where',
+            'type',
+            DocumentType::INVOICE->value,
+        );
         CRUD::setRoute(
             config('backpack.base.route_prefix') . '/invoice',
         );
@@ -149,9 +155,9 @@ final class InvoiceCrudController extends CrudController
             },
         );
 
-        $column = CRUD::column('invoice_vs');
+        $column = CRUD::column('number');
         $column->label(
-            __('invoices.fields.invoice_vs'),
+            __('invoices.fields.number'),
         );
         $column = CRUD::column('supplier_name');
         $column->type('text');
@@ -163,10 +169,10 @@ final class InvoiceCrudController extends CrudController
         $column->label(
             __('invoices.fields.customer'),
         );
-        $column = CRUD::column('payment_amount');
+        $column = CRUD::column('total');
         $column->type('number');
         $column->label(
-            __('invoices.fields.payment_amount'),
+            __('invoices.fields.amount'),
         );
         $column = CRUD::column('issue_date');
         $column->type('date');
@@ -185,7 +191,7 @@ final class InvoiceCrudController extends CrudController
             __('invoices.fields.status'),
         );
         $column->value(
-            function (Invoice $entry): string {
+            function (IssuedDocument $entry): string {
                 if ($entry->issued_at === null) {
                     return __('invoices.statuses.draft');
                 }
@@ -210,9 +216,9 @@ final class InvoiceCrudController extends CrudController
         $column->label(
             __('parties.fields.supplier_logo'),
         );
-        $column = CRUD::column('invoice_vs');
+        $column = CRUD::column('number');
         $column->label(
-            __('invoices.fields.invoice_vs'),
+            __('invoices.fields.number'),
         );
         $column = CRUD::column('user_id');
         $column->type('select');
@@ -260,7 +266,7 @@ final class InvoiceCrudController extends CrudController
             __('invoices.fields.status'),
         );
         $column->value(
-            function (Invoice $entry): string {
+            function (IssuedDocument $entry): string {
                 if ($entry->issued_at === null) {
                     return __('invoices.statuses.draft');
                 }
@@ -268,27 +274,27 @@ final class InvoiceCrudController extends CrudController
                 return __('invoices.statuses.' . $entry->payment_status->value);
             },
         );
-        $column = CRUD::column('payment_amount');
+        $column = CRUD::column('total');
         $column->type('number');
         $column->decimals(2);
         $column->label(
-            __('invoices.fields.payment_amount'),
+            __('invoices.fields.amount'),
         );
-        $column = CRUD::column('payment_currency');
+        $column = CRUD::column('currency');
         $column->label(
-            __('invoices.fields.payment_currency'),
+            __('invoices.fields.currency'),
         );
-        $column = CRUD::column('invoice_ks');
+        $column = CRUD::column('constant_symbol');
         $column->label(
-            __('invoices.fields.invoice_ks'),
+            __('invoices.fields.constant_symbol'),
         );
-        $column = CRUD::column('invoice_ss');
+        $column = CRUD::column('specific_symbol');
         $column->label(
-            __('invoices.fields.invoice_ss'),
+            __('invoices.fields.specific_symbol'),
         );
-        $column = CRUD::column('invoice_text');
+        $column = CRUD::column('note');
         $column->label(
-            __('invoices.fields.invoice_text'),
+            __('invoices.fields.note'),
         );
         $column = CRUD::column('template');
         $column->label(

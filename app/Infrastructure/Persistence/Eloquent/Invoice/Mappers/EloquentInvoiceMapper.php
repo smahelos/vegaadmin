@@ -9,6 +9,7 @@ use App\Domain\Invoice\DTO\InvoiceIssue;
 use App\Domain\Invoice\DTO\InvoiceProductDTO;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\DTO\InvoiceWriteData;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\InvoiceNumber;
@@ -24,16 +25,16 @@ use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\Shared\Unit\Enums\Unit;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Persistence\Eloquent\Party\Mappers\EloquentDocumentPartiesMapper;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 
 final class EloquentInvoiceMapper
 {
-    public function toDto(Invoice $model): InvoiceDTO
+    public function toDto(IssuedDocument $model): InvoiceDTO
     {
-        $currency = Currency::from($model->payment_currency);
+        $currency = Currency::from($model->currency);
         $items = [];
-        foreach ($model->invoiceProducts as $line) {
+        foreach ($model->lines as $line) {
             $items[] = $this->toItem($line);
         }
         $paymentMethodId = $model->payment_method_id;
@@ -56,15 +57,15 @@ final class EloquentInvoiceMapper
         return new InvoiceDTO(
             id: InvoiceId::fromInt($model->id),
             parties: EloquentDocumentPartiesMapper::toDocumentParties($model),
-            constantSymbol: $model->invoice_ks,
-            specificSymbol: $model->invoice_ss,
+            constantSymbol: $model->constant_symbol,
+            specificSymbol: $model->specific_symbol,
             dueIn: $model->due_in,
             totals: $totals,
-            totalAmount: Money::fromString($model->payment_amount, $currency),
+            totalAmount: Money::fromString($model->total, $currency),
             paymentMethodId: $paymentMethodId === null ? null : PaymentMethodId::fromInt($paymentMethodId),
-            text: $model->invoice_text,
+            text: $model->note,
             template: InvoiceTemplate::from($model->template),
-            language: Language::from($model->document_language),
+            language: Language::from($model->language),
             status: $model->payment_status,
             items: $items,
             issue: $issue,
@@ -81,15 +82,16 @@ final class EloquentInvoiceMapper
     ): array {
         return [
             ...EloquentDocumentPartiesMapper::toAttributes($parties),
-            'invoice_ks' => $data->constantSymbol,
-            'invoice_ss' => $data->specificSymbol,
+            'type' => DocumentType::INVOICE->value,
+            'constant_symbol' => $data->constantSymbol,
+            'specific_symbol' => $data->specificSymbol,
             'due_in' => $data->dueIn,
             'payment_method_id' => $data->paymentMethodId->value,
-            'payment_currency' => $data->currency->value,
-            'payment_amount' => $total->amount,
-            'invoice_text' => $data->text,
+            'currency' => $data->currency->value,
+            'total' => $total->amount,
+            'note' => $data->text,
             'template' => $data->template->value,
-            'document_language' => $data->language->value,
+            'language' => $data->language->value,
         ];
     }
 
@@ -99,7 +101,7 @@ final class EloquentInvoiceMapper
     public function toIssueAttributes(InvoiceIssue $issue): array
     {
         return [
-            'invoice_vs' => $issue->number->value,
+            'number' => $issue->number->value,
             'issue_date' => $issue->date->format('Y-m-d'),
             'tax_point_date' => $issue->taxPointDate->format('Y-m-d'),
             'issued_at' => $issue->issuedAt,
@@ -151,7 +153,7 @@ final class EloquentInvoiceMapper
         ];
     }
 
-    private function toIssue(Invoice $model): ?InvoiceIssue
+    private function toIssue(IssuedDocument $model): ?InvoiceIssue
     {
         $issuedAt = $model->issued_at;
         if ($issuedAt === null) {
@@ -159,7 +161,7 @@ final class EloquentInvoiceMapper
         }
 
         return new InvoiceIssue(
-            number: new InvoiceNumber((string) $model->invoice_vs),
+            number: new InvoiceNumber((string) $model->number),
             date: $model->issue_date->toDateTimeImmutable(),
             taxPointDate: $model->tax_point_date->toDateTimeImmutable(),
             issuedAt: $issuedAt->toDateTimeImmutable(),
@@ -170,7 +172,7 @@ final class EloquentInvoiceMapper
         );
     }
 
-    private function toPdf(Invoice $model): ?StoredPdf
+    private function toPdf(IssuedDocument $model): ?StoredPdf
     {
         $path = $model->pdf_path;
         $hash = $model->pdf_hash;
@@ -181,7 +183,7 @@ final class EloquentInvoiceMapper
         return new StoredPdf($path, $hash);
     }
 
-    private function toItem(InvoiceProduct $line): InvoiceProductDTO
+    private function toItem(IssuedDocumentLine $line): InvoiceProductDTO
     {
         $currency = Currency::from($line->currency);
         $productId = $line->product_id;

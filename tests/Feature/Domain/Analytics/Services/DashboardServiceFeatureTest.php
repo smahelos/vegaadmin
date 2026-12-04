@@ -8,7 +8,7 @@ use App\Domain\Shared\Money\ValueObjects\Money; // updated namespace
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ReadsDashboard;
@@ -44,13 +44,13 @@ final class DashboardServiceFeatureTest extends TestCase
         $contact = $contactFactory->create(['user_id' => $user->id]);
         $businessFactory = Business::factory();
         $supplier = $businessFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
                 'business_id' => $supplier->id,
-                'payment_amount' => '123.45',
+                'total' => '123.45',
             ],
         );
 
@@ -72,12 +72,12 @@ final class DashboardServiceFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 55,
+                'total' => 55,
             ],
         );
 
@@ -103,12 +103,12 @@ final class DashboardServiceFeatureTest extends TestCase
         $userB->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contactA = $contactFactory->create(['user_id' => $userA->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $userA->id,
                 'contact_id' => $contactA->id,
-                'payment_amount' => 11,
+                'total' => 11,
             ],
         );
 
