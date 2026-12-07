@@ -248,6 +248,7 @@
         paid: @js(__('invoices.statuses.paid')),
         pending: @js(__('invoices.statuses.pending')),
         overdue: @js(__('invoices.statuses.overdue')),
+        fully_corrected: @js(__('invoices.statuses.fully_corrected')),
         noData: @js(__('dashboard.charts.no_data')),
     };
 

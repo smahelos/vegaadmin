@@ -16,6 +16,9 @@ final class RevenueQuery
     /** The amount owed of an invoice joined by `withCorrections()`: its total plus its issued corrective documents */
     public const AMOUNT_OWED = 'issued_documents.total + COALESCE(case_corrections.total, 0)';
 
+    /** An invoice joined by `withCorrections()` whose case totals zero after at least one issued corrective document */
+    public const FULLY_CORRECTED = 'case_corrections.documents > 0 AND ' . self::AMOUNT_OWED . ' = 0';
+
     /** The payment status of a document joined by `withCaseInvoice()`: a corrective document has its invoice's */
     public const CASE_STATUS = 'COALESCE(case_invoice.payment_status, issued_documents.payment_status)';
 
@@ -45,7 +48,8 @@ final class RevenueQuery
     }
 
     /**
-     * Joins the sum of the issued corrective documents of each invoice as `case_corrections.total`.
+     * Joins the sum of the issued corrective documents of each invoice as `case_corrections.total`
+     * and their number as `case_corrections.documents`.
      *
      * @param  Builder<IssuedDocument>  $query
      */
@@ -61,6 +65,7 @@ final class RevenueQuery
         $corrections->whereNotNull('correction.issued_at');
         $corrections->select('corrective_documents.invoice_id');
         $corrections->selectRaw('SUM(correction.total) AS total');
+        $corrections->selectRaw('COUNT(*) AS documents');
         $corrections->groupBy('corrective_documents.invoice_id');
         $query->leftJoinSub(
             $corrections,

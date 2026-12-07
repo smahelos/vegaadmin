@@ -315,7 +315,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     }
 
     #[Test]
-    public function invoice_status_counts_the_amount_owed_with_the_corrections(): void
+    public function invoice_status_counts_a_fully_corrected_invoice_apart(): void
     {
         $this->today('2026-02-04');
         $invoice = $this->invoice(
@@ -324,7 +324,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
             400,
             'pending',
         );
-        // Credited to zero, the invoice owes nothing, so it is not overdue
+        // Credited to zero, the invoice owes nothing: it is neither overdue nor pending
         $this->correction(
             $invoice,
             '2026-01-25',
@@ -350,9 +350,9 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
 
         $this->assertSame(
             [
+                'fully_corrected' => 1,
                 'overdue' => 1,
                 'paid' => 2,
-                'pending' => 1,
             ],
             array_map('intval', $counts),
         );

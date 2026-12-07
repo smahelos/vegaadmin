@@ -24,6 +24,8 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
     /** Status bucket of unpaid invoices past their due date; overdue is derived, not stored */
     private const OVERDUE = 'overdue';
 
+    private const FULLY_CORRECTED = 'fully_corrected';
+
     public function __construct(
         private readonly ClockInterface $clock,
     ) {}
@@ -156,8 +158,9 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             ),
         );
         $query->selectRaw(
-            'CASE WHEN issued_documents.payment_status IN (' . $placeholders . ') AND ' . RevenueQuery::AMOUNT_OWED . ' > 0 AND DATE_ADD(issued_documents.issue_date, INTERVAL issued_documents.due_in DAY) < ? THEN ? ELSE issued_documents.payment_status END as status',
+            'CASE WHEN ' . RevenueQuery::FULLY_CORRECTED . ' THEN ? WHEN issued_documents.payment_status IN (' . $placeholders . ') AND ' . RevenueQuery::AMOUNT_OWED . ' > 0 AND DATE_ADD(issued_documents.issue_date, INTERVAL issued_documents.due_in DAY) < ? THEN ? ELSE issued_documents.payment_status END as status',
             [
+                self::FULLY_CORRECTED,
                 ...$unpaid,
                 $today->format('Y-m-d'),
                 self::OVERDUE,
