@@ -13,6 +13,7 @@ use App\Application\Analytics\Queries\GetRevenueExpenses;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;
 use App\Domain\Analytics\DTO\StatisticsFilter;
 use App\Domain\Analytics\Enums\StatisticsPeriod;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\User\ValueObjects\UserId;
@@ -314,6 +315,92 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function invoice_status_counts_the_amount_owed_with_the_corrections(): void
+    {
+        $this->today('2026-02-04');
+        $invoice = $this->invoice(
+            $this->client,
+            '2026-01-20',
+            400,
+            'pending',
+        );
+        // Credited to zero, the invoice owes nothing, so it is not overdue
+        $this->correction(
+            $invoice,
+            '2026-01-25',
+            -400,
+        );
+        $rows = $this->statistics(
+            new GetInvoiceStatus(
+                $this->owner,
+                $this->filter(
+                    new DateTimeImmutable('2026-01-01'),
+                    null,
+                    [],
+                ),
+            ),
+        );
+
+        $counts = array_column(
+            $rows,
+            'count',
+            'status',
+        );
+        ksort($counts);
+
+        $this->assertSame(
+            [
+                'overdue' => 1,
+                'paid' => 2,
+                'pending' => 1,
+            ],
+            array_map('intval', $counts),
+        );
+    }
+
+    #[Test]
+    public function a_correction_is_paid_revenue_when_its_invoice_is_paid(): void
+    {
+        $paid = $this->invoice(
+            $this->client,
+            '2026-01-12',
+            600,
+            'paid',
+        );
+        $this->correction(
+            $paid,
+            '2026-02-10',
+            -200,
+        );
+        $rows = $this->statistics(
+            new GetMonthlyRevenue(
+                $this->owner,
+                $this->filter(
+                    new DateTimeImmutable('2026-01-01'),
+                    new DateTimeImmutable('2026-02-28'),
+                    [],
+                ),
+            ),
+        );
+
+        $this->assertSame(
+            [
+                [
+                    'month' => '2026-01',
+                    'total' => 2100.0,
+                    'paid' => 1600.0,
+                ],
+                [
+                    'month' => '2026-02',
+                    'total' => 100.0,
+                    'paid' => 100.0,
+                ],
+            ],
+            $this->numeric($rows, ['total', 'paid']),
+        );
+    }
+
+    #[Test]
     public function payment_methods_sum_invoices_per_method(): void
     {
         $rows = $this->statistics(
@@ -480,10 +567,11 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
         string $date,
         int $amount,
         string $status,
-    ): void {
+    ): IssuedDocument {
         $invoiceFactory = IssuedDocument::factory();
         $paymentMethodQuery = PaymentMethod::where('slug', 'bankaccount');
-        $invoiceFactory->create(
+
+        return $invoiceFactory->create(
             [
                 'user_id' => $client->user_id,
                 'contact_id' => $client->id,
@@ -493,6 +581,34 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'total' => $amount,
                 'payment_status' => $status,
                 'payment_method_id' => $paymentMethodQuery->value('id'),
+            ],
+        );
+    }
+
+    /** An issued corrective document of the invoice with its day of correction as the tax point date */
+    private function correction(
+        IssuedDocument $invoice,
+        string $date,
+        int $amount,
+    ): void {
+        $documentFactory = IssuedDocument::factory();
+        $document = $documentFactory->create(
+            [
+                'type' => DocumentType::CORRECTIVE_DOCUMENT->value,
+                'user_id' => $invoice->user_id,
+                'contact_id' => $invoice->contact_id,
+                'issue_date' => $date,
+                'tax_point_date' => $date,
+                'total' => $amount,
+                'payment_status' => null,
+            ],
+        );
+        $correctionQuery = DB::table('corrective_documents');
+        $correctionQuery->insert(
+            [
+                'document_id' => $document->id,
+                'invoice_id' => $invoice->id,
+                'reason' => 'Dobropis',
             ],
         );
     }

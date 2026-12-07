@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire\Invoice;
 
 use App\Application\Invoice\Presenters\InvoiceListPresenter;
-use App\Application\Invoice\Presenters\InvoiceStatusPresenter;
 use App\Application\Invoice\Queries\ListInvoiceFilters;
 use App\Application\Invoice\Queries\ListInvoices;
 use App\Domain\Invoice\DTO\InvoiceSearch;
@@ -91,7 +90,7 @@ final class InvoiceList extends Component
         return 'created_at';
     }
 
-    public function render(InvoiceListPresenter $presenter, InvoiceStatusPresenter $statusPresenter): View
+    public function render(InvoiceListPresenter $presenter): View
     {
         $this->requireAllowed(ListInvoices::class);
         $owner = $this->userId();
@@ -130,7 +129,6 @@ final class InvoiceList extends Component
                 'contacts' => $filters->contacts,
                 'statuses' => InvoiceStatus::cases(),
                 'presenter' => $presenter,
-                'statusPresenter' => $statusPresenter,
             ],
         );
     }

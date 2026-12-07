@@ -56,7 +56,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -85,7 +85,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -111,7 +111,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -141,7 +141,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -168,7 +168,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -195,7 +195,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -227,7 +227,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -258,7 +258,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -289,7 +289,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -319,7 +319,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -354,7 +354,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -385,7 +385,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -415,7 +415,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -445,7 +445,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -475,7 +475,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -509,7 +509,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $clientPayload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,
@@ -527,7 +527,7 @@ final class InvoiceOverdueReminderFeatureTest extends TestCase
         $date = $now->subDays(21);
         $supplierPayload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: $this->invoice->number,

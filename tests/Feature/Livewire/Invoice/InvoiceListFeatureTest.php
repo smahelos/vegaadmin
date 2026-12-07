@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Livewire\Invoice;
 
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Livewire\Invoice\InvoiceList;
 use App\Models\Business;
@@ -11,6 +12,7 @@ use App\Models\Contact;
 use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -357,6 +359,43 @@ final class InvoiceListFeatureTest extends TestCase
         $component->assertSeeInOrder(['EARLY', 'LATER']);
         $component->call('sortBy', 'due_date');
         $component->assertSeeInOrder(['LATER', 'EARLY']);
+    }
+
+    #[Test]
+    public function labels_an_invoice_corrected_to_zero_as_fully_corrected(): void
+    {
+        $invoiceFactory = IssuedDocument::factory();
+        $corrected = $invoiceFactory->create(['user_id' => $this->user->id, 'total' => 100]);
+        $zero = $invoiceFactory->create(['user_id' => $this->user->id, 'total' => 0]);
+        $correction = $invoiceFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'type' => DocumentType::CORRECTIVE_DOCUMENT->value,
+                'total' => -100,
+                'payment_status' => null,
+            ],
+        );
+        $correctionQuery = DB::table('corrective_documents');
+        $correctionQuery->insert(
+            [
+                'document_id' => $correction->id,
+                'invoice_id' => $corrected->id,
+                'reason' => 'Dobropis',
+            ],
+        );
+
+        $component = Livewire::test(InvoiceList::class);
+
+        $component->assertSee(
+            __('invoices.statuses.fully_corrected'),
+        );
+        $invoices = $component->viewData('invoices');
+        $correctedRow = $invoices->firstWhere('id.value', $corrected->id);
+        $zeroRow = $invoices->firstWhere('id.value', $zero->id);
+        $this->assertTrue($correctedRow?->businessCase?->isFullyCorrected());
+        // A zero invoice nobody corrected is not labelled
+        $this->assertFalse($zeroRow?->businessCase?->isFullyCorrected());
+        $this->assertCount(2, $invoices);
     }
 
     #[Test]

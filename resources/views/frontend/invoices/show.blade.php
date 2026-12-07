@@ -138,7 +138,7 @@
 <!-- Main invoice information -->
 <div class="mb-6">
     <div class="space-y-6">
-        <x-detail.card :title="__('invoices.sections.invoice_info')" :badge="$invoice->issue ? __('invoices.statuses.' . $invoice->status->value) : __('invoices.statuses.draft')">
+        <x-detail.card :title="__('invoices.sections.invoice_info')" :badge="$badge">
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                     @if($invoice->issue)
@@ -161,6 +161,11 @@
                     <x-detail.item accent="border-green-500" :label="__('invoices.fields.amount')">
                         {{ $presenter->money($invoice->totalAmount, App::getLocale()) }}
                     </x-detail.item>
+                    @if($detail->businessCase && $invoice->status->isUnpaid())
+                    <x-detail.item accent="border-green-700" :label="__('invoices.fields.amount_owed')">
+                        {{ $presenter->money($detail->businessCase->amountOwed(), App::getLocale()) }}
+                    </x-detail.item>
+                    @endif
                     <x-detail.item :accent="'border-' . $statusColor . '-500'" :label="__('invoices.status.invoice_status')">
                         @if($invoice->issue)
                         {{ __('invoices.statuses.' . $invoice->status->value) }}

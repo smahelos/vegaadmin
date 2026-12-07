@@ -46,7 +46,7 @@ final class InvoiceReminderMailFactory
                 'invoiceNumber' => $payload->invoiceNumber,
                 'supplierName' => $payload->supplierName,
                 'customerName' => $payload->customerName,
-                'formattedAmount' => $this->money->formatWithCode($payload->total, $locale),
+                'formattedAmount' => $this->money->formatWithCode($payload->amountOwed, $locale),
                 'dueDate' => $this->dates->formatDate($payload->dueDate, $locale),
                 'daysLeft' => $payload->daysLeft,
                 'daysOverdue' => $payload->daysOverdue,

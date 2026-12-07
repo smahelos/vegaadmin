@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Persistence\Eloquent\Invoice\Queries;
+
+use App\Models\IssuedDocument;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+final class CorrectionTotalsQuery
+{
+    /**
+     * Selects the invoices with `corrections_total` and `corrections_count` of their issued corrective documents;
+     * a draft corrective document does not count.
+     *
+     * @param  Builder<IssuedDocument>  $query
+     */
+    public static function join(Builder $query): void
+    {
+        $corrections = DB::table('corrective_documents');
+        $corrections->join(
+            'issued_documents as correction',
+            'correction.id',
+            '=',
+            'corrective_documents.document_id',
+        );
+        $corrections->whereNotNull('correction.issued_at');
+        $corrections->select('corrective_documents.invoice_id');
+        $corrections->selectRaw('SUM(correction.total) AS corrections_total');
+        $corrections->selectRaw('COUNT(*) AS corrections_count');
+        $corrections->groupBy('corrective_documents.invoice_id');
+
+        $query->leftJoinSub(
+            $corrections,
+            'case_corrections',
+            'case_corrections.invoice_id',
+            '=',
+            'issued_documents.id',
+        );
+        $query->select('issued_documents.*');
+        $query->addSelect(
+            'case_corrections.corrections_total',
+            'case_corrections.corrections_count',
+        );
+    }
+}

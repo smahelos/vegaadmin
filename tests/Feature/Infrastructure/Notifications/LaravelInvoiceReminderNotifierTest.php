@@ -32,7 +32,7 @@ final class LaravelInvoiceReminderNotifierTest extends TestCase
         );
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: 'INV-1001',
@@ -87,7 +87,7 @@ final class LaravelInvoiceReminderNotifierTest extends TestCase
         );
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: 'INV-1002',
@@ -138,7 +138,7 @@ final class LaravelInvoiceReminderNotifierTest extends TestCase
         );
         $payload = new InvoiceReminderDTO(
             invoiceId: InvoiceId::fromInt(1),
-            total: Money::fromString('100', Currency::CZK),
+            amountOwed: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
             invoiceNumber: 'INV-1003',

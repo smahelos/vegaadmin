@@ -12,7 +12,7 @@ final readonly class InvoiceReminderDTO
 {
     public function __construct(
         public InvoiceId $invoiceId,
-        public Money $total,
+        public Money $amountOwed,
         public string $supplierName,
         public string $customerName,
         public string $invoiceNumber,

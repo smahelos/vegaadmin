@@ -11,6 +11,7 @@ use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceListMapper;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Queries\CorrectionTotalsQuery;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\IssuedDocument;
@@ -27,6 +28,7 @@ final class EloquentInvoiceListRepository implements InvoiceListReadRepositoryIn
         $query->where('type', DocumentType::INVOICE->value);
         $query->with('paymentMethod');
         $query->where('user_id', $scope->owner->value);
+        CorrectionTotalsQuery::join($query);
         if ($search->term !== '') {
             $query->where(
                 static function (Builder $query) use ($search): void {

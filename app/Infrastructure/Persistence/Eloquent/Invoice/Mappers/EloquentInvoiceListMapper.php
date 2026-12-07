@@ -19,12 +19,17 @@ use App\Models\IssuedDocument;
 
 final class EloquentInvoiceListMapper
 {
+    /** An invoice read with `CorrectionTotalsQuery::join()` */
     public static function toDTO(IssuedDocument $invoice): InvoiceListDTO
     {
         if ($invoice->issue_date === null || $invoice->due_in === null) {
             $dueDate = null;
         } else {
             $dueDate = InvoiceDueDate::fromIssueDateAndDays($invoice->issue_date->toDateTimeImmutable(), $invoice->due_in);
+        }
+        $businessCase = null;
+        if ($invoice->issued_at !== null) {
+            $businessCase = EloquentBusinessCaseMapper::toBusinessCase($invoice);
         }
 
         return new InvoiceListDTO(
@@ -39,6 +44,7 @@ final class EloquentInvoiceListMapper
             dueDate: $dueDate,
             status: $invoice->issued_at === null ? null : $invoice->payment_status,
             paymentMethod: PaymentMethodCode::tryFrom($invoice->paymentMethod?->slug ?? ''),
+            businessCase: $businessCase,
         );
     }
 

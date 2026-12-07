@@ -49,6 +49,7 @@ return [
         'actions' => 'Akcie',
         'description' => 'Popis',
         'amount' => 'Suma',
+        'amount_owed' => 'Dlžná suma',
         'total' => 'Celkom',
         'number_short' => 'VS',
         'invoice_items' => 'Položky faktúry',
@@ -235,6 +236,7 @@ return [
         'pending' => 'Čaká na zaplatenie',
         'overdue' => 'Po splatnosti',
         'draft' => 'Koncept',
+        'fully_corrected' => 'Úplne opravené',
     ],
     'qr_code_info' => 'Pre platbu použite QR kód',
     'defaults' => [

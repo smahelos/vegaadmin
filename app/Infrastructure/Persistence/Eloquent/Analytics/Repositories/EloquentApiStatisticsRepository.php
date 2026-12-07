@@ -46,8 +46,10 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             ),
             DB::raw('SUM(' . RevenueQuery::BASE . ') as total'),
         );
+        // A corrective document is paid with its invoice: the invoice carries the payment of the whole case
+        RevenueQuery::withCaseInvoice($query);
         $query->selectRaw(
-            'SUM(CASE WHEN issued_documents.payment_status = ? THEN ' . RevenueQuery::BASE . ' ELSE 0 END) as paid',
+            'SUM(CASE WHEN ' . RevenueQuery::CASE_STATUS . ' = ? THEN ' . RevenueQuery::BASE . ' ELSE 0 END) as paid',
             [InvoiceStatus::PAID->value],
         );
         $query->groupBy('month');
@@ -142,6 +144,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             $contactIds,
         );
         $query->where('issued_documents.type', DocumentType::INVOICE->value);
+        RevenueQuery::withCorrections($query);
         $today = $this->clock->today();
         $unpaid = array_map(static fn (InvoiceStatus $status): string => $status->value, InvoiceStatus::unpaid());
         $placeholders = implode(
@@ -153,7 +156,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             ),
         );
         $query->selectRaw(
-            'CASE WHEN issued_documents.payment_status IN (' . $placeholders . ') AND issued_documents.total > 0 AND DATE_ADD(issued_documents.issue_date, INTERVAL issued_documents.due_in DAY) < ? THEN ? ELSE issued_documents.payment_status END as status',
+            'CASE WHEN issued_documents.payment_status IN (' . $placeholders . ') AND ' . RevenueQuery::AMOUNT_OWED . ' > 0 AND DATE_ADD(issued_documents.issue_date, INTERVAL issued_documents.due_in DAY) < ? THEN ? ELSE issued_documents.payment_status END as status',
             [
                 ...$unpaid,
                 $today->format('Y-m-d'),

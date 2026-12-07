@@ -11,6 +11,7 @@ use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Shared\Authorization\ValueObjects\AllOwnersScope;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentReminderInvoiceMapper;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Queries\CorrectionTotalsQuery;
 use App\Models\IssuedDocument;
 
 final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepositoryInterface
@@ -21,6 +22,7 @@ final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepo
         $query->where('type', DocumentType::INVOICE->value);
         // A draft has no due date and is never sent to the customer
         $query->whereNotNull('issued_at');
+        CorrectionTotalsQuery::join($query);
         $invoice = $query->find($id->value);
 
         return $invoice === null ? null : EloquentReminderInvoiceMapper::toDTO($invoice);
@@ -33,12 +35,7 @@ final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepo
         $query->where('type', DocumentType::INVOICE->value);
         $query->whereNotNull('issued_at');
         $query->whereIn('payment_status', $statuses);
-        // A zero invoice asks for no payment, so there is nothing to remind of
-        $query->where(
-            'total',
-            '>',
-            0,
-        );
+        CorrectionTotalsQuery::join($query);
         $invoices = $query->lazyById();
 
         foreach ($invoices as $invoice) {

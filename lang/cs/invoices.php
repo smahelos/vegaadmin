@@ -49,6 +49,7 @@ return [
         'actions' => 'Akce',
         'description' => 'Popis',
         'amount' => 'Částka',
+        'amount_owed' => 'Dlužná částka',
         'total' => 'Celkem',
         'number_short' => 'VS',
         'invoice_items' => 'Položky faktury',
@@ -235,6 +236,7 @@ return [
         'pending' => 'Čeká na zaplacení',
         'overdue' => 'Po splatnosti',
         'draft' => 'Koncept',
+        'fully_corrected' => 'Plně opraveno',
     ],
     'qr_code_info' => 'Pro platbu použijte QR kód',
     'defaults' => [

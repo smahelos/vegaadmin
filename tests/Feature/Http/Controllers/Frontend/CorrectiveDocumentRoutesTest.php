@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Controllers\Frontend;
 
 use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
+use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Models\Business;
 use App\Models\IssuedDocument;
 use App\Models\User;
@@ -211,6 +212,40 @@ final class CorrectiveDocumentRoutesTest extends TestCase
         $response->assertSee(
             route('frontend.corrective-documents.create', ['locale' => 'cs', 'invoice' => $this->invoice->id]),
             false,
+        );
+    }
+
+    #[Test]
+    public function the_invoice_detail_shows_the_amount_owed_and_the_fully_corrected_label(): void
+    {
+        $httpClient = $this->actingAs($this->owner, 'web');
+        $url = route('frontend.invoice.show', ['locale' => 'cs', 'id' => $this->invoice->id]);
+
+        // A draft correction does not count yet
+        $response = $httpClient->get($url);
+        $response->assertSee(
+            __('invoices.fields.amount_owed'),
+        );
+        $response->assertDontSee(
+            __('invoices.statuses.fully_corrected'),
+        );
+
+        $this->issueCorrection(
+            $this->owner,
+            $this->draft,
+            '20260002',
+        );
+        $response = $httpClient->get($url);
+        $response->assertSee(
+            __('invoices.statuses.fully_corrected'),
+        );
+
+        // The paid status stands for the whole case, so nothing is shown as owed
+        $invoiceQuery = IssuedDocument::whereKey($this->invoice->id);
+        $invoiceQuery->update(['payment_status' => InvoiceStatus::PAID->value]);
+        $response = $httpClient->get($url);
+        $response->assertDontSee(
+            __('invoices.fields.amount_owed'),
         );
     }
 

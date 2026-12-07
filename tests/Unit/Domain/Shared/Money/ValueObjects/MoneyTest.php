@@ -46,6 +46,21 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
+    public function only_an_amount_without_a_nonzero_digit_is_zero(): void
+    {
+        $zero = Money::fromString('0.00', Currency::CZK);
+        $sum = Money::fromString('-0.01', Currency::CZK);
+        $sum = $sum->add(
+            Money::fromString('0.01', Currency::CZK),
+        );
+        $negative = Money::fromString('-0.01', Currency::CZK);
+
+        $this->assertTrue($zero->isZero());
+        $this->assertTrue($sum->isZero());
+        $this->assertFalse($negative->isZero());
+    }
+
+    #[Test]
     public function invalid_string_amount_format_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
