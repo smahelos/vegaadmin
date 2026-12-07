@@ -24,7 +24,7 @@ The goal is that:
 - **Business case**: an invoice together with all its issued corrective documents.
 - **Current state of an invoice**: its lines plus the difference lines of all its issued corrective documents.
 - **Amount owed**: the invoice total plus the totals of all its corrective documents, minus payments recorded in step 18.
-- **Fully corrected invoice**: an invoice whose business case totals zero.
+- **Fully corrected invoice**: an invoice with at least one issued corrective document whose business case totals zero; an invoice of zero that was never corrected is not fully corrected.
 
 ## 3. Life cycle
 
@@ -106,7 +106,7 @@ The goal is that:
 
 - Only an invoice has a payment status, `pending` or `paid`; it stands for the whole business case. A corrective document has none.
 - The payment status "cancelled" and "partially paid" no longer exist. Recording partial payments comes with step 18, which must be delivered before production.
-- The amount owed is shown on the invoice detail. Reminders go to issued, unpaid invoices past their due date (and on the days before it that the reminder task sets) with an amount owed above zero; the reminder and its QR payment state the amount owed. A fully corrected invoice gets no reminder.
+- The amount owed is shown on the detail of an unpaid invoice; a paid one shows none, because its status stands for the whole business case. Reminders go to issued, unpaid invoices past their due date (and on the days before it that the reminder task sets) with an amount owed above zero; the reminder states the amount owed and has no QR payment. The amount owed is the exact sum, so a remainder of VAT rounding (section 9) is reminded of. A fully corrected invoice gets no reminder.
 - The overdue count follows the same rule as the reminders.
 - Revenue in the statistics is the tax base (a non-payer's total) of issued invoices and corrective documents, each in the period of its tax point date or day of correction. A corrective document lowering the price lowers the revenue of its own period; the corrected invoice stays in its own period. Drafts never count.
 - Statistics read the stored VAT lines and totals; they never recompute documents.
@@ -185,7 +185,7 @@ To be confirmed before production (step 24), not before delivering this document
 | A21 | A corrective document without lines can be issued with changed parties; its difference is zero. |
 | A22 | A payer's issue dialog of a corrective document shows the delivery deadline of 15 days from the day of the correction; an empty day of the correction is the issue date. An issue date or a day of the correction before the invoice's issue date is refused. |
 | A23 | A positive corrective document prints a QR payment of its difference with the invoice's variable symbol; a negative one prints none. |
-| A24 | The amount owed of an invoice is its total plus all its corrective documents; an invoice whose case totals zero is labelled "Fully corrected" and gets no reminder. |
+| A24 | The amount owed of an invoice is its total plus all its issued corrective documents; an invoice whose case totals zero after at least one corrective document is labelled "Fully corrected" and gets no reminder. |
 | A25 | Reminders and the overdue count include only issued, unpaid invoices past their due date with an amount owed above zero, and state the amount owed. |
 | A26 | Revenue counts the tax base of issued documents in the period of their tax point date or day of correction, corrective documents with their sign; drafts are not counted. |
 | A27 | The admin shows documents read-only and offers no create, edit, issue or delete; it downloads their stored PDFs. |
