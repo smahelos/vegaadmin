@@ -7,11 +7,14 @@ namespace Tests\Feature\Application\Product\Queries;
 use App\Application\Product\Queries\ListProducts;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Product\DTO\ProductDTO;
 use App\Domain\Product\DTO\ProductSearch;
 use App\Domain\Product\Enums\ProductSort;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
+use App\Models\CorrectiveDocument;
+use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\User;
@@ -88,6 +91,63 @@ final class ListProductsTest extends TestCase
         $this->assertSame([$used->name, $unused->name], $names);
     }
 
+    #[Test]
+    public function the_invoices_column_counts_each_invoice_once_and_no_corrective_documents(): void
+    {
+        $owner = $this->frontendUser();
+        $repeated = $this->productOf($owner, ['name' => 'Four times on one invoice']);
+        $corrected = $this->productOf($owner, ['name' => 'On two invoices and corrected']);
+        $documentFactory = IssuedDocument::factory();
+        $first = $documentFactory->create(['user_id' => $owner->id]);
+        $second = $documentFactory->create(['user_id' => $owner->id]);
+        $correction = $documentFactory->create(
+            [
+                'user_id' => $owner->id,
+                'type' => DocumentType::CORRECTIVE_DOCUMENT->value,
+                'payment_status' => null,
+            ],
+        );
+        CorrectiveDocument::create(
+            [
+                'document_id' => $correction->id,
+                'invoice_id' => $second->id,
+                'reason' => 'Vrácení',
+            ],
+        );
+        $lineFactory = IssuedDocumentLine::factory();
+        foreach (
+            [
+                // Four lines of one invoice: counting lines would sort this product first
+                [$repeated, $first],
+                [$repeated, $first],
+                [$repeated, $first],
+                [$repeated, $first],
+                [$corrected, $first],
+                [$corrected, $second],
+                [$corrected, $correction],
+            ] as [$product, $document]
+        ) {
+            $lineFactory->create(
+                ['product_id' => $product->id, 'document_id' => $document->id],
+            );
+        }
+
+        $counts = [];
+        foreach (
+            $this->products(
+                $owner,
+                $this->search(sort: ProductSort::INVOICES, ascending: false),
+            ) as $product
+        ) {
+            $counts[(string) $product->name] = count($product->invoices);
+        }
+
+        $this->assertSame(
+            ['On two invoices and corrected' => 2, 'Four times on one invoice' => 1],
+            $counts,
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
@@ -122,6 +182,17 @@ final class ListProductsTest extends TestCase
      */
     private function names(User $owner, ProductSearch $search): array
     {
+        return array_map(
+            fn (ProductDTO $product): ?string => $product->name,
+            $this->products($owner, $search),
+        );
+    }
+
+    /**
+     * @return list<ProductDTO>
+     */
+    private function products(User $owner, ProductSearch $search): array
+    {
         $useCases = app(AuthorizingUseCaseRunnerInterface::class);
         $page = $useCases->run(
             Actor::user(
@@ -134,9 +205,6 @@ final class ListProductsTest extends TestCase
             ),
         );
 
-        return array_map(
-            fn (ProductDTO $product): ?string => $product->name,
-            $page->items(),
-        );
+        return $page->items();
     }
 }

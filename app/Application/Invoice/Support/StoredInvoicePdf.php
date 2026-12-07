@@ -6,6 +6,7 @@ namespace App\Application\Invoice\Support;
 
 use App\Application\Invoice\DTO\PdfInvoiceDTO;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
+use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
 use App\Domain\Invoice\DTO\InvoiceDTO;
 use App\Domain\Invoice\DTO\InvoiceIssue;
 use App\Domain\Invoice\Exceptions\InvoicePdfDamagedException;
@@ -22,7 +23,7 @@ final class StoredInvoicePdf
     ) {}
 
     /** @throws InvoicePdfDamagedException */
-    public function read(InvoiceDTO $invoice, InvoiceIssue $issue): PdfInvoiceDTO
+    public function read(InvoiceDTO|CorrectiveDocumentDTO $document, InvoiceIssue $issue): PdfInvoiceDTO
     {
         $pdf = $issue->pdf;
         $content = null;
@@ -32,17 +33,19 @@ final class StoredInvoicePdf
         if ($pdf === null || $content === null || !$pdf->matches($content)) {
             $this->log->log(
                 'critical',
-                'Stored invoice PDF is missing or its hash does not match',
-                ['invoiceId' => $invoice->id->value, 'path' => $pdf?->path],
+                'Stored document PDF is missing or its hash does not match',
+                ['documentId' => $document->id->value, 'path' => $pdf?->path],
             );
 
             throw new InvoicePdfDamagedException('The stored PDF of an issued invoice is damaged');
         }
 
+        $prefix = $document instanceof InvoiceDTO ? 'faktura-' : 'opravny-doklad-';
+
         return new PdfInvoiceDTO(
-            'faktura-' . $issue->number->value . '.pdf',
+            $prefix . $issue->number->value . '.pdf',
             $content,
-            $invoice->language->value,
+            $document->language->value,
         );
     }
 }

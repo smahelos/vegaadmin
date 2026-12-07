@@ -52,6 +52,12 @@ final readonly class Money
         return str_starts_with($this->amount, '-');
     }
 
+    /** Above zero: an amount someone pays. */
+    public function isPositive(): bool
+    {
+        return !$this->isNegative() && preg_match('/[1-9]/', $this->amount) === 1;
+    }
+
     /**
      * Summary of __toString
      */

@@ -37,11 +37,6 @@ final readonly class InvoiceProductWriteData
         }
     }
 
-    public function isCustomProduct(): bool
-    {
-        return $this->productId === null;
-    }
-
     /** Price times quantity, rounded half up to cents, as the line prints it; VAT is computed by rate (InvoiceTotals). */
     public function base(): Money
     {

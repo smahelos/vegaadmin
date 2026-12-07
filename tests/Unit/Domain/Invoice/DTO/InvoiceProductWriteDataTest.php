@@ -37,19 +37,6 @@ final class InvoiceProductWriteDataTest extends TestCase
     }
 
     #[Test]
-    public function a_line_without_a_product_is_custom(): void
-    {
-        $line = $this->line();
-        $this->assertTrue($line->isCustomProduct());
-        $line = $this->line(
-            productId: ProductId::fromInt(7),
-        );
-        $this->assertFalse(
-            $line->isCustomProduct(),
-        );
-    }
-
-    #[Test]
     public function refuses_a_negative_unit_price(): void
     {
         $this->expectException(NegativeAmountException::class);

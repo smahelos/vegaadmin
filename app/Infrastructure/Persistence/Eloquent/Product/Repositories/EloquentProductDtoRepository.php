@@ -21,6 +21,7 @@ use App\Infrastructure\Persistence\Eloquent\Product\Mappers\EloquentProductMappe
 use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Database\QueryException;
 
 final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInterface, ProductDtoWriteRepositoryInterface
@@ -31,7 +32,7 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
     private const RELATIONS = [
         'category',
         'tax',
-        'documents',
+        'invoices',
     ];
 
     public function __construct(
@@ -86,8 +87,13 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
         }
         $column = $search->sort->value;
         if ($search->sort === ProductSort::INVOICES) {
-            $query->withCount('documents');
-            $column = 'documents_count';
+            // A product on two lines of one invoice counts once
+            $query->withAggregate(
+                'invoices as invoices_count',
+                new Expression('distinct issued_documents.id'),
+                'count',
+            );
+            $column = 'invoices_count';
         }
         $query->orderBy($column, $search->ascending ? 'asc' : 'desc');
         $found = $query->paginate(

@@ -52,6 +52,8 @@
     <x-backpack::menu-dropdown-header title="{{ __('admin.business.invoicing') }}" />
     <x-backpack::menu-dropdown-item title="{{ __('invoices.entity.plural') }}" icon="la la-file-invoice"
         :link="backpack_url('invoice')" />
+    <x-backpack::menu-dropdown-item title="{{ __('corrective_documents.entity.plural') }}" icon="la la-file-signature"
+        :link="backpack_url('corrective-document')" />
     @endholds
 
     @holds(Permission::BUSINESS_VIEW, Permission::CONTACT_VIEW)

@@ -6,7 +6,6 @@ namespace App\Domain\Invoice\DTO;
 
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
-use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\InvoiceTotals;
 use App\Domain\Party\DTO\DocumentAccountDTO;
 use App\Domain\Party\DTO\PartyPrintDTO;
@@ -25,9 +24,9 @@ final readonly class PrintableInvoiceDTO
      * @param  bool  $vatPayer  A non-payer's invoice states no VAT
      * @param  bool  $draft  A draft's preview is no tax document: it has no number, dates or QR payment
      * @param  string|null  $registerEntry  The supplier's entry in a public register
+     * @param  PrintableCorrectionDTO|null  $correction  Set on a corrective document, whose lines and totals are differences
      */
     public function __construct(
-        public InvoiceId $id,
         public ?string $number,
         public ?DateTimeImmutable $issueDate,
         public ?DateTimeImmutable $taxPointDate,
@@ -50,5 +49,6 @@ final readonly class PrintableInvoiceDTO
         public ?string $notes,
         public bool $draft,
         public ?string $registerEntry,
+        public ?PrintableCorrectionDTO $correction = null,
     ) {}
 }

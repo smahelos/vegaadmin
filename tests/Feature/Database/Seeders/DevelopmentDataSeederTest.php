@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Database\Seeders;
 
 use App\Application\Invoice\Contracts\InvoicePdfRendererInterface;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Infrastructure\Authorization\PermissionCatalog;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
 use App\Models\Business;
@@ -138,18 +139,39 @@ final class DevelopmentDataSeederTest extends TestCase
         foreach (DevelopmentDataSeeder::ACCOUNTS as $email => $account) {
             $userQuery = User::where('email', $email);
             $user = $userQuery->firstOrFail();
-            $invoiceQuery = IssuedDocument::where('user_id', $user->id);
-            $invoices = $invoiceQuery->get();
+            $documentQuery = IssuedDocument::where('user_id', $user->id);
+            $documents = $documentQuery->get();
 
             if ($account['guard'] === PermissionCatalog::BACKPACK) {
                 $this->assertCount(
                     0,
-                    $invoices,
+                    $documents,
                     $email,
                 );
 
                 continue;
             }
+
+            $invoices = $documents->filter(
+                fn (IssuedDocument $document): bool => $document->type === DocumentType::INVOICE,
+            );
+            // A returned line and an additional charge, issued from the same series as the invoices
+            $corrections = $documents->filter(
+                fn (IssuedDocument $document): bool => $document->type === DocumentType::CORRECTIVE_DOCUMENT,
+            );
+            $this->assertCount(
+                2,
+                $corrections->whereNotNull('pdf_path'),
+                $email,
+            );
+            $allNumbers = $documents->whereNotNull('number');
+            $allNumbers = $allNumbers->pluck('number');
+            $uniqueAllNumbers = $allNumbers->unique();
+            $this->assertSame(
+                $allNumbers->count(),
+                $uniqueAllNumbers->count(),
+                $email,
+            );
 
             $drafts = $invoices->whereNull('issued_at');
             $this->assertCount(

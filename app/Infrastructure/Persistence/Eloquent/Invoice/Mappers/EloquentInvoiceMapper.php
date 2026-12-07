@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Eloquent\Invoice\Mappers;
 
+use App\Domain\Invoice\DTO\CorrectiveLineWriteData;
 use App\Domain\Invoice\DTO\InvoiceDTO;
 use App\Domain\Invoice\DTO\InvoiceIssue;
 use App\Domain\Invoice\DTO\InvoiceProductDTO;
@@ -11,6 +12,7 @@ use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\DTO\InvoiceWriteData;
 use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceTemplate;
+use App\Domain\Invoice\ValueObjects\DocumentLineId;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\InvoiceNumber;
 use App\Domain\Invoice\ValueObjects\InvoiceTotals;
@@ -35,24 +37,15 @@ final class EloquentInvoiceMapper
         $currency = Currency::from($model->currency);
         $items = [];
         foreach ($model->lines as $line) {
-            $items[] = $this->toItem($line);
+            $items[] = $this->toLine($line);
         }
         $paymentMethodId = $model->payment_method_id;
         $issue = $this->toIssue($model);
-        // Issuing fixed the VAT of a payer's invoice in its VAT lines; a draft and a non-payer's invoice have none
-        if ($issue !== null && $issue->vatPayer) {
-            $vatLines = [];
-            foreach ($model->vatLines as $vatLine) {
-                $vatLines[] = new VatLine(
-                    $vatLine->rate,
-                    Money::fromString($vatLine->base, $currency),
-                    Money::fromString($vatLine->vat, $currency),
-                );
-            }
-            $totals = InvoiceTotals::fromVatLines($currency, $vatLines);
-        } else {
-            $totals = InvoiceTotals::fromLines($currency, $items);
-        }
+        $totals = $this->toTotals(
+            $model,
+            $issue,
+            $items,
+        );
 
         return new InvoiceDTO(
             id: InvoiceId::fromInt($model->id),
@@ -137,7 +130,7 @@ final class EloquentInvoiceMapper
     /**
      * @return array<string, mixed>
      */
-    public function toLineAttributes(InvoiceProductWriteData $data): array
+    public function toLineAttributes(InvoiceProductWriteData|CorrectiveLineWriteData $data): array
     {
         return [
             'product_id' => $data->productId?->value,
@@ -149,11 +142,37 @@ final class EloquentInvoiceMapper
             'price' => $data->price->amount,
             'currency' => $data->price->currency->value,
             'tax_rate' => $data->taxRate,
-            'is_custom_product' => $data->isCustomProduct(),
+            'is_custom_product' => $data->productId === null,
         ];
     }
 
-    private function toIssue(IssuedDocument $model): ?InvoiceIssue
+    /**
+     * Issuing fixed the VAT of a payer's document in its VAT lines; a draft and a non-payer's document have none.
+     *
+     * @param  list<InvoiceProductDTO>  $items
+     */
+    public function toTotals(
+        IssuedDocument $model,
+        ?InvoiceIssue $issue,
+        array $items,
+    ): InvoiceTotals {
+        $currency = Currency::from($model->currency);
+        if ($issue === null || !$issue->vatPayer) {
+            return InvoiceTotals::fromLines($currency, $items);
+        }
+        $vatLines = [];
+        foreach ($model->vatLines as $vatLine) {
+            $vatLines[] = new VatLine(
+                $vatLine->rate,
+                Money::fromString($vatLine->base, $currency),
+                Money::fromString($vatLine->vat, $currency),
+            );
+        }
+
+        return InvoiceTotals::fromVatLines($currency, $vatLines);
+    }
+
+    public function toIssue(IssuedDocument $model): ?InvoiceIssue
     {
         $issuedAt = $model->issued_at;
         if ($issuedAt === null) {
@@ -183,12 +202,13 @@ final class EloquentInvoiceMapper
         return new StoredPdf($path, $hash);
     }
 
-    private function toItem(IssuedDocumentLine $line): InvoiceProductDTO
+    public function toLine(IssuedDocumentLine $line): InvoiceProductDTO
     {
         $currency = Currency::from($line->currency);
         $productId = $line->product_id;
 
         return new InvoiceProductDTO(
+            id: DocumentLineId::fromInt($line->id),
             productId: $productId === null ? null : ProductId::fromInt($productId),
             name: $line->name,
             quantity: $line->quantity,

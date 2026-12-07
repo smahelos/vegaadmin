@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-27T15:30:11+00:00",
+    "generated_at": "2026-12-07T12:21:17+00:00",
     "providers": {
         "App\\Providers\\AppServiceProvider": {
             "bind": [
@@ -212,6 +212,14 @@
                 {
                     "abstract": "App\\Domain\\Invoice\\Contracts\\InvoiceDtoWriteRepositoryInterface",
                     "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Invoice\\Repositories\\EloquentInvoiceDtoRepository"
+                },
+                {
+                    "abstract": "App\\Domain\\Invoice\\Contracts\\CorrectiveDocumentReadRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Invoice\\Repositories\\EloquentCorrectiveDocumentRepository"
+                },
+                {
+                    "abstract": "App\\Domain\\Invoice\\Contracts\\CorrectiveDocumentWriteRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Invoice\\Repositories\\EloquentCorrectiveDocumentRepository"
                 },
                 {
                     "abstract": "App\\Application\\Invoice\\Contracts\\InvoiceRequestAssemblerInterface",
@@ -573,6 +581,22 @@
             "actual": {
                 "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Expense\\Repositories\\EloquentExpenseRepository",
                 "provider": "App\\Providers\\ExpenseServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\Invoice\\Contracts\\CorrectiveDocumentReadRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Invoice\\Repositories\\EloquentCorrectiveDocumentRepository",
+                "provider": "App\\Providers\\InvoiceServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\Invoice\\Contracts\\CorrectiveDocumentWriteRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Invoice\\Repositories\\EloquentCorrectiveDocumentRepository",
+                "provider": "App\\Providers\\InvoiceServiceProvider",
                 "method": "bind"
             }
         },

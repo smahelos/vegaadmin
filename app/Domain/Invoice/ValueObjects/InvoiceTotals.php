@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Invoice\ValueObjects;
 
+use App\Domain\Invoice\DTO\CorrectiveLineWriteData;
 use App\Domain\Invoice\DTO\InvoiceProductDTO;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\Exceptions\NonPayerVatRateException;
@@ -28,7 +29,7 @@ final readonly class InvoiceTotals
     ) {}
 
     /**
-     * @param  list<InvoiceProductWriteData|InvoiceProductDTO>  $lines
+     * @param  list<InvoiceProductWriteData|InvoiceProductDTO|CorrectiveLineWriteData>  $lines
      *
      * @throws InvalidArgumentException when a line is in another currency than the invoice or a rate is not a decimal
      */
@@ -113,7 +114,7 @@ final readonly class InvoiceTotals
     /**
      * Totals of the lines a supplier writes or issues: a supplier that is not a VAT payer may only use rate 0.
      *
-     * @param  list<InvoiceProductWriteData|InvoiceProductDTO>  $lines
+     * @param  list<InvoiceProductWriteData|InvoiceProductDTO|CorrectiveLineWriteData>  $lines
      *
      * @throws NonPayerVatRateException when a non-payer's line has a non-zero rate
      * @throws InvalidArgumentException when a line is in another currency than the invoice or a rate is not a decimal

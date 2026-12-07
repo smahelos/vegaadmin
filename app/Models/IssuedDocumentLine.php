@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class IssuedDocumentLine extends Model
 {
@@ -42,6 +43,16 @@ class IssuedDocumentLine extends Model
     public function document(): BelongsTo
     {
         return $this->belongsTo(IssuedDocument::class, 'document_id');
+    }
+
+    /**
+     * The line this difference line of a corrective document changes.
+     *
+     * @return HasOne<CorrectiveDocumentLine, $this>
+     */
+    public function correction(): HasOne
+    {
+        return $this->hasOne(CorrectiveDocumentLine::class, 'line_id');
     }
 
     /**

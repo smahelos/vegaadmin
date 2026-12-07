@@ -1,4 +1,5 @@
 @use('App\Application\Invoice\Commands\CopyInvoice')
+@use('App\Application\Invoice\Commands\CreateCorrectiveDocument')
 @use('App\Application\Invoice\Commands\DeleteInvoice')
 @use('App\Application\Invoice\Commands\IssueInvoice')
 @use('App\Application\Invoice\Commands\LinkInvoiceContact')
@@ -60,6 +61,14 @@
             </button>
         </form>
         @endallowed
+
+        @allowed(CreateCorrectiveDocument::class)
+        <a href="{{ route('frontend.corrective-documents.create', ['locale' => App::getLocale(), 'invoice' => $invoice->id->value]) }}"
+            title="{{ __('corrective_documents.actions.create') }}" aria-label="{{ __('corrective_documents.actions.create') }}"
+            class="px-4 py-2 col-span-1 md:col-span-1 md:ml-4 inline-block bg-amber-200 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-700 rounded-sm text-gray-700 dark:text-gray-200 hover:text-white text-sm font-medium transition-colors">
+            <i class="fas fa-file-signature"></i>
+        </a>
+        @endallowed
         @else
         @allowed(IssueInvoice::class)
         <button type="button" title="{{ __('invoices.actions.issue') }}" aria-label="{{ __('invoices.actions.issue') }}"
@@ -119,6 +128,10 @@
 @if($invoice->issue)
 <div class="mb-6 rounded-sm border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200" role="note">
     {{ __('invoices.messages.issued_note') }}
+    @allowed(CreateCorrectiveDocument::class)
+    <a href="{{ route('frontend.corrective-documents.create', ['locale' => App::getLocale(), 'invoice' => $invoice->id->value]) }}"
+        class="font-semibold underline">{{ __('corrective_documents.actions.create') }}</a>
+    @endallowed
 </div>
 @endif
 
@@ -345,6 +358,33 @@
 
     </div>
 </div>
+
+@if($invoice->issue)
+<div class="mb-6">
+    <x-detail.card :title="__('corrective_documents.entity.plural')">
+        @if($detail->corrections === [])
+        <p class="text-gray-600 dark:text-gray-400">{{ __('corrective_documents.messages.none') }}</p>
+        @else
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            @foreach($detail->corrections as $correction)
+            <li class="py-3 flex flex-wrap justify-between gap-4">
+                <a href="{{ route('frontend.corrective-documents.show', ['locale' => App::getLocale(), 'document' => $correction->id->value]) }}"
+                    class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+                    @if($correction->issue)
+                    {{ __('corrective_documents.titles.document_number', ['number' => $correction->issue->number->value]) }}
+                    @else
+                    {{ __('corrective_documents.titles.draft') }}
+                    @endif
+                </a>
+                <span class="text-gray-600 dark:text-gray-400 flex-1">{{ $correction->reason }}</span>
+                <span class="font-semibold text-gray-900 dark:text-white">{{ $presenter->money($correction->totalAmount, App::getLocale()) }}</span>
+            </li>
+            @endforeach
+        </ul>
+        @endif
+    </x-detail.card>
+</div>
+@endif
 
 @if(!$invoice->issue)
 @allowed(IssueInvoice::class)

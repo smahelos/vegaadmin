@@ -47,7 +47,8 @@ final class InvoiceCrudController extends CrudController
     public function setup(): void
     {
         CRUD::setModel(IssuedDocument::class);
-        CRUD::addClause(
+        // A base clause, so the total entry count includes only this document type
+        CRUD::addBaseClause(
             'where',
             'type',
             DocumentType::INVOICE->value,

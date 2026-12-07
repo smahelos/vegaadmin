@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Storage\Invoice;
 
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
+use App\Domain\Invoice\ValueObjects\CorrectiveDocumentId;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\User\ValueObjects\UserId;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ final class PrivateDocumentPdfStorage implements DocumentPdfStorageInterface
 
     public function store(
         UserId $owner,
-        InvoiceId $id,
+        InvoiceId|CorrectiveDocumentId $id,
         string $content,
     ): string {
         $path = $owner->value . '/' . $id->value . '.pdf';

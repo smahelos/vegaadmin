@@ -51,6 +51,7 @@ final class CrudOperationPermissionsTest extends TestCase
             'bank account' => ['bank-account', Permission::BANK_ACCOUNT_VIEW],
             'business' => ['business', Permission::BUSINESS_VIEW],
             'contact' => ['contact', Permission::CONTACT_VIEW],
+            'corrective document' => ['corrective-document', Permission::INVOICE_VIEW],
             'cron task' => ['cron-task', Permission::CRON_TASK_VIEW],
             'database maintenance log' => ['database-maintenance-log', Permission::SYSTEM_CONFIGURE],
             'expense' => ['expense', Permission::EXPENSE_VIEW],

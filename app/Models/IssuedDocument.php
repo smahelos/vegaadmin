@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * An issued document of any type (D-044): the type picks its Domain class.
@@ -61,6 +62,26 @@ class IssuedDocument extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(IssuedDocumentLine::class, 'document_id');
+    }
+
+    /**
+     * The type-specific row of a corrective document.
+     *
+     * @return HasOne<CorrectiveDocument, $this>
+     */
+    public function correctiveDocument(): HasOne
+    {
+        return $this->hasOne(CorrectiveDocument::class, 'document_id');
+    }
+
+    /**
+     * The corrective documents of an invoice.
+     *
+     * @return HasMany<CorrectiveDocument, $this>
+     */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(CorrectiveDocument::class, 'invoice_id');
     }
 
     /**
