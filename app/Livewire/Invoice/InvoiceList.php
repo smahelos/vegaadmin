@@ -8,7 +8,7 @@ use App\Application\Invoice\Presenters\InvoiceListPresenter;
 use App\Application\Invoice\Queries\ListInvoiceFilters;
 use App\Application\Invoice\Queries\ListInvoices;
 use App\Domain\Invoice\DTO\InvoiceSearch;
-use App\Domain\Invoice\Enums\InvoiceStatus;
+use App\Domain\Invoice\Enums\InvoiceListStatus;
 use App\Domain\Party\Exceptions\BusinessNotFoundException;
 use App\Domain\Party\Exceptions\ContactNotFoundException;
 use App\Domain\Party\ValueObjects\BusinessId;
@@ -94,7 +94,7 @@ final class InvoiceList extends Component
     {
         $this->requireAllowed(ListInvoices::class);
         $owner = $this->userId();
-        $status = InvoiceStatus::tryFrom($this->status);
+        $status = InvoiceListStatus::tryFrom($this->status);
         abort_if($this->status !== '' && $status === null, 404);
         $businessId = $this->filterId($this->businessId);
         $contactId = $this->filterId($this->contactId);
@@ -127,7 +127,7 @@ final class InvoiceList extends Component
                 'hasData' => $result->total() > 0,
                 'businesses' => $filters->businesses,
                 'contacts' => $filters->contacts,
-                'statuses' => InvoiceStatus::cases(),
+                'statuses' => InvoiceListStatus::cases(),
                 'presenter' => $presenter,
             ],
         );

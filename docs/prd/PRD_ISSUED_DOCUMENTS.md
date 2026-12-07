@@ -53,7 +53,7 @@ The goal is that:
 - "Save to contacts" and "Link to an existing contact" are offered only on drafts.
 - A download returns the stored PDF. If its hash does not match, the download fails with an error and the mismatch is logged as critical.
 - Every issued document offers "Copy to a new draft", which creates a draft with the same parties, lines and settings and no number.
-- A fully corrected invoice shows the label "Fully corrected" in the list and the detail, and the status chart of the dashboard counts it in its own slice.
+- A fully corrected invoice shows the label "Fully corrected" in the list and the detail, the status filter of the list finds it under that label instead of its payment status, and the status chart of the dashboard counts it in its own slice.
 
 ### 3.4 Numbering
 

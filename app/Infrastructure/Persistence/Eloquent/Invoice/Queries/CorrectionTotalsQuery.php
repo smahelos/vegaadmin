@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\DB;
 
 final class CorrectionTotalsQuery
 {
+    /** An invoice selected by `join()` whose case totals zero after at least one issued corrective document */
+    public const FULLY_CORRECTED = 'COALESCE(case_corrections.corrections_count, 0) > 0'
+        . ' AND issued_documents.total + COALESCE(case_corrections.corrections_total, 0) = 0';
+
     /**
      * Selects the invoices with `corrections_total` and `corrections_count` of their issued corrective documents;
      * a draft corrective document does not count. An owner's scope sums only that owner's corrective documents.

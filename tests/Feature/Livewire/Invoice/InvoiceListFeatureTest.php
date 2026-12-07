@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Livewire\Invoice;
 
 use App\Domain\Invoice\Enums\DocumentType;
+use App\Domain\Invoice\Enums\InvoiceListStatus;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Livewire\Invoice\InvoiceList;
 use App\Models\Business;
@@ -396,6 +397,48 @@ final class InvoiceListFeatureTest extends TestCase
         // A zero invoice nobody corrected is not labelled
         $this->assertFalse($zeroRow?->businessCase?->isFullyCorrected());
         $this->assertCount(2, $invoices);
+    }
+
+    #[Test]
+    public function filters_a_fully_corrected_invoice_by_its_label_not_by_its_payment_status(): void
+    {
+        $invoiceFactory = IssuedDocument::factory();
+        $corrected = $invoiceFactory->create(['user_id' => $this->user->id, 'total' => 100]);
+        $pending = $invoiceFactory->create(['user_id' => $this->user->id, 'total' => 100]);
+        $correction = $invoiceFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'type' => DocumentType::CORRECTIVE_DOCUMENT->value,
+                'total' => -100,
+                'payment_status' => null,
+            ],
+        );
+        $correctionQuery = DB::table('corrective_documents');
+        $correctionQuery->insert(
+            [
+                'document_id' => $correction->id,
+                'invoice_id' => $corrected->id,
+                'reason' => 'Dobropis',
+            ],
+        );
+        $component = Livewire::test(InvoiceList::class);
+
+        $component->set('status', InvoiceListStatus::FULLY_CORRECTED->value);
+        $invoices = $component->viewData('invoices');
+        $invoiceIds = $invoices->map(fn ($row): int => $row->id->value);
+        $this->assertSame(
+            [$corrected->id],
+            $invoiceIds->all(),
+        );
+
+        // Its stored payment status is pending, but the list does not show it as pending
+        $component->set('status', InvoiceListStatus::PENDING->value);
+        $invoices = $component->viewData('invoices');
+        $invoiceIds = $invoices->map(fn ($row): int => $row->id->value);
+        $this->assertSame(
+            [$pending->id],
+            $invoiceIds->all(),
+        );
     }
 
     #[Test]
