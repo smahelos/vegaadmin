@@ -61,6 +61,7 @@ final class CreateCorrectiveDocumentHandler
                         $command->invoiceId,
                         $command->reason,
                         $parties->withSupplierLogo($logo),
+                        $command->basis,
                         $command->quantities,
                         $command->addedLines,
                     );

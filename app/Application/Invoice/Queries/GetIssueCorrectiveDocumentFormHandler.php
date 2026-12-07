@@ -32,7 +32,8 @@ final class GetIssueCorrectiveDocumentFormHandler
         $state = $this->correctiveDocuments->currentState($scope, $draft->invoiceId);
         $corrected = $state->applied($draft->lines);
         // An added line replaces what was cancelled, so the invoice is not taken back whole
-        $cancelsInvoice = $corrected->isCancelled();
+        // An invoice an earlier correction cancelled is not cancelled by this one
+        $cancelsInvoice = !$state->isCancelled() && $corrected->isCancelled();
         foreach ($draft->lines as $line) {
             if ($line->correctedLineId === null) {
                 $cancelsInvoice = false;

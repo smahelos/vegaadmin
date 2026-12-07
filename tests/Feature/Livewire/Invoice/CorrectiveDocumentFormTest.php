@@ -327,6 +327,79 @@ final class CorrectiveDocumentFormTest extends TestCase
         );
     }
 
+    #[Test]
+    public function the_issue_dialog_of_a_correction_after_a_cancellation_does_not_announce_another_one(): void
+    {
+        $cancellation = $this->dialogOfDraft('21', true);
+        $cancellation->call('issue');
+        $cancellation->assertHasNoErrors();
+        $invoiceId = CorrectiveDocument::sole()->invoice_id;
+        $form = Livewire::test(
+            CorrectiveDocumentForm::class,
+            ['invoiceId' => $invoiceId],
+        );
+        $form->set('reason', 'Oprava adresy odběratele');
+        $form->call('save');
+        $form->assertHasNoErrors();
+        $documentQuery = CorrectiveDocument::where('invoice_id', $invoiceId);
+        $documentQuery->orderByDesc('document_id');
+
+        $dialog = Livewire::test(
+            IssueCorrectiveDocumentDialog::class,
+            ['documentId' => $documentQuery->value('document_id')],
+        );
+        $dialog->call('show');
+
+        $dialog->assertSet('open', true);
+        $dialog->assertDontSee(
+            __('corrective_documents.messages.cancels_invoice'),
+        );
+    }
+
+    #[Test]
+    public function a_form_opened_before_another_correction_was_issued_saves_nothing_and_shows_the_current_state(): void
+    {
+        $invoice = $this->invoice();
+        [$consulting, $travel] = $this->lineIds($invoice->id);
+        $this->actingAs($this->user, 'web');
+        $stale = Livewire::test(
+            CorrectiveDocumentForm::class,
+            ['invoiceId' => $invoice->id],
+        );
+        $return = Livewire::test(
+            CorrectiveDocumentForm::class,
+            ['invoiceId' => $invoice->id],
+        );
+        $return->set('reason', 'Vrácení zboží');
+        $return->set('quantities.' . $consulting, '1');
+        $return->call('save');
+        $return->assertHasNoErrors();
+        $dialog = Livewire::test(
+            IssueCorrectiveDocumentDialog::class,
+            ['documentId' => CorrectiveDocument::sole()->document_id],
+        );
+        $dialog->call('show');
+        $dialog->call('issue');
+        $dialog->assertHasNoErrors();
+
+        // The untouched consulting line still shows 2 here, which would add back the returned unit
+        $stale->set('reason', 'Zrušení cestovného');
+        $stale->call('cancelLine', $travel);
+        $stale->call('save');
+
+        $stale->assertSet(
+            'errorMessage',
+            __('corrective_documents.messages.state_changed'),
+        );
+        $stale->assertSet('quantities.' . $consulting, '1.000');
+        $stale->assertSet('quantities.' . $travel, '1.000');
+        $this->assertSame(1, CorrectiveDocument::count());
+        $stale->call('cancelLine', $travel);
+        $stale->call('save');
+        $stale->assertHasNoErrors();
+        $this->assertSame(2, CorrectiveDocument::count());
+    }
+
     private function dialogOfDraft(string $rate = '21', bool $cancelAll = false): mixed
     {
         $invoice = $this->issuedInvoiceOf(

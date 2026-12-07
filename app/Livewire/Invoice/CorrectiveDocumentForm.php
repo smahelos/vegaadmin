@@ -12,6 +12,7 @@ use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentForEdit;
 use App\Domain\Invoice\DTO\CorrectiveLineWriteData;
 use App\Domain\Invoice\Exceptions\CorrectionBelowZeroException;
+use App\Domain\Invoice\Exceptions\CurrentStateChangedException;
 use App\Domain\Invoice\Exceptions\NonPayerVatRateException;
 use App\Domain\Invoice\ValueObjects\CorrectiveDocumentId;
 use App\Domain\Invoice\ValueObjects\InvoiceCurrentState;
@@ -65,6 +66,10 @@ final class CorrectiveDocumentForm extends Component
 
     public PartyDetailsForm $party;
 
+    /** @var array<int, string> The quantity of each line of the current state the form started from, by line id */
+    #[Locked]
+    public array $basis = [];
+
     /** @var array<int, string> The quantity of each line of the current state after this correction, by line id */
     public array $quantities = [];
 
@@ -89,7 +94,7 @@ final class CorrectiveDocumentForm extends Component
             $this->invoiceId = $invoiceId;
             $form = $this->form();
             $this->party->fillFromProfile($form->invoice->parties->customer->toProfile());
-            $this->quantities = $form->state->quantitiesAfter([]);
+            $this->startFrom($form);
 
             return;
         }
@@ -118,7 +123,7 @@ final class CorrectiveDocumentForm extends Component
                 ];
             }
         }
-        $this->quantities = $form->state->quantitiesAfter($draft->lines);
+        $this->startFrom($form);
     }
 
     public function cancelLine(int $lineId): void
@@ -194,6 +199,7 @@ final class CorrectiveDocumentForm extends Component
                         trim($this->reason),
                         $customer,
                         $this->reloadBusiness,
+                        $this->basis,
                         $quantities,
                         $addedLines,
                     ),
@@ -206,6 +212,7 @@ final class CorrectiveDocumentForm extends Component
                         trim($this->reason),
                         $customer,
                         $this->reloadBusiness,
+                        $this->basis,
                         $quantities,
                         $addedLines,
                     ),
@@ -216,6 +223,11 @@ final class CorrectiveDocumentForm extends Component
                 'quantities.' . $e->lineId->value,
                 __('corrective_documents.validation.below_zero'),
             );
+
+            return;
+        } catch (CurrentStateChangedException) {
+            $this->startFrom($this->form());
+            $this->errorMessage = __('corrective_documents.messages.state_changed');
 
             return;
         } catch (NonPayerVatRateException) {
@@ -350,6 +362,13 @@ final class CorrectiveDocumentForm extends Component
             'addedLines.*.price' => __('corrective_documents.fields.item_price'),
             'addedLines.*.tax_rate' => __('corrective_documents.fields.item_tax_rate'),
         ];
+    }
+
+    /** The quantities start from the invoice's current state, after the differences of the draft being edited. */
+    private function startFrom(CorrectiveDocumentFormDTO $form): void
+    {
+        $this->basis = $form->state->quantitiesAfter([]);
+        $this->quantities = $form->state->quantitiesAfter($form->draft->lines ?? []);
     }
 
     /** @return class-string<CreateCorrectiveDocument|UpdateCorrectiveDocument> */

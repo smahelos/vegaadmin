@@ -85,6 +85,7 @@ return [
         'invoice_not_issued' => 'Opravný doklad lze vytvořit jen k vystavené faktuře.',
         'business_reloaded' => 'Při uložení se použijí aktuální údaje firmy.',
         'cancels_invoice' => 'Tento opravný doklad stornuje celou fakturu.',
+        'state_changed' => 'Fakturu mezitím změnil jiný vystavený opravný doklad. Formulář ukazuje její aktuální stav, zadejte změny množství znovu.',
         'none' => 'Faktura nemá žádný opravný doklad.',
         'no_lines' => 'Opravný doklad bez položek opravuje jen údaje dokladu.',
         'confirm_delete' => 'Opravdu smazat koncept opravného dokladu?',

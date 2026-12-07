@@ -56,6 +56,7 @@ final class UpdateCorrectiveDocumentHandler
                         $command->id,
                         $command->reason,
                         $parties->withSupplierLogo($logo),
+                        $command->basis,
                         $command->quantities,
                         $command->addedLines,
                     );

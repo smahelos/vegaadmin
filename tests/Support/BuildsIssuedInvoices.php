@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Application\Invoice\Commands\CreateCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueInvoice;
+use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
 use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
@@ -100,6 +101,25 @@ trait BuildsIssuedInvoices
         return $draft->fresh();
     }
 
+    /**
+     * The quantities of the invoice's current state, which a new correction starts from.
+     *
+     * @return array<int, string>
+     */
+    private function basisOf(User $user, int $invoiceId): array
+    {
+        $owner = UserId::fromInt($user->id);
+        $form = $this->runAs(
+            $owner,
+            new GetCorrectiveDocumentCreateForm(
+                $owner,
+                InvoiceId::fromInt($invoiceId),
+            ),
+        );
+
+        return $form->state->quantitiesAfter([]);
+    }
+
     /** A draft corrective document of the invoice that cancels its first line. */
     private function correctionDraftOf(User $user, IssuedDocument $invoice): CorrectiveDocumentDTO
     {
@@ -132,6 +152,7 @@ trait BuildsIssuedInvoices
                     ),
                 ),
                 false,
+                $this->basisOf($user, $invoice->id),
                 [$firstLine->id => '0'],
                 [],
             ),

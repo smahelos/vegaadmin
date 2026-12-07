@@ -87,6 +87,20 @@ final readonly class InvoiceCurrentState
     }
 
     /**
+     * The state has exactly these quantities, as quantitiesAfter() gave them: no correction was issued since.
+     *
+     * @param  array<int, string>  $quantities  The quantity by line id
+     */
+    public function hasQuantities(array $quantities): bool
+    {
+        $current = $this->quantitiesAfter([]);
+        ksort($current);
+        ksort($quantities);
+
+        return $current === $quantities;
+    }
+
+    /**
      * The quantity of each line after the difference lines of a draft, by line id. Unlike applied(), it allows a
      * quantity below zero, which a correction issued since the draft was saved can cause: the draft still opens as
      * saved and saving it reports the line.

@@ -85,6 +85,7 @@ return [
         'invoice_not_issued' => 'A corrective document can only be created for an issued invoice.',
         'business_reloaded' => 'The business\'s current details will be used when saving.',
         'cancels_invoice' => 'This corrective document cancels the whole invoice.',
+        'state_changed' => 'Another corrective document of this invoice has been issued in the meantime. The form shows its current state, enter the quantity changes again.',
         'none' => 'The invoice has no corrective documents.',
         'no_lines' => 'A corrective document without items corrects only the details of the document.',
         'confirm_delete' => 'Really delete the draft corrective document?',

@@ -85,6 +85,7 @@ return [
         'invoice_not_issued' => 'Ein Korrekturbeleg kann nur zu einer ausgestellten Rechnung erstellt werden.',
         'business_reloaded' => 'Beim Speichern werden die aktuellen Firmendaten verwendet.',
         'cancels_invoice' => 'Dieser Korrekturbeleg storniert die gesamte Rechnung.',
+        'state_changed' => 'Inzwischen wurde ein anderer Korrekturbeleg zu dieser Rechnung ausgestellt. Das Formular zeigt ihren aktuellen Stand, geben Sie die Mengenänderungen erneut ein.',
         'none' => 'Die Rechnung hat keine Korrekturbelege.',
         'no_lines' => 'Ein Korrekturbeleg ohne Positionen korrigiert nur die Angaben des Belegs.',
         'confirm_delete' => 'Den Entwurf des Korrekturbelegs wirklich löschen?',

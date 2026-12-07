@@ -188,9 +188,12 @@ final class DevelopmentDataSeeder extends Seeder
         $invoiceIds = $query->pluck('id');
         // The new invoices get new ids, so their files would not overwrite these
         $query->whereNotNull('pdf_path');
-        foreach ($query->pluck('pdf_path') as $path) {
-            $this->pdfs->delete($path);
-        }
+        $paths = $query->pluck('pdf_path');
+
+        // A correction may change a line an earlier one added, so the references go before any document
+        $query = DB::table('corrective_document_lines');
+        $query->whereIn('document_id', $invoiceIds);
+        $query->delete();
 
         // Corrective documents go first: they refer to the invoices and their lines; their own rows cascade
         $query = DB::table('issued_documents');
@@ -205,6 +208,10 @@ final class DevelopmentDataSeeder extends Seeder
         $query = DB::table('issued_documents');
         $query->where('user_id', $user->id);
         $query->delete();
+        // Only now: a failed delete above keeps the documents, which still need their files
+        foreach ($paths as $path) {
+            $this->pdfs->delete($path);
+        }
 
         $query = DB::table('expenses');
         $query->where('user_id', $user->id);
@@ -880,6 +887,7 @@ final class DevelopmentDataSeeder extends Seeder
                     $reason,
                     $form->invoice->parties->customer,
                     false,
+                    $form->state->quantitiesAfter([]),
                     $quantities,
                     $addedLines,
                 ),

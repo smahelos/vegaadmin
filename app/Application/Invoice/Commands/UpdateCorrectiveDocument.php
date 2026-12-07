@@ -24,6 +24,7 @@ use App\Domain\User\ValueObjects\UserId;
 final readonly class UpdateCorrectiveDocument extends OwnedUseCase implements CallsOutsideDatabaseInterface, CommandInterface
 {
     /**
+     * @param  array<int, string>  $basis  The quantities of the invoice's current state the form read, by line id
      * @param  array<int, string>  $quantities  The new quantity of the changed lines of the invoice's current state, by line id
      * @param  list<CorrectiveLineWriteData>  $addedLines
      */
@@ -33,6 +34,7 @@ final readonly class UpdateCorrectiveDocument extends OwnedUseCase implements Ca
         public string $reason,
         public DocumentPartyDTO $customer,
         public bool $reloadBusiness,
+        public array $basis,
         public array $quantities,
         public array $addedLines,
     ) {

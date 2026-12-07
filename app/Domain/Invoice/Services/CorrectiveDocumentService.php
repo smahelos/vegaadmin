@@ -16,6 +16,7 @@ use App\Domain\Invoice\Exceptions\CorrectedLineNotFoundException;
 use App\Domain\Invoice\Exceptions\CorrectionBeforeInvoiceException;
 use App\Domain\Invoice\Exceptions\CorrectionBelowZeroException;
 use App\Domain\Invoice\Exceptions\CorrectiveDocumentNotFoundException;
+use App\Domain\Invoice\Exceptions\CurrentStateChangedException;
 use App\Domain\Invoice\Exceptions\InvoiceIssuedException;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
 use App\Domain\Invoice\Exceptions\InvoiceNotIssuedException;
@@ -66,6 +67,7 @@ final class CorrectiveDocumentService
     }
 
     /**
+     * @param  array<int, string>  $basis  The quantities of the current state the form read, by line id
      * @param  array<int, string>  $quantities  The new quantity of the changed lines of the current state, by line id
      * @param  list<CorrectiveLineWriteData>  $addedLines
      *
@@ -73,6 +75,7 @@ final class CorrectiveDocumentService
      * @throws InvoiceNotIssuedException
      * @throws CorrectedLineNotFoundException
      * @throws CorrectionBelowZeroException
+     * @throws CurrentStateChangedException
      * @throws NonPayerVatRateException
      */
     public function create(
@@ -80,6 +83,7 @@ final class CorrectiveDocumentService
         InvoiceId $invoiceId,
         string $reason,
         DocumentParties $parties,
+        array $basis,
         array $quantities,
         array $addedLines,
     ): CorrectiveDocumentDTO {
@@ -89,6 +93,7 @@ final class CorrectiveDocumentService
             $scope->read,
             $invoice,
             $parties,
+            $basis,
             $quantities,
             $addedLines,
         );
@@ -110,6 +115,7 @@ final class CorrectiveDocumentService
     /**
      * Replaces the reason, the parties and the differences of a draft.
      *
+     * @param  array<int, string>  $basis  The quantities of the current state the form read, by line id
      * @param  array<int, string>  $quantities  The new quantity of the changed lines of the current state, by line id
      * @param  list<CorrectiveLineWriteData>  $addedLines
      *
@@ -117,6 +123,7 @@ final class CorrectiveDocumentService
      * @throws InvoiceIssuedException
      * @throws CorrectedLineNotFoundException
      * @throws CorrectionBelowZeroException
+     * @throws CurrentStateChangedException
      * @throws NonPayerVatRateException
      */
     public function update(
@@ -124,6 +131,7 @@ final class CorrectiveDocumentService
         CorrectiveDocumentId $id,
         string $reason,
         DocumentParties $parties,
+        array $basis,
         array $quantities,
         array $addedLines,
     ): CorrectiveDocumentDTO {
@@ -134,6 +142,7 @@ final class CorrectiveDocumentService
             $scope->read,
             $invoice,
             $parties,
+            $basis,
             $quantities,
             $addedLines,
         );
@@ -260,18 +269,21 @@ final class CorrectiveDocumentService
     }
 
     /**
+     * @param  array<int, string>  $basis
      * @param  array<int, string>  $quantities
      * @param  list<CorrectiveLineWriteData>  $addedLines
      * @return list<CorrectiveLineWriteData>
      *
      * @throws CorrectedLineNotFoundException
      * @throws CorrectionBelowZeroException
+     * @throws CurrentStateChangedException
      * @throws InvalidArgumentException when the parties are of another business than the invoice's
      */
     private function lines(
         ReadScope $scope,
         InvoiceDTO $invoice,
         DocumentParties $parties,
+        array $basis,
         array $quantities,
         array $addedLines,
     ): array {
@@ -284,6 +296,10 @@ final class CorrectiveDocumentService
             }
         }
         $state = $this->stateOf($scope, $invoice);
+        // Under the invoice's lock: quantities entered against an older state would undo the newer correction
+        if (!$state->hasQuantities($basis)) {
+            throw new CurrentStateChangedException;
+        }
 
         return [
             ...$state->differences($quantities),

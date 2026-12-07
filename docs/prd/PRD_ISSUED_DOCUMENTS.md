@@ -154,6 +154,7 @@ To be confirmed before production (step 24), not before delivering this document
 - the non-payer's corrective document, its title and content;
 - the content of the register entry for each kind of entrepreneur;
 - the VAT summary by rate (§ 29 odst. 2 ZDPH) and the content of the corrective tax document (§ 45 odst. 1);
+- the remainder that rounding VAT per corrective document leaves when partial returns cancel every quantity of an invoice, and whether the last correction may settle it;
 - the start of the 10-year retention period;
 - points 369 and later of amendment 461/2024 Sb. and the guidance of the Finanční správa.
 

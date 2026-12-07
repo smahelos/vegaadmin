@@ -9,6 +9,7 @@ use App\Application\Invoice\Commands\DeleteCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\UpdateCorrectiveDocument;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
+use App\Domain\Invoice\Contracts\CorrectiveDocumentWriteRepositoryInterface;
 use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
 use App\Domain\Invoice\DTO\CorrectiveLineWriteData;
 use App\Domain\Invoice\Exceptions\CorrectionBelowZeroException;
@@ -28,9 +29,12 @@ use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\User;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Support\BuildsIssuedInvoices;
 use Tests\Support\BuildsParties;
+use Tests\Support\Fakes\Invoice\PdfRefusingCorrectiveDocumentRepository;
 use Tests\Support\RunsUseCases;
 use Tests\TestCase;
 
@@ -259,6 +263,41 @@ final class CorrectiveDocumentTest extends TestCase
     }
 
     #[Test]
+    public function a_failure_to_record_the_pdf_leaves_a_draft_and_no_file(): void
+    {
+        $invoice = $this->invoice();
+        [$consulting] = $this->lineIds($invoice);
+        $document = $this->create($invoice, [$consulting => '1']);
+        $this->app->instance(
+            CorrectiveDocumentWriteRepositoryInterface::class,
+            new PdfRefusingCorrectiveDocumentRepository(
+                $this->app->make(CorrectiveDocumentWriteRepositoryInterface::class),
+            ),
+        );
+
+        try {
+            $this->issue($document, '20260002');
+            $this->fail('Issuing succeeded without recording the PDF');
+        } catch (RuntimeException $exception) {
+            // Not a database failure, which is a RuntimeException too
+            $this->assertStringContainsString('could not be recorded', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas(
+            'issued_documents',
+            [
+                'id' => $document->id->value,
+                'number' => null,
+                'issued_at' => null,
+                'pdf_path' => null,
+            ],
+        );
+        // Only the invoice's own PDF is left
+        $disk = Storage::disk('documents');
+        $this->assertSame([$invoice->pdf_path], $disk->allFiles());
+    }
+
+    #[Test]
     public function an_empty_day_of_the_correction_is_the_issue_date(): void
     {
         $invoice = $this->invoice();
@@ -361,6 +400,7 @@ final class CorrectiveDocumentTest extends TestCase
                     false,
                     [],
                     [],
+                    [],
                 ),
             );
             $this->fail('An issued correction was changed');
@@ -450,6 +490,7 @@ final class CorrectiveDocumentTest extends TestCase
                 'Vrácení zboží',
                 $customer,
                 false,
+                $this->basisOf($this->user, $invoice->id),
                 $quantities,
                 $addedLines,
             ),
