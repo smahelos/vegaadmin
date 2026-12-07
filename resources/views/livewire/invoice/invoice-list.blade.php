@@ -189,13 +189,7 @@
                     <td
                         class="px-6 py-4 whitespace-nowrap text-sm bg-{{ $presenter->statusColor($invoice) }}-100 text-{{ $presenter->statusColor($invoice) }}-800 dark:bg-{{ $presenter->statusColor($invoice) }}-700 dark:text-{{ $presenter->statusColor($invoice) }}-200">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-                            @if($invoice->businessCase?->isFullyCorrected())
-                            {{ __('invoices.statuses.fully_corrected') }}
-                            @elseif($invoice->status === null)
-                            {{ __('invoices.statuses.draft') }}
-                            @else
-                            {{ __('invoices.statuses.' . $invoice->status->value) }}
-                            @endif
+                            {{ __($presenter->statusKey($invoice)) }}
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

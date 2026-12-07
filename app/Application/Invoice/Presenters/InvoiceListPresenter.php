@@ -18,14 +18,14 @@ final class InvoiceListPresenter
         private readonly InvoiceStatusPresenter $statuses,
     ) {}
 
-    /** Tailwind colour name of the status; a fully corrected invoice has nothing left to pay */
     public function statusColor(InvoiceListDTO $invoice): string
     {
-        if ($invoice->businessCase?->isFullyCorrected() === true) {
-            return 'gray';
-        }
+        return $this->statuses->color($invoice->status, $invoice->businessCase);
+    }
 
-        return $this->statuses->color($invoice->status);
+    public function statusKey(InvoiceListDTO $invoice): string
+    {
+        return $this->statuses->key($invoice->status, $invoice->businessCase);
     }
 
     public function amount(InvoiceListDTO $invoice, string $locale): string

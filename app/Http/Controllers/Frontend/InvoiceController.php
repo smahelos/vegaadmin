@@ -218,22 +218,20 @@ final class InvoiceController extends Controller
             ),
         );
         $invoice = $detail->invoice;
-        $badge = __('invoices.statuses.draft');
-        if ($detail->businessCase?->isFullyCorrected() === true) {
-            $badge = __('invoices.statuses.fully_corrected');
-        } elseif ($invoice->issue !== null) {
-            $badge = __('invoices.statuses.' . $invoice->status->value);
-        }
+        $status = $invoice->issue === null ? null : $invoice->status;
 
         return view(
             'frontend.invoices.show',
             [
                 'detail' => $detail,
-                'badge' => $badge,
+                'statusLabel' => __(
+                    $this->statuses->key($status, $detail->businessCase),
+                ),
+                'amountOwed' => $this->details->amountOwed($detail, $locale),
                 'invoice' => $invoice,
                 'parties' => $invoice->parties,
                 'presenter' => $this->details,
-                'statusColor' => $this->statuses->color($invoice->issue === null ? null : $invoice->status),
+                'statusColor' => $this->statuses->color($status, $detail->businessCase),
                 'countries' => $this->countries->options($locale),
                 'openIssueDialog' => $request->boolean('issue'),
             ],

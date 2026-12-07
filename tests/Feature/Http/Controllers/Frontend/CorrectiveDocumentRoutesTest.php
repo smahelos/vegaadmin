@@ -239,6 +239,10 @@ final class CorrectiveDocumentRoutesTest extends TestCase
         $response->assertSee(
             __('invoices.statuses.fully_corrected'),
         );
+        // The status item agrees with the badge
+        $response->assertDontSee(
+            __('invoices.statuses.pending'),
+        );
 
         // The paid status stands for the whole case, so nothing is shown as owed
         $invoiceQuery = IssuedDocument::whereKey($this->invoice->id);

@@ -24,13 +24,7 @@
                         </div>
                         <div class="basis-6/18 lg:basis-6/24">
                             <p class="p-3 text-{{ $presenter->statusColor($invoice) }}-800 dark:text-{{ $presenter->statusColor($invoice) }}-200">
-                                @if($invoice->businessCase?->isFullyCorrected())
-                                {{ __('invoices.statuses.fully_corrected') }}
-                                @elseif($invoice->status === null)
-                                {{ __('invoices.statuses.draft') }}
-                                @else
-                                {{ __('invoices.statuses.' . $invoice->status->value) }}
-                                @endif
+                                {{ __($presenter->statusKey($invoice)) }}
                             </p>
                         </div>
                         <div class="basis-2/18 lg:basis-2/24 p-4 text-{{ $presenter->statusColor($invoice) }}-800 dark:text-{{ $presenter->statusColor($invoice) }}-200">
