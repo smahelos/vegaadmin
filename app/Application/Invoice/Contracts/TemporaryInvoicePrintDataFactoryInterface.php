@@ -8,7 +8,7 @@ interface TemporaryInvoicePrintDataFactoryInterface
 {
     /**
      * Build PrintableInvoiceDTO from temporary (unsaved) invoice array.
-     * Expects keys like 'invoice-products', 'payment_currency', 'invoice_vs', etc.
+     * Expects keys like 'invoice-products', 'currency', 'number', etc.
      */
     public function fromArray(array $invoiceData): PrintableInvoiceDTO;
 }

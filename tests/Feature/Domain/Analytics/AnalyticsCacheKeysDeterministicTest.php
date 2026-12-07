@@ -6,7 +6,7 @@ namespace Tests\Feature\Domain\Analytics;
 
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -27,13 +27,13 @@ final class AnalyticsCacheKeysDeterministicTest extends TestCase
         // Seed some minimal data to ensure aggregation produces non-null values
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $now = CarbonImmutable::now();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 123.45,
+                'total' => 123.45,
                 'issue_date' => $now->subMonth(),
             ],
         );

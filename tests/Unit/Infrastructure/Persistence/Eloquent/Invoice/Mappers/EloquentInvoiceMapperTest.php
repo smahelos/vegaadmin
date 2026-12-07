@@ -35,7 +35,7 @@ final class EloquentInvoiceMapperTest extends TestCase
             Money::fromString('9007199254740993.01', Currency::CZK),
         );
 
-        $this->assertSame('9007199254740993.01', $attributes['payment_amount']);
+        $this->assertSame('9007199254740993.01', $attributes['total']);
     }
 
     #[Test]
@@ -49,19 +49,19 @@ final class EloquentInvoiceMapperTest extends TestCase
             Money::fromString('121', Currency::EUR),
         );
 
-        $this->assertNull($attributes['invoice_ks']);
-        $this->assertSame('1234', $attributes['invoice_ss']);
+        $this->assertNull($attributes['constant_symbol']);
+        $this->assertSame('1234', $attributes['specific_symbol']);
         $this->assertSame(14, $attributes['due_in']);
         $this->assertSame(3, $attributes['payment_method_id']);
-        $this->assertSame('EUR', $attributes['payment_currency']);
-        $this->assertNull($attributes['invoice_text']);
+        $this->assertSame('EUR', $attributes['currency']);
+        $this->assertNull($attributes['note']);
         $this->assertSame('minimal', $attributes['template']);
-        $this->assertSame('de', $attributes['document_language']);
+        $this->assertSame('de', $attributes['language']);
         $this->assertSame(7, $attributes['business_id']);
         $this->assertSame('Odběratel s.r.o.', $attributes['customer_name']);
         $this->assertArrayNotHasKey('user_id', $attributes);
         // The number and the dates are given at issue, never by an update of the draft
-        $this->assertArrayNotHasKey('invoice_vs', $attributes);
+        $this->assertArrayNotHasKey('number', $attributes);
         $this->assertArrayNotHasKey('issue_date', $attributes);
     }
 
@@ -82,7 +82,7 @@ final class EloquentInvoiceMapperTest extends TestCase
             ),
         );
 
-        $this->assertSame('20260042', $attributes['invoice_vs']);
+        $this->assertSame('20260042', $attributes['number']);
         $this->assertSame('2026-03-01', $attributes['issue_date']);
         $this->assertSame('2026-02-28', $attributes['tax_point_date']);
         $this->assertSame(5, $attributes['issued_by']);

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -81,7 +81,7 @@ class AdminDateRangeFilterTest extends TestCase
         string $filter,
         string $date,
     ): Model {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $expenseFactory = Expense::factory();
 
         return match ($route) {

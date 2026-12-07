@@ -2,27 +2,27 @@
 
 namespace Tests\Feature\Models;
 
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-class InvoiceProductFeatureTest extends TestCase
+class IssuedDocumentLineFeatureTest extends TestCase
 {
     #[Test]
-    public function can_create_invoice_product(): void
+    public function can_create_a_line(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         $productFactory = Product::factory();
         $product = $productFactory->create();
 
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProduct = $invoiceProductFactory->create(
             [
-                'invoice_id' => $invoice->id,
+                'document_id' => $invoice->id,
                 'product_id' => $product->id,
                 'name' => 'Test Product',
                 'quantity' => 2,
@@ -32,10 +32,10 @@ class InvoiceProductFeatureTest extends TestCase
         );
 
         $this->assertDatabaseHas(
-            'invoice_products',
+            'issued_document_lines',
             [
                 'id' => $invoiceProduct->id,
-                'invoice_id' => $invoice->id,
+                'document_id' => $invoice->id,
                 'product_id' => $product->id,
                 'name' => 'Test Product',
                 'quantity' => 2,
@@ -46,16 +46,16 @@ class InvoiceProductFeatureTest extends TestCase
     }
 
     #[Test]
-    public function invoice_relationship_works_correctly(): void
+    public function document_relationship_works_correctly(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
-        $invoiceProductFactory = InvoiceProduct::factory();
-        $invoiceProduct = $invoiceProductFactory->create(['invoice_id' => $invoice->id]);
+        $invoiceProductFactory = IssuedDocumentLine::factory();
+        $invoiceProduct = $invoiceProductFactory->create(['document_id' => $invoice->id]);
 
-        $relationship = $invoiceProduct->invoice();
+        $relationship = $invoiceProduct->document();
         $this->assertInstanceOf(BelongsTo::class, $relationship);
-        $this->assertEquals($invoice->id, $invoiceProduct->invoice->id);
+        $this->assertEquals($invoice->id, $invoiceProduct->document->id);
     }
 
     #[Test]
@@ -63,7 +63,7 @@ class InvoiceProductFeatureTest extends TestCase
     {
         $productFactory = Product::factory();
         $product = $productFactory->create();
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProduct = $invoiceProductFactory->create(['product_id' => $product->id]);
 
         $relationship = $invoiceProduct->product();
@@ -74,13 +74,13 @@ class InvoiceProductFeatureTest extends TestCase
     #[Test]
     public function can_create_custom_product_without_product_relation(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProduct = $invoiceProductFactory->create(
             [
-                'invoice_id' => $invoice->id,
+                'document_id' => $invoice->id,
                 'product_id' => null,
                 'name' => 'Custom Product',
                 'is_custom_product' => true,
@@ -99,7 +99,7 @@ class InvoiceProductFeatureTest extends TestCase
     #[Test]
     public function stores_a_fractional_quantity(): void
     {
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProduct = $invoiceProductFactory->create(['quantity' => '1.5']);
 
         $this->assertSame('1.500', $invoiceProduct->fresh()->quantity);

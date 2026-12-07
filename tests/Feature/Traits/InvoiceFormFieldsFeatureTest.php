@@ -63,14 +63,14 @@ class InvoiceFormFieldsFeatureTest extends TestCase
             [
                 'invoice_logo',
                 'template',
-                'invoice_ks',
-                'invoice_ss',
-                'document_language',
+                'constant_symbol',
+                'specific_symbol',
+                'language',
                 'payment_method_id',
                 'due_in',
-                'payment_amount',
-                'payment_currency',
-                'invoice_text',
+                'total',
+                'currency',
+                'note',
             ],
             array_column($result, 'name'),
         );
@@ -79,16 +79,16 @@ class InvoiceFormFieldsFeatureTest extends TestCase
             [
                 'invoice_logo',
                 'template',
-                'invoice_vs',
-                'invoice_ks',
-                'invoice_ss',
+                'number',
+                'constant_symbol',
+                'specific_symbol',
                 'issue_date',
                 'tax_point_date',
                 'payment_method_id',
                 'due_in',
-                'payment_amount',
-                'payment_currency',
-                'invoice_text',
+                'total',
+                'currency',
+                'note',
             ],
             array_column($guestResult, 'name'),
         );
@@ -108,11 +108,11 @@ class InvoiceFormFieldsFeatureTest extends TestCase
         $requiredFieldNames = $requiredFieldNames->toArray();
 
         // These fields should be required
-        $this->assertContains('document_language', $requiredFieldNames);
+        $this->assertContains('language', $requiredFieldNames);
         $this->assertContains('payment_method_id', $requiredFieldNames);
         $this->assertContains('due_in', $requiredFieldNames);
-        $this->assertContains('payment_amount', $requiredFieldNames);
-        $this->assertContains('payment_currency', $requiredFieldNames);
+        $this->assertContains('total', $requiredFieldNames);
+        $this->assertContains('currency', $requiredFieldNames);
     }
 
     #[Test]
@@ -129,7 +129,7 @@ class InvoiceFormFieldsFeatureTest extends TestCase
 
         // Check specific field exists
         $collection = collect($result);
-        $languageField = $collection->firstWhere('name', 'document_language');
+        $languageField = $collection->firstWhere('name', 'language');
         $this->assertNotNull($languageField);
         $this->assertArrayHasKey('label', $languageField);
     }
@@ -147,7 +147,7 @@ class InvoiceFormFieldsFeatureTest extends TestCase
         $this->assertGreaterThan(5, $fieldsWithHints->count());
 
         // Check specific hint exists
-        $languageField = $resultList->firstWhere('name', 'document_language');
+        $languageField = $resultList->firstWhere('name', 'language');
         $this->assertArrayHasKey('hint', $languageField);
         $this->assertNotNull($languageField['hint']);
     }

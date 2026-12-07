@@ -10,7 +10,7 @@ use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Product\Exceptions\ProductInUseException;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
 use App\Domain\Product\ValueObjects\ProductId;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +47,7 @@ final class DeleteProductTest extends TestCase
         $product = $this->productOf($owner);
         $product->forceFill(['image' => 'products/photo.jpg']);
         $product->saveQuietly();
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(['product_id' => $product->id]);
 
         try {

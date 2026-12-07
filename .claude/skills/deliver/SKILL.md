@@ -1,16 +1,16 @@
 ---
-name: ship
+name: deliver
 description: >-
-  Ship a Billex branch: documentation, review, checks, commits, a second agent's review, push, pull request and CI.
+  Deliver a Billex branch: documentation, review, checks, commits, a second agent's review, push, pull request and CI.
 disable-model-invocation: true
 argument-hint: "[step to start from]"
 ---
 
-# Ship
+# Deliver
 
-Running `/ship` authorizes the commits, the push and the pull request of the current branch, without approving each one. Everything else that needs the user still does: decisions (below), changes to `docs/prd/` and `docs/design/` (committed only with the user's explicit consent), unrelated changes in the working tree (they stay out of the branch).
+Running `/deliver` authorizes the commits, the push and the pull request of the current branch, without approving each one. Everything else that needs the user still does: decisions (below), changes to `docs/prd/` and `docs/design/` (committed only with the user's explicit consent), unrelated changes in the working tree (they stay out of the branch).
 
-Start from the step the user names; otherwise from step 1. Store logs and reports in `dev_docs/ai/tmp/ship-<branch>/`.
+Start from the step the user names; otherwise from step 1. Store logs and reports in `dev_docs/ai/tmp/deliver-<branch>/`.
 
 ## Decisions
 
@@ -58,8 +58,8 @@ Stop and ask the user when a finding or a failure needs a decision: the fix chan
    When the review cannot run (plugin or CLI missing, an error), stop and tell the user; the branch does not go out unreviewed. Handle findings as in step 2, then run the checks for the fixes and commit them by the templates.
 6. **Push and pull request.**
    - Push: `git -c credential.helper='!gh auth git-credential' push -u origin <branch>`.
-   - Write the body by the template to `dev_docs/ai/tmp/ship-<branch>/pr.md`.
-   - Open: `gh pr create --base main --title "<title of the main commit>" --body-file dev_docs/ai/tmp/ship-<branch>/pr.md`. When the branch already has an open pull request (`gh pr view`), the push updates it: add the new commits and decisions to its body instead.
+   - Write the body by the template to `dev_docs/ai/tmp/deliver-<branch>/pr.md`.
+   - Open: `gh pr create --base main --title "<title of the main commit>" --body-file dev_docs/ai/tmp/deliver-<branch>/pr.md`. When the branch already has an open pull request (`gh pr view`), the push updates it: add the new commits and decisions to its body instead.
    - Prefix the title with the number it received: `gh api -X PATCH repos/smahelos/vegaadmin/pulls/<number> -f title="#<number> - <title>"` (`gh pr edit` fails on Projects classic; a body change goes the same way with `-F body=@<file>`).
 7. **CI and review loop.** Repeat until CI is green and the review bot's latest review holds only nits you would leave as they are:
    - Wait for CI with `gh pr checks <number> --watch`; the bot's review is its `review` check. Read the bot's comments posted after the last push in `gh api repos/smahelos/vegaadmin/issues/<number>/comments` and inline in `gh api repos/smahelos/vegaadmin/pulls/<number>/comments`.

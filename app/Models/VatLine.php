@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class VatLine extends Model
 {
     protected $fillable = [
-        'invoice_id',
+        'document_id',
         'rate',
         'base',
         'vat',

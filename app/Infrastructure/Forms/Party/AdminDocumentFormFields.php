@@ -12,7 +12,7 @@ use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use App\Models\User;
 
@@ -23,7 +23,7 @@ final class AdminDocumentFormFields
      */
     public static function parties(
         string $role,
-        Invoice|Expense|null $document = null,
+        IssuedDocument|Expense|null $document = null,
     ): array {
         $fields = [
             [
@@ -93,7 +93,7 @@ final class AdminDocumentFormFields
     }
 
     /** @return array<string, mixed> */
-    public static function supplierLogo(string $source, Invoice|Expense|null $document): array
+    public static function supplierLogo(string $source, IssuedDocument|Expense|null $document): array
     {
         return [
             'name' => 'document_supplier_logo',
@@ -160,7 +160,7 @@ final class AdminDocumentFormFields
     }
 
     /** @return array<string, mixed> */
-    public static function businessPreview(string $role, Invoice|Expense|null $document): array
+    public static function businessPreview(string $role, IssuedDocument|Expense|null $document): array
     {
         $items = [];
         foreach (

@@ -64,7 +64,7 @@ Rate limits of creation endpoints (`throttle:create`) are not entity limits; the
 
 ## Events
 
-`UserDataChanged` is published by `InvoiceObserver` (Invoice context), not by this context; `InvalidateUserCache` clears the user's dashboard cache. The User use cases publish no events.
+`UserDataChanged` is published by `IssuedDocumentObserver` (Invoice context), not by this context; `InvalidateUserCache` clears the user's dashboard cache. The User use cases publish no events.
 
 ## Locale
 

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Contracts\AnalyticsReadRepositoryInterface;
 use App\Domain\Analytics\DTO\PlatformStatisticsDTO;
 use App\Domain\Analytics\DTO\UserActivityStatisticsDTO;
 use App\Domain\Analytics\DTO\UserStatisticsDTO;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Shared\Authorization\ValueObjects\AllOwnersScope;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Money\Enums\Currency;
@@ -17,7 +18,7 @@ use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\CustomerRevenueQue
 use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\RevenueQuery;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserActivitySummary;
@@ -29,11 +30,13 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
     public function getUserStats(ReadScope $scope): UserStatisticsDTO
     {
         $query = RevenueQuery::issued();
-        $query->where('invoices.user_id', $scope->owner->value);
-        $invoices = $query->count();
+        $query->where('issued_documents.user_id', $scope->owner->value);
+        // Revenue includes every document type (D-050), the count only invoices
         $revenue = $query->sum(
             DB::raw(RevenueQuery::BASE),
         );
+        $query->where('issued_documents.type', DocumentType::INVOICE->value);
+        $invoices = $query->count();
         $query = Contact::where('user_id', $scope->owner->value);
         $contacts = $query->count();
         $query = Business::where('user_id', $scope->owner->value);
@@ -53,7 +56,7 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
     public function getCustomersWithTotals(ReadScope $scope): array
     {
         $query = RevenueQuery::issued();
-        $query->where('invoices.user_id', $scope->owner->value);
+        $query->where('issued_documents.user_id', $scope->owner->value);
         $query = CustomerRevenueQuery::group($query);
         $query->orderByDesc('total');
         $baseQuery = $query->toBase();
@@ -93,18 +96,20 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
         DateTimeImmutable $recentSince,
         DateTimeImmutable $monthStart,
     ): PlatformStatisticsDTO {
-        $query = Invoice::whereNotNull('issued_at');
+        $query = IssuedDocument::whereNotNull('issued_at');
+        $query->where('type', DocumentType::INVOICE->value);
         $invoices = $query->count();
         $query = Contact::whereNull('archived_at');
         $contacts = $query->count();
         $query = Business::whereNull('archived_at');
         $businesses = $query->count();
         $users = User::count();
-        $query = Invoice::where(
+        $query = IssuedDocument::where(
             'issued_at',
             '>=',
             $recentSince,
         );
+        $query->where('type', DocumentType::INVOICE->value);
         $recentInvoices = $query->count();
         $query = Contact::whereNull('archived_at');
         $query->where(
@@ -177,22 +182,22 @@ final class EloquentAnalyticsRepository implements AnalyticsReadRepositoryInterf
         $query = RevenueQuery::issued();
         if ($since !== null) {
             $query->where(
-                'invoices.tax_point_date',
+                'issued_documents.tax_point_date',
                 '>=',
                 $since->format('Y-m-d'),
             );
         }
-        $query->select('invoices.payment_currency');
+        $query->select('issued_documents.currency');
         $query->selectRaw('SUM(' . RevenueQuery::BASE . ') AS total');
-        $query->groupBy('invoices.payment_currency');
-        $query->orderBy('invoices.payment_currency');
+        $query->groupBy('issued_documents.currency');
+        $query->orderBy('issued_documents.currency');
         $baseQuery = $query->toBase();
         $rows = $baseQuery->get();
         $revenue = [];
         foreach ($rows as $row) {
             $revenue[] = Money::fromString(
                 (string) $row->total,
-                Currency::from((string) $row->payment_currency),
+                Currency::from((string) $row->currency),
             );
         }
 

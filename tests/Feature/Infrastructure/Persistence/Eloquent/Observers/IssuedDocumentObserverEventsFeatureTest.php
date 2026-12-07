@@ -3,18 +3,18 @@
 namespace Tests\Feature\Infrastructure\Persistence\Eloquent\Observers;
 
 use App\Domain\User\Events\UserDataChanged;
-use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\InvoiceObserver;
-use App\Models\Invoice;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\IssuedDocumentObserver;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Feature tests verifying that InvoiceObserver dispatches UserDataChanged events
+ * Feature tests verifying that IssuedDocumentObserver dispatches UserDataChanged events
  * for create, update (only when specific fields are dirty) and delete operations.
  */
-class InvoiceObserverEventsFeatureTest extends TestCase
+class IssuedDocumentObserverEventsFeatureTest extends TestCase
 {
     private User $user;
 
@@ -30,11 +30,11 @@ class InvoiceObserverEventsFeatureTest extends TestCase
     {
         Event::fake([UserDataChanged::class]);
 
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
-                'payment_amount' => 100,
+                'total' => 100,
             ],
         );
 
@@ -50,24 +50,24 @@ class InvoiceObserverEventsFeatureTest extends TestCase
     #[Test]
     public function updated_dispatches_event_only_when_watched_fields_dirty(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
-                'payment_amount' => 100,
+                'total' => 100,
                 'due_in' => 14,
             ],
         );
 
-        // Case 1: update non-watched field (invoice_text) should NOT dispatch
+        // Case 1: update non-watched field (note) should NOT dispatch
         Event::fake([UserDataChanged::class]);
-        $invoice->invoice_text = 'Just a note';
+        $invoice->note = 'Just a note';
         $invoice->save();
         Event::assertNotDispatched(UserDataChanged::class);
 
-        // Case 2: update watched field (payment_amount)
+        // Case 2: update watched field (total)
         Event::fake([UserDataChanged::class]);
-        $invoice->payment_amount = 150; // dirty field watched by observer
+        $invoice->total = 150; // dirty field watched by observer
         $invoice->save();
         Event::assertDispatched(
             UserDataChanged::class,
@@ -80,10 +80,10 @@ class InvoiceObserverEventsFeatureTest extends TestCase
     #[Test]
     public function deleted_dispatches_user_data_changed_event(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create([
             'user_id' => $this->user->id,
-            'payment_amount' => 50,
+            'total' => 50,
         ]);
 
         Event::fake([UserDataChanged::class]);

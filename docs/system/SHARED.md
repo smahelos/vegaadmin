@@ -56,7 +56,7 @@ Livewire components share four traits in `app/Livewire/Shared/`: `ActsForUser` (
 | VAT rate | `taxes` (`database/migrations/2026_10_25_000005_create_payment_reference_tables.php`) | `Admin\TaxCrudController`, `tax.*` | `App\Models\Tax`; `TaxObserver` (bound in `InvoiceServiceProvider`) publishes `FormDataChanged` |
 | Status and status category | `statuses`, `status_categories` (`database/migrations/2026_10_25_000004_create_status_tables.php`) | `Admin\StatusCrudController`, `Admin\StatusCategoryCrudController`, `status.*` | `App\Models\Status`, `App\Models\StatusCategory`; filter options from `StatusFormFields` |
 
-A fresh database gets both from `ReferenceDataSeeder`. Expenses store their status as a `status_id` of a `statuses` row, labelled by the model: "Status labels are translated in the model" in [TECH_DEBT](../TECH_DEBT.md). Invoices store their `InvoiceStatus` in `invoices.payment_status` ([INVOICE.md](INVOICE.md)).
+A fresh database gets both from `ReferenceDataSeeder`. Expenses store their status as a `status_id` of a `statuses` row, labelled by the model: "Status labels are translated in the model" in [TECH_DEBT](../TECH_DEBT.md). Invoices store their `InvoiceStatus` in `issued_documents.payment_status` ([INVOICE.md](INVOICE.md)).
 
 ## Files
 

@@ -6,13 +6,14 @@ namespace App\Infrastructure\Persistence\Eloquent\Invoice\Repositories;
 
 use App\Domain\Invoice\Contracts\InvoiceListReadRepositoryInterface;
 use App\Domain\Invoice\DTO\InvoiceSearch;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceListMapper;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Database\Eloquent\Builder;
 
 final class EloquentInvoiceListRepository implements InvoiceListReadRepositoryInterface
@@ -22,14 +23,15 @@ final class EloquentInvoiceListRepository implements InvoiceListReadRepositoryIn
         InvoiceSearch $search,
         PageRequest $page,
     ): PaginatedResult {
-        $query = Invoice::query();
+        $query = IssuedDocument::query();
+        $query->where('type', DocumentType::INVOICE->value);
         $query->with('paymentMethod');
         $query->where('user_id', $scope->owner->value);
         if ($search->term !== '') {
             $query->where(
                 static function (Builder $query) use ($search): void {
                     $query->where(
-                        'invoice_vs',
+                        'number',
                         'like',
                         '%' . $search->term . '%',
                     );
@@ -57,9 +59,9 @@ final class EloquentInvoiceListRepository implements InvoiceListReadRepositoryIn
             $search->sort,
             [
                 'created_at',
-                'invoice_vs',
+                'number',
                 'customer_name',
-                'payment_amount',
+                'total',
                 'payment_method_id',
                 'payment_status',
                 'due_date',

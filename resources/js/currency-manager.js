@@ -5,8 +5,8 @@
 export default class CurrencyManager {
     constructor() {
         // Main form elements
-        this.paymentCurrencySelect = document.getElementById('payment_currency');
-        this.paymentAmountInput = document.getElementById('payment_amount');
+        this.paymentCurrencySelect = document.getElementById('currency');
+        this.paymentAmountInput = document.getElementById('total');
         this.itemsContainer = document.getElementById('invoice-items-list');
         
         // Exchange rates cache
@@ -321,7 +321,7 @@ export default class CurrencyManager {
      * @param {boolean} isLoading 
      */
     setLoadingState(isLoading) {
-        const currencySelects = document.querySelectorAll('#payment_currency, .item-currency');
+        const currencySelects = document.querySelectorAll('#currency, .item-currency');
         const formContainer = document.querySelector('.invoice-form');
         
         if (isLoading) {

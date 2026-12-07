@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Controllers\Admin\Operations;
 
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\Product;
 use App\Models\Status;
 use App\Models\Subscription;
@@ -49,7 +49,7 @@ final class RestrictedDeleteOperationTest extends TestCase
                 'payment-method',
                 'payment_methods',
                 static function (): int {
-                    $invoiceFactory = Invoice::factory();
+                    $invoiceFactory = IssuedDocument::factory();
                     $invoice = $invoiceFactory->create();
 
                     return $invoice->payment_method_id;

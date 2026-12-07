@@ -47,7 +47,7 @@ Wired in `EventServiceProvider`.
 | Event | Published by | Reaction |
 |---|---|---|
 | Party events (`BusinessCreated`, `ContactArchived`, `DefaultBusinessChanged`, …) | the Party command handlers | `InvalidateOwnerDashboard` clears the owner's dashboard cache |
-| `UserDataChanged` | `InvoiceObserver` | `InvalidateUserCache` clears the user's dashboard cache |
+| `UserDataChanged` | `IssuedDocumentObserver` | `InvalidateUserCache` clears the user's dashboard cache |
 | `FormDataChanged` | `ProductObserver`, `ProductCategoryObserver`, `TaxObserver` | `InvalidateFormDataCache` clears cached form options |
 
 The observers are a known gap: "Move cache invalidation from observers to domain event handlers" in [TECH_DEBT](../TECH_DEBT.md).

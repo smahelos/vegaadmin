@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Database\Migrations;
 
 use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Database\QueryException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,12 +19,12 @@ final class InvoiceDueDaysConstraintTest extends TestCase
     #[Test]
     public function due_days_within_the_range_are_stored(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $first = $invoiceFactory->create(['due_in' => 0]);
         $last = $invoiceFactory->create(['due_in' => InvoiceDueDate::MAX_DAYS]);
 
-        $this->assertDatabaseHas('invoices', ['id' => $first->id, 'due_in' => 0]);
-        $this->assertDatabaseHas('invoices', ['id' => $last->id, 'due_in' => InvoiceDueDate::MAX_DAYS]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $first->id, 'due_in' => 0]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $last->id, 'due_in' => InvoiceDueDate::MAX_DAYS]);
     }
 
     /**
@@ -40,7 +40,7 @@ final class InvoiceDueDaysConstraintTest extends TestCase
     #[DataProvider('dueDaysOutsideTheRange')]
     public function due_days_outside_the_range_are_refused(int $dueDays): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
 
         $this->expectException(QueryException::class);

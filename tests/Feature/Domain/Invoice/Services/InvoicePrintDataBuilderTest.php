@@ -9,7 +9,7 @@ use App\Domain\Party\DTO\InvoicingSettings;
 use App\Domain\Payment\Enums\PaymentMethodCode;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -19,18 +19,18 @@ final class InvoicePrintDataBuilderTest extends TestCase
     #[Test]
     public function prints_the_tax_point_date_text_and_payment_method_of_the_stored_invoice(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $paymentMethodQuery = PaymentMethod::where('slug', PaymentMethodCode::CASH->value);
         $invoice = $invoiceFactory->create(
             [
                 'issue_date' => '2026-10-10',
                 'tax_point_date' => '2026-09-30',
-                'invoice_text' => 'Consulting in September',
+                'note' => 'Consulting in September',
                 'payment_method_id' => $paymentMethodQuery->firstOrFail()->id,
             ],
         );
         $invoiceMapper = app(EloquentInvoiceMapper::class);
-        $invoice->load('invoiceProducts');
+        $invoice->load('lines');
         $dto = $invoiceMapper->toDto($invoice);
 
         $invoicePrintDataBuilder = app(InvoicePrintDataBuilder::class);

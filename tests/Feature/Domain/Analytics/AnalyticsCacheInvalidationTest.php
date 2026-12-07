@@ -8,7 +8,7 @@ use App\Domain\Analytics\Services\DashboardService;
 use App\Domain\Shared\Cache\Contracts\CacheServiceInterface;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
@@ -139,13 +139,13 @@ final class AnalyticsCacheInvalidationTest extends TestCase
         $owner = UserId::fromInt($user->id);
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $now = CarbonImmutable::now();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 100.00,
+                'total' => 100.00,
                 'issue_date' => $now->subMonth(),
             ],
         );
@@ -153,12 +153,12 @@ final class AnalyticsCacheInvalidationTest extends TestCase
         $stats1 = $this->dashboardOf($owner)->statistics;
         $this->assertEquals(1, $stats1->invoiceCount);
         // Add new invoice without its invalidating event: the cached value stays stale until invalidation
-        Invoice::withoutEvents(
+        IssuedDocument::withoutEvents(
             fn () => $invoiceFactory->create(
                 [
                     'user_id' => $user->id,
                     'contact_id' => $contact->id,
-                    'payment_amount' => 50.00,
+                    'total' => 50.00,
                     'issue_date' => $now->subDays(5),
                 ],
             ),

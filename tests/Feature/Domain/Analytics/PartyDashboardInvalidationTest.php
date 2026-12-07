@@ -13,7 +13,7 @@ use App\Application\Party\Commands\RestoreContact;
 use App\Application\Party\Commands\UpdateContact;
 use App\Domain\Party\DTO\BusinessWriteData;
 use App\Domain\Party\DTO\ContactWriteData;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -38,8 +38,8 @@ final class PartyDashboardInvalidationTest extends TestCase
         $this->dashboardOf(
             $this->idOf($other),
         );
-        $invoiceFactory = Invoice::factory();
-        Invoice::withoutEvents(
+        $invoiceFactory = IssuedDocument::factory();
+        IssuedDocument::withoutEvents(
             fn () => $invoiceFactory->create(['user_id' => $other->id]),
         );
         $contact = $this->runAs(
@@ -137,8 +137,8 @@ final class PartyDashboardInvalidationTest extends TestCase
         $user = $this->frontendUser();
         $uid = $this->idOf($user);
         $this->dashboardOf($uid);
-        $invoiceFactory = Invoice::factory();
-        Invoice::withoutEvents(
+        $invoiceFactory = IssuedDocument::factory();
+        IssuedDocument::withoutEvents(
             fn () => $invoiceFactory->create(['user_id' => $user->id]),
         );
         try {

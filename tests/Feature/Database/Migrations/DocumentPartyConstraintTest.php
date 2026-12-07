@@ -8,7 +8,7 @@ use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -24,16 +24,16 @@ final class DocumentPartyConstraintTest extends TestCase
     use AssertsDatabaseRefusal;
 
     /**
-     * @return iterable<string, array{class-string<Invoice|Expense>}>
+     * @return iterable<string, array{class-string<IssuedDocument|Expense>}>
      */
     public static function documents(): iterable
     {
-        yield 'invoice' => [Invoice::class];
+        yield 'invoice' => [IssuedDocument::class];
         yield 'expense' => [Expense::class];
     }
 
     /**
-     * @param  class-string<Invoice|Expense>  $model
+     * @param  class-string<IssuedDocument|Expense>  $model
      */
     #[Test]
     #[DataProvider('documents')]
@@ -66,7 +66,7 @@ final class DocumentPartyConstraintTest extends TestCase
     #[Test]
     public function an_invoice_account_belongs_to_the_invoice_business(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create();
         $business = Business::findOrFail($invoice->business_id);
         $bankAccountFactory = BankAccount::factory();
@@ -94,7 +94,7 @@ final class DocumentPartyConstraintTest extends TestCase
             ['bank_account_id' => $otherAccount->id],
             1452,
         );
-        $this->assertDatabaseHas('invoices', ['id' => $invoice->id, 'bank_account_id' => $ownAccount->id]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $invoice->id, 'bank_account_id' => $ownAccount->id]);
     }
 
     #[Test]

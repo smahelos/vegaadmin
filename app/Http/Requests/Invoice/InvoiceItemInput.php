@@ -65,7 +65,7 @@ final class InvoiceItemInput
             'invoice-products.*.currency' => [
                 'required',
                 Rule::enum(Currency::class),
-                'same:payment_currency',
+                'same:currency',
             ],
             'invoice-products.*.tax_rate' => [
                 'required',

@@ -10,7 +10,7 @@ use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\User\Events\UserDataChanged;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Cache;
@@ -54,12 +54,12 @@ final class CacheInvalidationFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 100,
+                'total' => 100,
             ],
         );
 
@@ -70,14 +70,14 @@ final class CacheInvalidationFeatureTest extends TestCase
         $this->assertInstanceOf(Money::class, $statsFirst->totalAmount);
         $this->assertSame('100', $statsFirst->totalAmount->amount);
 
-        Invoice::withoutEvents(
+        IssuedDocument::withoutEvents(
             function () use ($user, $contact): void {
-                $invoiceFactory = Invoice::factory();
+                $invoiceFactory = IssuedDocument::factory();
                 $invoiceFactory->create(
                     [
                         'user_id' => $user->id,
                         'contact_id' => $contact->id,
-                        'payment_amount' => 200,
+                        'total' => 200,
                     ],
                 );
             },
@@ -106,12 +106,12 @@ final class CacheInvalidationFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contactA = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contactA->id,
-                'payment_amount' => 80,
+                'total' => 80,
             ],
         );
 
@@ -126,14 +126,14 @@ final class CacheInvalidationFeatureTest extends TestCase
                 $contactB = $contactFactory->create(['user_id' => $user->id]);
             },
         );
-        Invoice::withoutEvents(
+        IssuedDocument::withoutEvents(
             function () use ($user, &$contactB): void {
-                $invoiceFactory = Invoice::factory();
+                $invoiceFactory = IssuedDocument::factory();
                 $invoiceFactory->create(
                     [
                         'user_id' => $user->id,
                         'contact_id' => $contactB->id,
-                        'payment_amount' => 40,
+                        'total' => 40,
                     ],
                 );
             },
@@ -162,12 +162,12 @@ final class CacheInvalidationFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 10,
+                'total' => 10,
             ],
         );
 
@@ -176,14 +176,14 @@ final class CacheInvalidationFeatureTest extends TestCase
         )->statistics;
         $this->assertSame(1, $stats->invoiceCount);
 
-        Invoice::withoutEvents(
+        IssuedDocument::withoutEvents(
             function () use ($user, $contact): void {
-                $invoiceFactory = Invoice::factory();
+                $invoiceFactory = IssuedDocument::factory();
                 $invoiceFactory->create(
                     [
                         'user_id' => $user->id,
                         'contact_id' => $contact->id,
-                        'payment_amount' => 20,
+                        'total' => 20,
                     ],
                 );
             },
@@ -210,12 +210,12 @@ final class CacheInvalidationFeatureTest extends TestCase
         $user->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 5,
+                'total' => 5,
             ],
         );
 
@@ -229,7 +229,7 @@ final class CacheInvalidationFeatureTest extends TestCase
             [
                 'user_id' => $user->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => 7,
+                'total' => 7,
             ],
         );
         $stats = $this->dashboardOf(

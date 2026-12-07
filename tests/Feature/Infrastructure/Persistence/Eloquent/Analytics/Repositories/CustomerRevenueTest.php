@@ -14,7 +14,7 @@ use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use App\Models\VatLine;
 use DateTimeImmutable;
@@ -44,41 +44,41 @@ final class CustomerRevenueTest extends TestCase
             'issue_date' => '2026-10-20',
             'tax_point_date' => '2026-10-20',
         ];
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         foreach (
             [
                 [
                     'contact_id' => $contact->id,
                     'customer_name' => 'Old snapshot',
-                    'payment_amount' => '10.01',
+                    'total' => '10.01',
                 ],
                 [
                     'contact_id' => $contact->id,
                     'customer_name' => 'Changed snapshot',
-                    'payment_amount' => '20.02',
+                    'total' => '20.02',
                 ],
                 [
                     'customer_company_number' => '123',
                     'customer_registration_country' => 'AT',
                     'customer_name' => 'Registration A',
-                    'payment_amount' => '1.11',
+                    'total' => '1.11',
                 ],
                 [
                     'customer_company_number' => '123',
                     'customer_registration_country' => 'AT',
                     'customer_name' => 'Registration renamed',
-                    'payment_amount' => '2.22',
+                    'total' => '2.22',
                 ],
                 [
                     'customer_company_number' => '123',
                     'customer_registration_country' => 'DE',
                     'customer_name' => 'Same number elsewhere',
-                    'payment_amount' => '4.44',
+                    'total' => '4.44',
                 ],
-                ['customer_name' => 'Name only', 'payment_amount' => '0.01'],
-                ['customer_name' => 'Name only', 'payment_amount' => '0.02'],
-                ['customer_name' => 'Another name', 'payment_amount' => '0.04'],
-                ['customer_name' => '123', 'payment_amount' => '0.08'],
+                ['customer_name' => 'Name only', 'total' => '0.01'],
+                ['customer_name' => 'Name only', 'total' => '0.02'],
+                ['customer_name' => 'Another name', 'total' => '0.04'],
+                ['customer_name' => '123', 'total' => '0.08'],
             ] as $attributes
         ) {
             $invoiceFactory->create($attributes + $base);
@@ -88,13 +88,13 @@ final class CustomerRevenueTest extends TestCase
             [
                 'contact_id' => $contact->id,
                 'is_vat_payer' => true,
-                'payment_amount' => '121.00',
+                'total' => '121.00',
             ] + $base,
         );
         $vatLineQuery = VatLine::query();
         $vatLineQuery->create(
             [
-                'invoice_id' => $payerInvoice->id,
+                'document_id' => $payerInvoice->id,
                 'rate' => 21,
                 'base' => '100.00',
                 'vat' => '21.00',
@@ -107,10 +107,10 @@ final class CustomerRevenueTest extends TestCase
                 'user_id' => $user->id,
                 'business_id' => $business->id,
                 'contact_id' => $contact->id,
-                'payment_amount' => '5000',
+                'total' => '5000',
             ],
         );
-        $invoiceFactory->create(['issue_date' => '2026-10-20', 'payment_amount' => '9999']);
+        $invoiceFactory->create(['issue_date' => '2026-10-20', 'total' => '9999']);
         $uid = UserId::fromInt($user->id);
         $rows = $this->runAs(
             $uid,
@@ -194,12 +194,12 @@ final class CustomerRevenueTest extends TestCase
         $owner->assignRole('frontend_user');
         $contactFactory = Contact::factory();
         $foreignContact = $contactFactory->create();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $foreignContact->user_id,
                 'contact_id' => $foreignContact->id,
-                'payment_amount' => '9999',
+                'total' => '9999',
             ],
         );
         foreach (

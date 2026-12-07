@@ -44,7 +44,7 @@ export default class InvoiceFormValidationExtended extends InvoiceFormValidation
 
     initializeFieldValidations() {
         // Financial amount validations
-        const amountFields = document.querySelectorAll('input[name="payment_amount"], input.item-price, input.item-price-complete');
+        const amountFields = document.querySelectorAll('input[name="total"], input.item-price, input.item-price-complete');
         amountFields.forEach(field => {
             this.financialValidator.attachToField(field, {
                 allowNegative: false,
@@ -86,7 +86,7 @@ export default class InvoiceFormValidationExtended extends InvoiceFormValidation
         }
 
         // Advanced validations specific to invoice forms
-        const paymentAmount = document.getElementById('payment_amount');
+        const paymentAmount = document.getElementById('total');
         if (paymentAmount) {
             const isAmountValid = this.financialValidator.validateAmount(paymentAmount.value, {
                 required: true,

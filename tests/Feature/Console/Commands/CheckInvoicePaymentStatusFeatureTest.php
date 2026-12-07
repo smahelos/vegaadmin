@@ -10,7 +10,7 @@ use App\Domain\Invoice\Notifications\DTO\InvoiceReminderDTO;
 use App\Domain\Invoice\Notifications\Enums\InvoiceReminderType;
 use App\Domain\Shared\Notifications\DTO\Recipient;
 use App\Models\Business;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -46,13 +46,13 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
             $date->setTime(17, 45),
         );
         $notifier = $this->captureReminders();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $now = CarbonImmutable::now();
         $date = $now->startOfDay();
         $date = $date->subDays(10);
         $invoiceFactory->create(
             [
-                'invoice_vs' => '20260001',
+                'number' => '20260001',
                 'issue_date' => $date->addDays($days),
                 'due_in' => 10,
                 'payment_status' => InvoiceStatus::PENDING->value,
@@ -115,7 +115,7 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
             CarbonImmutable::parse('2026-10-28 23:30', 'UTC'),
         );
         $notifier = $this->captureReminders();
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'issue_date' => '2026-10-19',
@@ -159,11 +159,11 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
         $this->dueInvoice(
             ['payment_status' => InvoiceStatus::PAID->value],
         );
-        $this->dueInvoice(['payment_amount' => 0]);
+        $this->dueInvoice(['total' => 0]);
         // A draft has no issue date, so it has no due date to remind of
         $this->dueInvoice(
             [
-                'invoice_vs' => null,
+                'number' => null,
                 'issue_date' => null,
                 'tax_point_date' => null,
                 'issued_at' => null,
@@ -272,9 +272,9 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
     }
 
     /** @param array<string, mixed> $overrides */
-    private function dueInvoice(array $overrides = []): Invoice
+    private function dueInvoice(array $overrides = []): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
 
         $now = CarbonImmutable::now();
 

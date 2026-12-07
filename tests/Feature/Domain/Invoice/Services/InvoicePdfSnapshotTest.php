@@ -9,8 +9,8 @@ use App\Domain\Party\DTO\InvoicingSettings;
 use App\Domain\Payment\Enums\PaymentMethodCode;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
-use App\Models\Invoice;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\PaymentMethod;
 use App\Models\VatLine;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -71,14 +71,14 @@ final class InvoicePdfSnapshotTest extends TestCase
         bool $vatPayer,
         bool $draft,
     ): void {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         if ($draft) {
             // A draft has no number and no dates and prints the business's present settings
             $invoiceFactory = $invoiceFactory->draft();
             $issue = [];
         } else {
             $issue = [
-                'invoice_vs' => '20260001',
+                'number' => '20260001',
                 'issue_date' => '2026-03-05',
                 'tax_point_date' => '2026-03-04',
                 'is_vat_payer' => $vatPayer,
@@ -88,12 +88,12 @@ final class InvoicePdfSnapshotTest extends TestCase
         $invoice = $invoiceFactory->create(
             [
                 ...$issue,
-                'invoice_ks' => '0308',
-                'invoice_ss' => '1234',
+                'constant_symbol' => '0308',
+                'specific_symbol' => '1234',
                 'due_in' => 14,
-                'invoice_text' => 'Snapshot invoice text',
-                'payment_currency' => 'EUR',
-                'payment_amount' => $vatPayer ? '1321.99' : '1099.99',
+                'note' => 'Snapshot invoice text',
+                'currency' => 'EUR',
+                'total' => $vatPayer ? '1321.99' : '1099.99',
                 'payment_method_id' => $paymentMethodQuery->sole()->id,
                 'supplier_name' => 'Snapshot Supplier s.r.o.',
                 'supplier_email' => 'supplier@snapshot.test',
@@ -119,10 +119,10 @@ final class InvoicePdfSnapshotTest extends TestCase
                 'template' => $template,
             ],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $invoice->id,
+                'document_id' => $invoice->id,
                 'product_id' => null,
                 'name' => 'Snapshot consulting',
                 'quantity' => '2',
@@ -134,7 +134,7 @@ final class InvoicePdfSnapshotTest extends TestCase
         );
         $invoiceProductFactory->create(
             [
-                'invoice_id' => $invoice->id,
+                'document_id' => $invoice->id,
                 'product_id' => null,
                 'name' => 'Snapshot licence',
                 'quantity' => '3',
@@ -149,7 +149,7 @@ final class InvoicePdfSnapshotTest extends TestCase
             $vatLineFactory = VatLine::query();
             $vatLineFactory->create(
                 [
-                    'invoice_id' => $invoice->id,
+                    'document_id' => $invoice->id,
                     'rate' => '21',
                     'base' => '1000',
                     'vat' => '210',
@@ -157,7 +157,7 @@ final class InvoicePdfSnapshotTest extends TestCase
             );
             $vatLineFactory->create(
                 [
-                    'invoice_id' => $invoice->id,
+                    'document_id' => $invoice->id,
                     'rate' => '12',
                     'base' => '99.99',
                     'vat' => '12',
@@ -165,7 +165,7 @@ final class InvoicePdfSnapshotTest extends TestCase
             );
         }
         $invoiceMapper = app(EloquentInvoiceMapper::class);
-        $invoice->load(['invoiceProducts', 'vatLines']);
+        $invoice->load(['lines', 'vatLines']);
         $dto = $invoiceMapper->toDto($invoice);
         $invoicePrintDataBuilder = app(InvoicePrintDataBuilder::class);
         $html = $this->renderPdfHtml(

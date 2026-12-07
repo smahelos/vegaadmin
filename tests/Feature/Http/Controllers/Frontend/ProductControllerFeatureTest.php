@@ -4,7 +4,7 @@ namespace Tests\Feature\Http\Controllers\Frontend;
 
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\User\Enums\Permission;
-use App\Models\InvoiceProduct;
+use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\RoleLimit;
@@ -417,7 +417,7 @@ class ProductControllerFeatureTest extends TestCase
                 'image' => 'products/kept.png',
             ],
         );
-        $invoiceProductFactory = InvoiceProduct::factory();
+        $invoiceProductFactory = IssuedDocumentLine::factory();
         $invoiceProductFactory->create(['product_id' => $product->id]);
 
         $httpClient = $this->actingAs($this->user, 'web');

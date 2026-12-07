@@ -385,21 +385,21 @@
 
                 @if($invoice->number)
                 <div class="info-row">
-                    <span class="info-label">{{ __('invoices.fields.invoice_vs_short') }}:</span>
+                    <span class="info-label">{{ __('invoices.fields.number_short') }}:</span>
                     <span class="info-value">{{ $invoice->number }}</span>
                 </div>
                 @endif
 
                 @if($invoice->constantSymbol)
                 <div class="info-row">
-                    <span class="info-label">{{ __('invoices.fields.invoice_ks') }}:</span>
+                    <span class="info-label">{{ __('invoices.fields.constant_symbol') }}:</span>
                     <span class="info-value">{{ $invoice->constantSymbol }}</span>
                 </div>
                 @endif
 
                 @if($invoice->specificSymbol)
                 <div class="info-row">
-                    <span class="info-label">{{ __('invoices.fields.invoice_ss') }}:</span>
+                    <span class="info-label">{{ __('invoices.fields.specific_symbol') }}:</span>
                     <span class="info-value">{{ $invoice->specificSymbol }}</span>
                 </div>
                 @endif
@@ -517,7 +517,7 @@
 
                 @if($invoice->number)
                 <div class="info-row">
-                    <span class="info-label">{{ __('invoices.fields.invoice_vs_short') }}:</span>
+                    <span class="info-label">{{ __('invoices.fields.number_short') }}:</span>
                     <strong>{{ $invoice->number }}</strong>
                 </div>
                 @endif

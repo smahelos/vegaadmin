@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Controllers\Frontend;
 
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\Test;
@@ -204,9 +204,9 @@ final class InvoiceContactControllerTest extends TestCase
         $this->assertNull($invoice->fresh()?->contact_id);
     }
 
-    private function invoiceOf(User $user): Invoice
+    private function invoiceOf(User $user): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->draft();
 
         return $invoiceFactory->create(

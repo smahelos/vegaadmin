@@ -11,7 +11,7 @@ use App\Models\CronTask;
 use App\Models\DatabaseMaintenanceLog;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\MysqlOptimizationLog;
 use App\Models\Page;
 use App\Models\PageCategory;
@@ -63,7 +63,7 @@ class AdminCrudSmokeTest extends TestCase
             'database-maintenance-log' => ['database-maintenance-log', DatabaseMaintenanceLog::class],
             'expense-category' => ['expense-category', ExpenseCategory::class],
             'expense' => ['expense', Expense::class],
-            'invoice' => ['invoice', Invoice::class],
+            'invoice' => ['invoice', IssuedDocument::class],
             'mysql-optimization-log' => ['mysql-optimization-log', MysqlOptimizationLog::class],
             'page-category' => ['page-category', PageCategory::class],
             'page' => ['page', Page::class],

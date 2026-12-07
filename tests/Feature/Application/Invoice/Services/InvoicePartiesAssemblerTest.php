@@ -24,7 +24,7 @@ use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsInvoiceInput;
@@ -267,7 +267,7 @@ final class InvoicePartiesAssemblerTest extends TestCase
     /** Updates the only invoice of the user. */
     private function update(InvoicePartySelection $parties): DocumentParties
     {
-        $invoiceQuery = Invoice::where('user_id', $this->user->id);
+        $invoiceQuery = IssuedDocument::where('user_id', $this->user->id);
         $invoice = $this->runAs(
             $this->idOf($this->user),
             new UpdateInvoice(

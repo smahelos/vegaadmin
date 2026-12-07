@@ -10,7 +10,7 @@ use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Time\Contracts\DateFormatterInterface;
 use App\Infrastructure\Notifications\Invoice\Messages\InvoiceUpcomingDueReminder;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,7 +21,7 @@ use Tests\TestCase;
 
 final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
 {
-    private Invoice $invoice;
+    private IssuedDocument $invoice;
 
     private User $user;
 
@@ -29,14 +29,14 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
     {
         parent::setUp();
 
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $now = CarbonImmutable::now();
         $issueDate = $now->subDays(25);
         $this->invoice = $invoiceFactory->create(
             [
                 'issue_date' => $issueDate->format('Y-m-d'), // 25 days ago
                 'due_in' => 30, // Due date = 25 days ago + 30 days = 5 days from now
-                'invoice_vs' => '2024-002',
+                'number' => '2024-002',
             ],
         );
 
@@ -59,7 +59,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -88,7 +88,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -114,7 +114,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -144,7 +144,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -158,7 +158,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
         $payloadProp->setAccessible(true);
         /** @var InvoiceReminderDTO $actual */
         $actual = $payloadProp->getValue($notification);
-        $this->assertEquals($this->invoice->invoice_vs, $actual->invoiceNumber);
+        $this->assertEquals($this->invoice->number, $actual->invoiceNumber);
     }
 
     #[Test]
@@ -171,7 +171,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -198,7 +198,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -230,7 +230,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -261,7 +261,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -292,7 +292,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -309,7 +309,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
         $viewData = $viewDataProperty->getValue($mailMessage);
 
         $this->assertArrayHasKey('invoiceNumber', $viewData);
-        $this->assertSame($this->invoice->invoice_vs, $viewData['invoiceNumber']);
+        $this->assertSame($this->invoice->number, $viewData['invoiceNumber']);
     }
 
     #[Test]
@@ -322,7 +322,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -357,7 +357,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -388,7 +388,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -418,7 +418,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -448,7 +448,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -476,7 +476,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -507,7 +507,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),
@@ -525,7 +525,7 @@ final class InvoiceUpcomingDueReminderFeatureTest extends TestCase
             total: Money::fromString('100', Currency::CZK),
             supplierName: 'Saved supplier',
             customerName: 'Saved customer',
-            invoiceNumber: $this->invoice->invoice_vs,
+            invoiceNumber: $this->invoice->number,
             dueDate: new \DateTimeImmutable(
                 $date->format('Y-m-d'),
             ),

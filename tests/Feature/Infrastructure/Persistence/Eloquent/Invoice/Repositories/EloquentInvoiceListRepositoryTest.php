@@ -8,8 +8,9 @@ use App\Application\Invoice\Queries\ListInvoices;
 use App\Domain\Invoice\DTO\InvoiceSearch;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\User\ValueObjects\UserId;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RunsUseCases;
@@ -56,13 +57,55 @@ final class EloquentInvoiceListRepositoryTest extends TestCase
         );
     }
 
+    #[Test]
+    public function lists_only_invoices(): void
+    {
+        $invoiceFactory = IssuedDocument::factory();
+        $invoice = $invoiceFactory->create();
+        $other = $invoiceFactory->create(['user_id' => $invoice->user_id]);
+        // No other type exists yet, so the row gets one the enum does not know
+        $query = DB::table('issued_documents');
+        $query->where('id', $other->id);
+        $query->update(
+            [
+                'type' => 'other',
+                'payment_status' => null,
+            ],
+        );
+        $owner = UserId::fromInt($invoice->user_id);
+        $user = User::findOrFail($invoice->user_id);
+        $user->assignRole('frontend_user');
+
+        $result = $this->runAs(
+            $owner,
+            new ListInvoices(
+                $owner,
+                new InvoiceSearch(
+                    '',
+                    null,
+                    null,
+                    null,
+                    'created_at',
+                    true,
+                ),
+                new PageRequest,
+            ),
+        );
+
+        $ids = [];
+        foreach ($result->items() as $listed) {
+            $ids[] = $listed->id->value;
+        }
+        $this->assertSame([$invoice->id], $ids);
+    }
+
     /** @return list<string|null> */
     private function numbersSortedBy(string $sort): array
     {
         $userFactory = User::factory();
         $user = $userFactory->create();
         $user->assignRole('frontend_user');
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $rows = [
             [
                 '2026000001',
@@ -84,7 +127,7 @@ final class EloquentInvoiceListRepositoryTest extends TestCase
             $invoiceFactory->create(
                 [
                     'user_id' => $user->id,
-                    'invoice_vs' => $number,
+                    'number' => $number,
                     'customer_name' => $customer,
                     'created_at' => $created,
                 ],

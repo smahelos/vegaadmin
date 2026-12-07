@@ -98,7 +98,7 @@ final class InvoiceRequest extends FormRequest
             ...InvoiceWriteDataInput::rules(),
             ...($this->isGuestStore() ? InvoiceWriteDataInput::guestRules() : []),
             // The guest invoice is printed in the guest's language
-            'document_language' => $this->isGuestStore() ? ['exclude'] : ['required', Rule::enum(Language::class)],
+            'language' => $this->isGuestStore() ? ['exclude'] : ['required', Rule::enum(Language::class)],
             // Ensure only allowed file types are accepted; allow SVG as image format
             'invoice_logo' => $this->isGuestStore() ? 'nullable|file|mimes:jpeg,jpg,png,gif,svg,webp|max:' . $maxFileSize : ['exclude'],
             // A signed-in user's invoice takes the flag of its business

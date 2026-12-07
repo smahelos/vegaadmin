@@ -7,7 +7,7 @@ export default class InvoiceNumberGenerator {
     
     init() {
         this.generateButton = document.getElementById('generate-invoice-number');
-        this.invoiceNumberInput = document.getElementById('invoice_vs');
+        this.invoiceNumberInput = document.getElementById('number');
         
         if (this.generateButton && this.invoiceNumberInput) {
             this.generateButton.addEventListener('click', this.generateNumber.bind(this));

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
@@ -12,20 +13,20 @@ use App\Domain\Payment\Enums\PaymentMethodCode;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Invoice>
+ * @extends Factory<IssuedDocument>
  */
-class InvoiceFactory extends Factory
+class IssuedDocumentFactory extends Factory
 {
     use DocumentParties;
 
-    protected $model = Invoice::class;
+    protected $model = IssuedDocument::class;
 
     public function definition(): array
     {
@@ -40,9 +41,10 @@ class InvoiceFactory extends Factory
         );
 
         return [
-            'invoice_vs' => $this->number($now),
-            'invoice_ks' => (random_int(0, 1) ? (string) $randKS : null),
-            'invoice_ss' => (random_int(0, 1) ? (string) $randSS : null),
+            'type' => DocumentType::INVOICE->value,
+            'number' => $this->number($now),
+            'constant_symbol' => (random_int(0, 1) ? (string) $randKS : null),
+            'specific_symbol' => (random_int(0, 1) ? (string) $randSS : null),
             'issue_date' => $issueDate->toDateString(),
             'tax_point_date' => $taxPointDate->toDateString(),
             'due_in' => random_int(14, 30),
@@ -59,11 +61,11 @@ class InvoiceFactory extends Factory
 
                 return $paymentMethodQuery->value('id');
             },
-            'payment_amount' => random_int(100, 10000),
-            'payment_currency' => 'CZK',
-            'invoice_text' => random_int(0, 1) ? 'Test invoice text' : null,
+            'total' => random_int(100, 10000),
+            'currency' => 'CZK',
+            'note' => random_int(0, 1) ? 'Test invoice text' : null,
             'template' => InvoiceTemplate::DEFAULT->value,
-            'document_language' => Language::CS->value,
+            'language' => Language::CS->value,
             ...$this->party('supplier'),
             ...$this->party('customer'),
         ];
@@ -76,7 +78,7 @@ class InvoiceFactory extends Factory
     {
         return $this->state(
             [
-                'invoice_vs' => null,
+                'number' => null,
                 'issue_date' => null,
                 'tax_point_date' => null,
                 'issued_at' => null,
@@ -90,7 +92,7 @@ class InvoiceFactory extends Factory
     public function withStoredPdf(string $content = '%PDF-1.4 stored'): static
     {
         return $this->afterCreating(
-            function (Invoice $invoice) use ($content): void {
+            function (IssuedDocument $invoice) use ($content): void {
                 $storage = app(DocumentPdfStorageInterface::class);
                 $path = $storage->store(
                     UserId::fromInt($invoice->user_id),

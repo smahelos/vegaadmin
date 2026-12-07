@@ -64,16 +64,6 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
     /**
-     * Get the invoices belonging to the user
-     *
-     * @return HasMany<Invoice, $this>
-     */
-    public function invoices(): HasMany
-    {
-        return $this->hasMany(Invoice::class);
-    }
-
-    /**
      * Get contacts belonging to this user
      *
      * @return HasMany<Contact, $this>

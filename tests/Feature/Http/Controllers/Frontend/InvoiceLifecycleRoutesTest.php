@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Frontend;
 
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -95,7 +95,7 @@ final class InvoiceLifecycleRoutesTest extends TestCase
         );
 
         $response->assertForbidden();
-        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $invoice->id]);
     }
 
     /** @param array<string, string> $data */
@@ -121,7 +121,7 @@ final class InvoiceLifecycleRoutesTest extends TestCase
         );
 
         $response->assertNotFound();
-        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
+        $this->assertDatabaseHas('issued_documents', ['id' => $invoice->id]);
     }
 
     /** @param array<string, string> $data */
@@ -152,9 +152,9 @@ final class InvoiceLifecycleRoutesTest extends TestCase
         $response->assertSessionHas('success');
     }
 
-    private function invoiceOf(User $user, bool $issued): Invoice
+    private function invoiceOf(User $user, bool $issued): IssuedDocument
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         if (!$issued) {
             $invoiceFactory = $invoiceFactory->draft();
         }
@@ -165,7 +165,7 @@ final class InvoiceLifecycleRoutesTest extends TestCase
     /** @param array<string, string> $data */
     private function url(
         string $route,
-        Invoice $invoice,
+        IssuedDocument $invoice,
         array $data,
     ): string {
         return route(

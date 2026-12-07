@@ -47,8 +47,8 @@ class EloquentProductMapper
         }
 
         $invoiceIds = [];
-        if ($model->relationLoaded('invoices')) {
-            $invoiceIds = $model->invoices->pluck('id');
+        if ($model->relationLoaded('documents')) {
+            $invoiceIds = $model->documents->pluck('id');
             $invoiceIds = $invoiceIds->all();
         }
 

@@ -7,7 +7,7 @@ namespace Tests\Feature\Infrastructure\Persistence\Eloquent\Invoice\Mappers;
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceListMapper;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -50,16 +50,16 @@ final class EloquentInvoiceListMapperTest extends TestCase
         $this->assertNull($dto->dueDate);
     }
 
-    private function invoice(?string $issueDate, ?int $days): Invoice
+    private function invoice(?string $issueDate, ?int $days): IssuedDocument
     {
-        $invoice = new Invoice;
+        $invoice = new IssuedDocument;
         $invoice->forceFill(
             [
                 'id' => 5,
-                'invoice_vs' => '2026000001',
+                'number' => '2026000001',
                 'customer_name' => 'Customer',
-                'payment_amount' => '1.00',
-                'payment_currency' => 'CZK',
+                'total' => '1.00',
+                'currency' => 'CZK',
                 'payment_status' => InvoiceStatus::PENDING->value,
                 'issue_date' => $issueDate,
                 'due_in' => $days,

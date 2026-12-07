@@ -19,7 +19,7 @@ use App\Domain\Shared\Translation\Enums\Language;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
 use App\Models\BankAccount as StoredBankAccount;
 use App\Models\Business;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -101,12 +101,12 @@ final class QrPaymentServiceFeatureTest extends TestCase
     #[Test]
     public function changing_and_archiving_the_source_account_does_not_change_the_printed_payment(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoice = $invoiceFactory->create(
             [
-                'invoice_vs' => '20260042',
-                'payment_amount' => '1234.56',
-                'payment_currency' => 'CZK',
+                'number' => '20260042',
+                'total' => '1234.56',
+                'currency' => 'CZK',
                 'account_iban' => 'CZ6508000000192000145399',
                 'account_number' => '19-2000145399',
                 'account_bank_code' => '0800',
@@ -135,7 +135,7 @@ final class QrPaymentServiceFeatureTest extends TestCase
         );
         $business->update(['archived_at' => now()]);
         $invoiceMapper = app(EloquentInvoiceMapper::class);
-        $invoice->load('invoiceProducts');
+        $invoice->load('lines');
         $stored = $invoiceMapper->toDto($invoice);
         $invoicePrintDataBuilder = app(InvoicePrintDataBuilderInterface::class);
         $printable = $invoicePrintDataBuilder->build(

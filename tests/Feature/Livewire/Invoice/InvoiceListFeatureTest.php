@@ -8,7 +8,7 @@ use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Livewire\Invoice\InvoiceList;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Livewire\Livewire;
@@ -33,14 +33,14 @@ final class InvoiceListFeatureTest extends TestCase
     #[Test]
     public function shows_only_owned_invoices_and_filter_options(): void
     {
-        $invoiceFactory = Invoice::factory();
-        $owned = $invoiceFactory->create(['user_id' => $this->user->id, 'invoice_vs' => 'OWNED-001']);
-        $foreign = $invoiceFactory->create(['invoice_vs' => 'FOREIGN-001']);
+        $invoiceFactory = IssuedDocument::factory();
+        $owned = $invoiceFactory->create(['user_id' => $this->user->id, 'number' => 'OWNED-001']);
+        $foreign = $invoiceFactory->create(['number' => 'FOREIGN-001']);
         $contactFactory = Contact::factory();
         $foreignContact = $contactFactory->create(['name' => 'Foreign Contact']);
         $component = Livewire::test(InvoiceList::class);
-        $component->assertSee($owned->invoice_vs);
-        $component->assertDontSee($foreign->invoice_vs);
+        $component->assertSee($owned->number);
+        $component->assertDontSee($foreign->number);
         $component->assertDontSee($foreignContact->name);
         $invoices = $component->viewData('invoices');
         $invoiceIds = $invoices->map(fn ($row): int => $row->id->value);
@@ -60,7 +60,7 @@ final class InvoiceListFeatureTest extends TestCase
     #[Test]
     public function a_draft_is_listed_as_a_draft_and_has_no_payment_status_to_filter(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $draftFactory = $invoiceFactory->draft();
         $draft = $draftFactory->create(['user_id' => $this->user->id]);
         $issued = $invoiceFactory->create(['user_id' => $this->user->id]);
@@ -103,27 +103,27 @@ final class InvoiceListFeatureTest extends TestCase
             'payment_status' => InvoiceStatus::PAID->value,
             'customer_name' => 'Stored Customer',
         ];
-        $invoiceFactory = Invoice::factory();
-        $match = $invoiceFactory->create($base + ['invoice_vs' => 'MATCH-001']);
+        $invoiceFactory = IssuedDocument::factory();
+        $match = $invoiceFactory->create($base + ['number' => 'MATCH-001']);
         $invoiceFactory->create(
             array_replace(
                 $base,
-                ['business_id' => $other->id, 'invoice_vs' => 'OTHER-BUSINESS'],
+                ['business_id' => $other->id, 'number' => 'OTHER-BUSINESS'],
             ),
         );
         $invoiceFactory->create(
-            array_replace($base, ['contact_id' => null, 'invoice_vs' => 'ONE-OFF']),
+            array_replace($base, ['contact_id' => null, 'number' => 'ONE-OFF']),
         );
         $invoiceFactory->create(
             array_replace(
                 $base,
-                ['payment_status' => InvoiceStatus::PENDING->value, 'invoice_vs' => 'UNPAID'],
+                ['payment_status' => InvoiceStatus::PENDING->value, 'number' => 'UNPAID'],
             ),
         );
         $invoiceFactory->create(
             array_replace(
                 $base,
-                ['customer_name' => 'Different Customer', 'invoice_vs' => 'OTHER-NAME'],
+                ['customer_name' => 'Different Customer', 'number' => 'OTHER-NAME'],
             ),
         );
 
@@ -157,13 +157,13 @@ final class InvoiceListFeatureTest extends TestCase
         $other = $businessFactory->create(['user_id' => $this->user->id]);
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $this->user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
                 'business_id' => $business->id,
                 'contact_id' => $contact->id,
-                'invoice_vs' => 'FIRST',
+                'number' => 'FIRST',
             ],
         );
         $invoiceFactory->create(
@@ -171,7 +171,7 @@ final class InvoiceListFeatureTest extends TestCase
                 'user_id' => $this->user->id,
                 'business_id' => $other->id,
                 'contact_id' => $contact->id,
-                'invoice_vs' => 'SECOND',
+                'number' => 'SECOND',
             ],
         );
         $invoiceFactory->create(
@@ -179,7 +179,7 @@ final class InvoiceListFeatureTest extends TestCase
                 'user_id' => $this->user->id,
                 'business_id' => $business->id,
                 'contact_id' => null,
-                'invoice_vs' => 'ONE-OFF',
+                'number' => 'ONE-OFF',
             ],
         );
         $component = Livewire::test(InvoiceList::class);
@@ -203,13 +203,13 @@ final class InvoiceListFeatureTest extends TestCase
         $contactFactory = Contact::factory();
         $archivedContactFactory = $contactFactory->archived();
         $contact = $archivedContactFactory->create(['user_id' => $this->user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
                 'business_id' => $business->id,
                 'contact_id' => $contact->id,
-                'invoice_vs' => 'HISTORY-001',
+                'number' => 'HISTORY-001',
             ],
         );
         $component = Livewire::test(InvoiceList::class);
@@ -275,11 +275,11 @@ final class InvoiceListFeatureTest extends TestCase
         $business = $businessFactory->create(['user_id' => $this->user->id]);
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $this->user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory = $invoiceFactory->count(12);
         // A number is unique per owner
         $invoiceFactory = $invoiceFactory->sequence(
-            fn (Sequence $sequence): array => ['invoice_vs' => 'PAGE-' . $sequence->index],
+            fn (Sequence $sequence): array => ['number' => 'PAGE-' . $sequence->index],
         );
         $invoiceFactory->create(
             [
@@ -331,11 +331,11 @@ final class InvoiceListFeatureTest extends TestCase
     #[Test]
     public function sorts_due_dates_and_ignores_unknown_sort_columns(): void
     {
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
-                'invoice_vs' => 'EARLY',
+                'number' => 'EARLY',
                 'issue_date' => '2026-01-10',
                 'due_in' => 5,
                 'created_at' => '2026-01-01',
@@ -344,7 +344,7 @@ final class InvoiceListFeatureTest extends TestCase
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
-                'invoice_vs' => 'LATER',
+                'number' => 'LATER',
                 'issue_date' => '2026-01-01',
                 'due_in' => 30,
                 'created_at' => '2026-01-02',
@@ -362,8 +362,8 @@ final class InvoiceListFeatureTest extends TestCase
     #[Test]
     public function links_the_invoice_number_to_the_invoice_detail(): void
     {
-        $invoiceFactory = Invoice::factory();
-        $invoice = $invoiceFactory->create(['user_id' => $this->user->id, 'invoice_vs' => 'DETAIL-001']);
+        $invoiceFactory = IssuedDocument::factory();
+        $invoice = $invoiceFactory->create(['user_id' => $this->user->id, 'number' => 'DETAIL-001']);
         $component = Livewire::test(InvoiceList::class);
         $application = app();
         $url = route(
@@ -384,16 +384,16 @@ final class InvoiceListFeatureTest extends TestCase
     {
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $this->user->id]);
-        $invoiceFactory = Invoice::factory();
+        $invoiceFactory = IssuedDocument::factory();
         $invoiceFactory->create(
             [
                 'user_id' => $this->user->id,
                 'contact_id' => $contact->id,
-                'invoice_vs' => 'LINKED-001',
+                'number' => 'LINKED-001',
                 'customer_name' => 'Stored Customer',
             ],
         );
-        $invoiceFactory->create(['user_id' => $this->user->id, 'invoice_vs' => 'OTHER-002']);
+        $invoiceFactory->create(['user_id' => $this->user->id, 'number' => 'OTHER-002']);
         $component = Livewire::test(InvoiceList::class);
         $component->set('search', 'LINKED-001');
         $component->assertSee('Stored Customer');

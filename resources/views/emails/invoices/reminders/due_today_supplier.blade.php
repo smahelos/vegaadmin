@@ -17,7 +17,7 @@
     <table style="width: 100%; margin: 15px 0; border-collapse: collapse;">
         <tr>
             <th style="text-align: left; padding: 8px; border-bottom: 1px solid #e8e5ef;">
-                {{ __('invoices.fields.invoice_vs') }}
+                {{ __('invoices.fields.number') }}
             </th>
             <td style="text-align: right; padding: 8px; border-bottom: 1px solid #e8e5ef;">
                 {{ $invoiceNumber }}

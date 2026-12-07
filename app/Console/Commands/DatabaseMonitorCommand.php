@@ -254,7 +254,7 @@ final class DatabaseMonitorCommand extends Command
         $this->info("\n📈 Testing Query Performance:");
 
         $testQueries = [
-            'invoices_count' => 'SELECT COUNT(*) FROM invoices',
+            'invoices_count' => 'SELECT COUNT(*) FROM issued_documents',
             'contacts_count' => 'SELECT COUNT(*) FROM contacts',
             'businesses_count' => 'SELECT COUNT(*) FROM businesses',
         ];

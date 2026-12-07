@@ -48,9 +48,9 @@ class InvoiceControllerGuestFeatureTest extends TestCase
         // Check a representative subset of required fields
         $response->assertJsonValidationErrors(
             [
-                'invoice_vs',
+                'number',
                 'payment_method_id',
-                'payment_currency',
+                'currency',
                 'issue_date',
                 'due_in',
                 'template',
@@ -71,7 +71,7 @@ class InvoiceControllerGuestFeatureTest extends TestCase
         );
         $response->assertOk();
         $response->assertJson(
-            ['success' => true, 'invoice_number' => $invoiceData['invoice_vs']],
+            ['success' => true, 'invoice_number' => $invoiceData['number']],
         );
         $response->assertSessionHas(
             'last_guest_invoice_token',
@@ -103,7 +103,7 @@ class InvoiceControllerGuestFeatureTest extends TestCase
     public function guest_deletes_the_invoice_of_their_session(): void
     {
         $store = app(TemporaryInvoiceStoreInterface::class);
-        $token = $store->store(['invoice_vs' => '20260001']);
+        $token = $store->store(['number' => '20260001']);
 
         $httpClient = $this->withSession(['last_guest_invoice_token' => $token]);
         $response = $httpClient->delete(
@@ -124,7 +124,7 @@ class InvoiceControllerGuestFeatureTest extends TestCase
     public function guest_cannot_delete_an_invoice_of_another_session(): void
     {
         $store = app(TemporaryInvoiceStoreInterface::class);
-        $token = $store->store(['invoice_vs' => '20260001']);
+        $token = $store->store(['number' => '20260001']);
 
         $httpClient = $this->withSession(
             ['last_guest_invoice_token' => str_repeat('a', 64)],
@@ -146,7 +146,7 @@ class InvoiceControllerGuestFeatureTest extends TestCase
     public function guest_invoice_is_not_deleted_over_get(): void
     {
         $store = app(TemporaryInvoiceStoreInterface::class);
-        $token = $store->store(['invoice_vs' => '20260001']);
+        $token = $store->store(['number' => '20260001']);
 
         $httpClient = $this->withSession(['last_guest_invoice_token' => $token]);
         $httpResponse = $httpClient->get(
@@ -176,7 +176,7 @@ class InvoiceControllerGuestFeatureTest extends TestCase
         );
         $this->assertNotNull($stored);
         $this->assertTrue($stored['is_vat_payer']);
-        $this->assertSame('121', $stored['payment_amount']);
+        $this->assertSame('121', $stored['total']);
     }
 
     #[Test]
@@ -201,10 +201,10 @@ class InvoiceControllerGuestFeatureTest extends TestCase
         $now = CarbonImmutable::now();
 
         return [
-            'invoice_vs' => $now->format('Y') . '0001',
+            'number' => $now->format('Y') . '0001',
             'payment_method_id' => $paymentMethodId,
-            'payment_amount' => 100,
-            'payment_currency' => 'CZK',
+            'total' => 100,
+            'currency' => 'CZK',
             'invoice-products' => json_encode(
                 [[
                     'name' => 'Service',

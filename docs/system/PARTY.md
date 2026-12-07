@@ -12,7 +12,7 @@ The user's businesses (their own identity on documents) and contacts (anyone the
 | Contact | `contacts` | `App\Models\Contact`, `ContactDTO`, `ContactId`, ports `ContactReadRepositoryInterface` and `ContactWriteRepositoryInterface` (`EloquentContactRepository`) |
 | Address | `addresses`, one per business or contact | `Address`, inside `PartyProfile` |
 | Bank account | `bank_accounts`, owned by a business or a contact (`AccountOwner`) | `BankAccountDTO`, `BankAccountId`, ports `BankAccountReadRepositoryInterface` and `BankAccountWriteRepositoryInterface` (`EloquentBankAccountRepository`); the account number itself is Payment's `BankAccount` |
-| Document party | `supplier_*`, `customer_*` and `account_*` columns of `invoices` and `expenses` | `DocumentParties`, `DocumentPartyDTO`, `DocumentAccountDTO`, `EloquentDocumentPartiesMapper` |
+| Document party | `supplier_*`, `customer_*` and `account_*` columns of `issued_documents` and `expenses` | `DocumentParties`, `DocumentPartyDTO`, `DocumentAccountDTO`, `EloquentDocumentPartiesMapper` |
 
 Businesses and contacts share the profile (`PartyProfile`, mapped once by `EloquentPartyProfileMapper`), the address, the bank accounts, the duplicate check (`DuplicateFinder`, `PartyRecords`), archiving instead of deleting, and the capacity limit. The user's default business is `users.default_business_id`; each business and contact has a default bank account.
 
@@ -88,7 +88,7 @@ The profile is written once for both entities, so a new field goes through every
 
 When documents should carry it too:
 
-- the `supplier_*` and `customer_*` columns of `invoices` and `expenses` (a migration), `App\Models\Expense`, `EloquentDocumentPartiesMapper`, `DocumentPartyDTO`;
+- the `supplier_*` and `customer_*` columns of `issued_documents` and `expenses` (a migration), `App\Models\Expense`, `EloquentDocumentPartiesMapper`, `DocumentPartyDTO`;
 - `DocumentPartyInput`, `AdminDocumentFormFields`, `DocumentPartyOptionResource`, the components `resources/views/components/party/document-contact-fields.blade.php` and `resources/views/components/party/document-profile.blade.php`, `resources/views/livewire/party/document-party-picker.blade.php`;
 - `database/factories/DocumentParties.php`;
 - printed: `PartyPrintDTO` and the three PDF templates, whose output is pinned by snapshot tests.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Invoice\Enums;
 
 /**
- * Payment status of an invoice, stored in `invoices.payment_status`; it covers the whole business case (D-050,
+ * Payment status of an invoice, stored in `issued_documents.payment_status` (only for an invoice); it covers the whole business case (D-050,
  * point 18). Being overdue is not a status: it follows from an unpaid status and a past due date.
  */
 enum InvoiceStatus: string

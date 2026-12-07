@@ -24,12 +24,12 @@ final class InvoiceWriteDataInput
     public static function rules(): array
     {
         return [
-            'invoice_ks' => 'nullable|string|max:20',
-            'invoice_ss' => 'nullable|string|max:20',
+            'constant_symbol' => 'nullable|string|max:20',
+            'specific_symbol' => 'nullable|string|max:20',
             'payment_method_id' => 'required|exists:payment_methods,id',
-            'payment_currency' => ['required', Rule::enum(Currency::class)],
+            'currency' => ['required', Rule::enum(Currency::class)],
             'due_in' => 'required|integer|min:1|max:' . InvoiceDueDate::MAX_DAYS,
-            'invoice_text' => 'nullable|string',
+            'note' => 'nullable|string',
             'template' => ['required', Rule::enum(InvoiceTemplate::class)],
         ];
     }
@@ -42,7 +42,7 @@ final class InvoiceWriteDataInput
     public static function guestRules(): array
     {
         return [
-            'invoice_vs' => self::numberRules(),
+            'number' => self::numberRules(),
             'issue_date' => 'required|date',
             'tax_point_date' => 'required|date',
         ];
@@ -67,16 +67,16 @@ final class InvoiceWriteDataInput
     public static function attributes(): array
     {
         return [
-            'invoice_vs' => __('invoices.fields.invoice_vs'),
-            'invoice_ks' => __('invoices.fields.invoice_ks'),
-            'document_language' => __('invoices.fields.document_language'),
-            'invoice_ss' => __('invoices.fields.invoice_ss'),
+            'number' => __('invoices.fields.number'),
+            'constant_symbol' => __('invoices.fields.constant_symbol'),
+            'language' => __('invoices.fields.language'),
+            'specific_symbol' => __('invoices.fields.specific_symbol'),
             'payment_method_id' => __('invoices.fields.payment_method_id'),
-            'payment_currency' => __('invoices.fields.payment_currency'),
+            'currency' => __('invoices.fields.currency'),
             'issue_date' => __('invoices.fields.issue_date'),
             'tax_point_date' => __('invoices.fields.tax_point_date'),
             'due_in' => __('invoices.fields.due_in'),
-            'invoice_text' => __('invoices.fields.invoice_text'),
+            'note' => __('invoices.fields.note'),
             'template' => __('invoices.fields.template'),
         ];
     }
@@ -85,14 +85,14 @@ final class InvoiceWriteDataInput
     public static function writeData(array $validated): InvoiceWriteData
     {
         return new InvoiceWriteData(
-            constantSymbol: $validated['invoice_ks'] ?? null,
-            specificSymbol: $validated['invoice_ss'] ?? null,
+            constantSymbol: $validated['constant_symbol'] ?? null,
+            specificSymbol: $validated['specific_symbol'] ?? null,
             dueIn: (int) $validated['due_in'],
-            currency: Currency::from($validated['payment_currency']),
+            currency: Currency::from($validated['currency']),
             paymentMethodId: PaymentMethodId::fromInt((int) $validated['payment_method_id']),
-            text: $validated['invoice_text'] ?? null,
+            text: $validated['note'] ?? null,
             template: InvoiceTemplate::from($validated['template']),
-            language: Language::from($validated['document_language']),
+            language: Language::from($validated['language']),
         );
     }
 

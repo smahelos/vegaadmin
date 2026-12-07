@@ -40,7 +40,7 @@ class PerformanceMetricFactory extends Factory
         ];
         $tables = [
             'users',
-            'invoices',
+            'issued_documents',
             'businesses',
             'contacts',
             'products',

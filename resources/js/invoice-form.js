@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Export to global scope
     window.currencyManager = currencyManager;
     
-    // If we are on edit page, try to load existing data from invoice_text field
+    // If we are on edit page, try to load existing data from note field
     if (document.getElementById('invoice-edit-form')) {
         const existingDataEl = document.getElementById('invoice-products');
         

@@ -269,19 +269,6 @@ class ProductFeatureTest extends TestCase
     }
 
     #[Test]
-    public function get_invoice_count_attribute_works(): void
-    {
-        $productFactory = Product::factory();
-        $product = $productFactory->create();
-
-        // Test that the accessor exists and returns a value
-        $invoiceCount = $product->getInvoiceCountAttribute();
-
-        $this->assertIsInt($invoiceCount);
-        $this->assertGreaterThanOrEqual(0, $invoiceCount);
-    }
-
-    #[Test]
     public function file_upload_methods_exist(): void
     {
         $productFactory = Product::factory();

@@ -10,7 +10,7 @@ use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMappe
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\Expense;
-use App\Models\Invoice;
+use App\Models\IssuedDocument;
 use App\Models\User;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -138,7 +138,7 @@ final class DevelopmentDataSeederTest extends TestCase
         foreach (DevelopmentDataSeeder::ACCOUNTS as $email => $account) {
             $userQuery = User::where('email', $email);
             $user = $userQuery->firstOrFail();
-            $invoiceQuery = Invoice::where('user_id', $user->id);
+            $invoiceQuery = IssuedDocument::where('user_id', $user->id);
             $invoices = $invoiceQuery->get();
 
             if ($account['guard'] === PermissionCatalog::BACKPACK) {
@@ -158,11 +158,11 @@ final class DevelopmentDataSeederTest extends TestCase
                 $email,
             );
             $draft = $drafts->first();
-            $this->assertNull($draft->invoice_vs, $email);
+            $this->assertNull($draft->number, $email);
             $issued = $invoices->whereNotNull('issued_at');
             $this->assertNotEmpty($issued, $email);
             $numbers = $issued->map(
-                fn (Invoice $invoice): string => $invoice->invoice_vs,
+                fn (IssuedDocument $invoice): string => $invoice->number,
             );
             $uniqueNumbers = $numbers->unique();
             $this->assertSame(
@@ -180,14 +180,14 @@ final class DevelopmentDataSeederTest extends TestCase
                 $this->assertSame(
                     $invoice->issue_date->format('Y'),
                     substr(
-                        $invoice->invoice_vs,
+                        $invoice->number,
                         0,
                         4,
                     ),
                     $email,
                 );
-                $invoice->load('invoiceProducts');
-                $this->assertTrue($invoice->invoiceProducts->isNotEmpty(), $email);
+                $invoice->load('lines');
+                $this->assertTrue($invoice->lines->isNotEmpty(), $email);
                 $dto = $invoiceMapper->toDto($invoice);
                 $totals = $dto->totals;
                 $total = $totals->total();
@@ -199,7 +199,7 @@ final class DevelopmentDataSeederTest extends TestCase
             // Dated when issued, so the seeded invoices leave the current month's quota free
             $this->assertFalse(
                 $issued->contains(
-                    fn (Invoice $invoice): bool => $invoice->issued_at->greaterThan($invoice->issue_date->endOfDay()),
+                    fn (IssuedDocument $invoice): bool => $invoice->issued_at->greaterThan($invoice->issue_date->endOfDay()),
                 ),
                 $email,
             );
@@ -231,7 +231,7 @@ final class DevelopmentDataSeederTest extends TestCase
             $first,
             $this->seededData($users->all()),
         );
-        $invoiceQuery = Invoice::whereIn('user_id', $users);
+        $invoiceQuery = IssuedDocument::whereIn('user_id', $users);
         $invoiceQuery->whereNotNull('pdf_path');
         $disk = Storage::disk('documents');
         $paths = $invoiceQuery->pluck('pdf_path');
@@ -268,10 +268,10 @@ final class DevelopmentDataSeederTest extends TestCase
         $expenseQuery->orderBy('expense_date');
         $expenseQuery->orderBy('amount');
         $expenseValues = $expenseQuery->pluck('amount');
-        $invoiceQuery = Invoice::whereIn('user_id', $userIds);
+        $invoiceQuery = IssuedDocument::whereIn('user_id', $userIds);
         $invoiceQuery->orderBy('user_id');
-        $invoiceQuery->orderBy('invoice_vs');
-        $invoiceValues = $invoiceQuery->pluck('payment_amount');
+        $invoiceQuery->orderBy('number');
+        $invoiceValues = $invoiceQuery->pluck('total');
 
         return [
             'businesses' => $businessValues->all(),
