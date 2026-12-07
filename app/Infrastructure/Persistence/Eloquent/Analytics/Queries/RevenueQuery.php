@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Eloquent\Analytics\Queries;
 
+use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Models\IssuedDocument;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +50,11 @@ final class RevenueQuery
 
     /**
      * Joins the sum of the issued corrective documents of each invoice as `case_corrections.total`
-     * and their number as `case_corrections.documents`.
+     * and their number as `case_corrections.documents`, summing only the owner's corrective documents.
      *
      * @param  Builder<IssuedDocument>  $query
      */
-    public static function withCorrections(Builder $query): void
+    public static function withCorrections(Builder $query, ReadScope $scope): void
     {
         $corrections = DB::table('corrective_documents');
         $corrections->join(
@@ -63,6 +64,7 @@ final class RevenueQuery
             'corrective_documents.document_id',
         );
         $corrections->whereNotNull('correction.issued_at');
+        $corrections->where('correction.user_id', $scope->owner->value);
         $corrections->select('corrective_documents.invoice_id');
         $corrections->selectRaw('SUM(correction.total) AS total');
         $corrections->selectRaw('COUNT(*) AS documents');

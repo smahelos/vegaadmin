@@ -22,7 +22,7 @@ final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepo
         $query->where('type', DocumentType::INVOICE->value);
         // A draft has no due date and is never sent to the customer
         $query->whereNotNull('issued_at');
-        CorrectionTotalsQuery::join($query);
+        CorrectionTotalsQuery::join($query, $scope);
         $invoice = $query->find($id->value);
 
         return $invoice === null ? null : EloquentReminderInvoiceMapper::toDTO($invoice);
@@ -35,7 +35,7 @@ final class EloquentInvoiceReminderRepository implements InvoiceReminderReadRepo
         $query->where('type', DocumentType::INVOICE->value);
         $query->whereNotNull('issued_at');
         $query->whereIn('payment_status', $statuses);
-        CorrectionTotalsQuery::join($query);
+        CorrectionTotalsQuery::join($query, $scope);
         $invoices = $query->lazyById();
 
         foreach ($invoices as $invoice) {

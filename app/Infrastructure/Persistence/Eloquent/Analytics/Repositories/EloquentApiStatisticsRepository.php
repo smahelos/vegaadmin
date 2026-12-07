@@ -146,7 +146,7 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
             $contactIds,
         );
         $query->where('issued_documents.type', DocumentType::INVOICE->value);
-        RevenueQuery::withCorrections($query);
+        RevenueQuery::withCorrections($query, $scope);
         $today = $this->clock->today();
         $unpaid = array_map(static fn (InvoiceStatus $status): string => $status->value, InvoiceStatus::unpaid());
         $placeholders = implode(

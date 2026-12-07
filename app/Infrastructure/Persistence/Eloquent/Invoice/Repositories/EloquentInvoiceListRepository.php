@@ -28,7 +28,7 @@ final class EloquentInvoiceListRepository implements InvoiceListReadRepositoryIn
         $query->where('type', DocumentType::INVOICE->value);
         $query->with('paymentMethod');
         $query->where('user_id', $scope->owner->value);
-        CorrectionTotalsQuery::join($query);
+        CorrectionTotalsQuery::join($query, $scope);
         if ($search->term !== '') {
             $query->where(
                 static function (Builder $query) use ($search): void {
