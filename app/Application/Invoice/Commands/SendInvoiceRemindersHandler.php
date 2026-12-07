@@ -33,6 +33,11 @@ final class SendInvoiceRemindersHandler
             0,
         );
         foreach ($this->invoices->unpaidForReminders($scope) as $invoice) {
+            $amountOwed = $invoice->businessCase->amountOwed();
+            // Nothing to remind of without an amount owed, a fully corrected invoice included
+            if (!$amountOwed->isPositive()) {
+                continue;
+            }
             $days = $invoice->dueDate->daysUntil($today);
             $type = match ($days) {
                 $daysBefore => InvoiceReminderType::UPCOMING_DUE,

@@ -17,11 +17,18 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Support\BuildsIssuedInvoices;
+use Tests\Support\BuildsParties;
 use Tests\Support\Fakes\CapturingInvoiceReminderNotifier;
+use Tests\Support\RunsUseCases;
 use Tests\TestCase;
 
 final class CheckInvoicePaymentStatusFeatureTest extends TestCase
 {
+    use BuildsIssuedInvoices;
+    use BuildsParties;
+    use RunsUseCases;
+
     /** @return array<string, array{int, InvoiceReminderType}> */
     public static function dueDates(): array
     {
@@ -287,6 +294,76 @@ final class CheckInvoicePaymentStatusFeatureTest extends TestCase
                 'customer_email' => 'customer@example.test',
             ],
         );
+    }
+
+    #[Test]
+    public function reminds_of_the_amount_owed_after_the_corrections_and_skips_a_fully_corrected_invoice(): void
+    {
+        $user = $this->frontendUser();
+        $businessFactory = Business::factory();
+        $business = $businessFactory->create(
+            [
+                'user_id' => $user->id,
+                'is_vat_payer' => true,
+            ],
+        );
+        $corrected = $this->issuedInvoiceOf(
+            $user,
+            $business,
+            [[
+                'Stůl',
+                '1',
+                '100.00',
+                '21',
+            ]],
+            '20260001',
+        );
+        $partly = $this->issuedInvoiceOf(
+            $user,
+            $business,
+            [[
+                'Stůl',
+                '1',
+                '100.00',
+                '21',
+            ], [
+                'Židle',
+                '1',
+                '50.00',
+                '21',
+            ]],
+            '20260002',
+        );
+        // Each correction cancels the first line: 121 CZK of the invoices
+        $this->issueCorrection(
+            $user,
+            $this->correctionDraftOf($user, $corrected),
+            '20260003',
+        );
+        $this->issueCorrection(
+            $user,
+            $this->correctionDraftOf($user, $partly),
+            '20260004',
+        );
+        $invoiceQuery = IssuedDocument::whereKey([$corrected->id, $partly->id]);
+        $invoiceQuery->update(
+            ['supplier_email' => null, 'customer_email' => 'customer@example.test'],
+        );
+        // Issued on 10 March with 14 days to pay
+        $this->travelTo(
+            CarbonImmutable::parse('2026-03-24 12:00'),
+        );
+        $notifier = $this->captureReminders();
+
+        $this->assertSame(
+            0,
+            Artisan::call('invoices:check-payment-status'),
+        );
+        $this->assertCount(1, $notifier->sent);
+        [$type, $payload] = $notifier->sent[0];
+        $this->assertSame(InvoiceReminderType::DUE_TODAY, $type);
+        $this->assertSame('20260002', $payload->invoiceNumber);
+        $this->assertSame('60.5', $payload->amountOwed->amount);
     }
 
     private function captureReminders(): CapturingInvoiceReminderNotifier

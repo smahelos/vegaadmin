@@ -33,7 +33,7 @@
         </tr>
         <tr>
             <th style="text-align: left; padding: 8px; border-bottom: 1px solid #e8e5ef;">
-                {{ __('invoices.fields.amount') }}
+                {{ __('invoices.fields.amount_owed') }}
             </th>
             <td style="text-align: right; padding: 8px; border-bottom: 1px solid #e8e5ef; color: #e53e3e; font-weight: bold;">
                 {{ $formattedAmount }}

@@ -218,15 +218,20 @@ final class InvoiceController extends Controller
             ),
         );
         $invoice = $detail->invoice;
+        $status = $invoice->issue === null ? null : $invoice->status;
 
         return view(
             'frontend.invoices.show',
             [
                 'detail' => $detail,
+                'statusLabel' => __(
+                    $this->statuses->key($status, $detail->businessCase),
+                ),
+                'amountOwed' => $this->details->amountOwed($detail, $locale),
                 'invoice' => $invoice,
                 'parties' => $invoice->parties,
                 'presenter' => $this->details,
-                'statusColor' => $this->statuses->color($invoice->issue === null ? null : $invoice->status),
+                'statusColor' => $this->statuses->color($status, $detail->businessCase),
                 'countries' => $this->countries->options($locale),
                 'openIssueDialog' => $request->boolean('issue'),
             ],

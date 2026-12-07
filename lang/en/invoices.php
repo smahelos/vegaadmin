@@ -49,6 +49,7 @@ return [
         'actions' => 'Actions',
         'description' => 'Description',
         'amount' => 'Amount',
+        'amount_owed' => 'Amount owed',
         'total' => 'Total',
         'number_short' => 'VS',
         'invoice_items' => 'Invoice items',
@@ -235,6 +236,7 @@ return [
         'pending' => 'Pending',
         'overdue' => 'Overdue',
         'draft' => 'Draft',
+        'fully_corrected' => 'Fully corrected',
     ],
     'qr_code_info' => 'Use the QR code for payment',
     'defaults' => [

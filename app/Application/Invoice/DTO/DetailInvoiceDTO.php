@@ -6,6 +6,7 @@ namespace App\Application\Invoice\DTO;
 
 use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
 use App\Domain\Invoice\DTO\InvoiceDTO;
+use App\Domain\Invoice\ValueObjects\BusinessCase;
 use App\Domain\Party\DTO\ContactDTO;
 use App\Domain\Party\DTO\DuplicatePartyDTO;
 use App\Domain\Payment\Enums\PaymentMethodCode;
@@ -19,6 +20,7 @@ final readonly class DetailInvoiceDTO
 {
     /**
      * @param  list<CorrectiveDocumentDTO>  $corrections  Drafts and issued, of an issued invoice
+     * @param  BusinessCase|null  $businessCase  Of an issued invoice
      */
     public function __construct(
         public InvoiceDTO $invoice,
@@ -27,5 +29,6 @@ final readonly class DetailInvoiceDTO
         public ?DuplicatePartyDTO $contactToLink,
         public bool $vatPayer,
         public array $corrections = [],
+        public ?BusinessCase $businessCase = null,
     ) {}
 }

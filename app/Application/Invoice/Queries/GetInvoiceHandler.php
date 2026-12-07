@@ -8,6 +8,7 @@ use App\Application\Invoice\DTO\DetailInvoiceDTO;
 use App\Domain\Invoice\Contracts\CorrectiveDocumentReadRepositoryInterface;
 use App\Domain\Invoice\Contracts\InvoiceDtoReadRepositoryInterface;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
+use App\Domain\Invoice\ValueObjects\BusinessCase;
 use App\Domain\Party\Contracts\BusinessReadRepositoryInterface;
 use App\Domain\Party\Contracts\ContactReadRepositoryInterface;
 use App\Domain\Party\DTO\DocumentParties;
@@ -48,13 +49,16 @@ final class GetInvoiceHandler
 
         $issue = $invoice->issue;
         if ($issue !== null) {
+            $corrections = $this->corrections->listForInvoice($invoice->id, $scope);
+
             return new DetailInvoiceDTO(
                 $invoice,
                 $paymentMethod?->code,
                 $contact,
                 null,
                 $issue->vatPayer,
-                $this->corrections->listForInvoice($invoice->id, $scope),
+                $corrections,
+                BusinessCase::of($invoice->totalAmount, $corrections),
             );
         }
         // A draft follows the business until it is issued (D-050, point 6)

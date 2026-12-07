@@ -49,6 +49,7 @@ return [
         'actions' => 'Aktionen',
         'description' => 'Beschreibung',
         'amount' => 'Betrag',
+        'amount_owed' => 'Offener Betrag',
         'total' => 'Gesamt',
         'number_short' => 'VS',
         'invoice_items' => 'Rechnungspositionen',
@@ -235,6 +236,7 @@ return [
         'pending' => 'Ausstehend',
         'overdue' => 'Überfällig',
         'draft' => 'Entwurf',
+        'fully_corrected' => 'Vollständig korrigiert',
     ],
     'qr_code_info' => 'Verwenden Sie den QR-Code für die Zahlung',
     'defaults' => [

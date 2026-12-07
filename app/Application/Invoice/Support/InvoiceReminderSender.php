@@ -38,7 +38,7 @@ final class InvoiceReminderSender
                 $type,
                 new InvoiceReminderDTO(
                     invoiceId: $invoice->id,
-                    total: $invoice->total,
+                    amountOwed: $invoice->businessCase->amountOwed(),
                     supplierName: $invoice->supplier->name,
                     customerName: $invoice->customer->name,
                     invoiceNumber: $invoice->number,
