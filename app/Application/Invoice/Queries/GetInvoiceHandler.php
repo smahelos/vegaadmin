@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Invoice\Queries;
 
 use App\Application\Invoice\DTO\DetailInvoiceDTO;
+use App\Domain\Invoice\Contracts\CorrectiveDocumentReadRepositoryInterface;
 use App\Domain\Invoice\Contracts\InvoiceDtoReadRepositoryInterface;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
 use App\Domain\Party\Contracts\BusinessReadRepositoryInterface;
@@ -25,6 +26,7 @@ final class GetInvoiceHandler
         private readonly PaymentMethodDtoReadRepositoryInterface $paymentMethods,
         private readonly DuplicateFinder $duplicates,
         private readonly BusinessReadRepositoryInterface $businesses,
+        private readonly CorrectiveDocumentReadRepositoryInterface $corrections,
     ) {}
 
     public function handle(GetInvoice $query, ReadScope $scope): DetailInvoiceDTO
@@ -52,6 +54,7 @@ final class GetInvoiceHandler
                 $contact,
                 null,
                 $issue->vatPayer,
+                $this->corrections->listForInvoice($invoice->id, $scope),
             );
         }
         // A draft follows the business until it is issued (D-050, point 6)

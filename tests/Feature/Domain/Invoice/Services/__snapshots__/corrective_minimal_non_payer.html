@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Opravný doklad 20260007</title>
+ <style>
+ @page {
+ margin: 15mm 10mm;
+ }
+
+ body {
+ font-family: DejaVu Sans, Arial, sans-serif;
+ font-size: 10px;
+ line-height: 1.3;
+ color: #2d3748;
+ margin: 0;
+ padding: 0;
+ }
+
+ .header {
+ margin-bottom: 20px;
+ padding-bottom: 10px;
+ border-bottom: 1px solid #5c5e60;
+ }
+
+ .header-logo-container {
+ max-height: 40px;
+ float: left;
+ text-align: right;
+ width: 30%;
+ object-fit: contain;
+ }
+
+ .header-logo {
+ width: 100%;
+ height: auto;
+ object-fit: contain;
+ }
+
+ .header-content {
+ float: left;
+ text-align: left;
+ width: 70%;
+ }
+
+ .invoice-title {
+ font-size: 20px;
+ font-weight: bold;
+ margin-bottom: 3px;
+ text-transform: uppercase;
+ letter-spacing: 3px;
+ color: #2d3748;
+ }
+
+ .invoice-number {
+ font-size: 12px;
+ margin-bottom: 0;
+ color: #718096;
+ }
+
+ .section {
+ margin-bottom: 20px;
+ }
+
+ .section-title {
+ font-size: 11px;
+ font-weight: bold;
+ border-bottom: 1px solid #e2e8f0;
+ padding-bottom: 3px;
+ margin-bottom: 10px;
+ color: #2d3748;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ .parties {
+ display: flex;
+ margin-bottom: 25px;
+ justify-content: space-between;
+ }
+
+ .supplier-info {
+ width: 97%;
+ margin-right: 3%;
+ }
+
+ .customer-info {
+ width: 97%;
+ margin-left: 3%;
+ }
+
+ .supplier-info h3,
+ .customer-info h3 {
+ margin-top: 0;
+ margin-bottom: 10px;
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ color: #2d3748;
+ }
+
+ .supplier-info p,
+ .customer-info p {
+ margin: 3px 0;
+ line-height: 1.4;
+ }
+
+ .row {
+ display: flex;
+ margin-bottom: 3px;
+ }
+
+ .col {
+ flex: 1;
+ }
+
+ .col-left {
+ width: 48%;
+ float: left;
+ }
+
+ .col-right {
+ width: 48%;
+ float: right;
+ }
+
+ .clearfix:after {
+ content: "";
+ display: table;
+ clear: both;
+ }
+
+ .info-row {
+ margin-bottom: 3px;
+ line-height: 1.4;
+ display: flex;
+ justify-content: space-between;
+ }
+
+ .info-label {
+ font-weight: normal;
+ color: #718096;
+ min-width: 120px;
+ }
+
+ .info-value {
+ font-weight: bold;
+ color: #2d3748;
+ text-align: right;
+ }
+
+ .payment-info {
+ padding-right: 15px;
+ }
+
+ .payment-info-title {
+ font-weight: bold;
+ margin-bottom: 10px;
+ color: #2d3748;
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ .qr-code {
+ text-align: left;
+ padding-right: 15px;
+ }
+
+ .qr-code h3 {
+ margin-top: 0;
+ color: #2d3748;
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ .qr-code img {
+ max-width: 100px;
+ max-height: 100px;
+ border: 1px solid #e2e8f0;
+ padding: 3px;
+ background: white;
+ }
+
+
+ table {
+ width: 100%;
+ border-collapse: collapse;
+ margin: 10px 0;
+ background: white;
+ }
+
+ table th {
+ background-color: #ebf1f6;
+ color: #2d3748;
+ text-align: left;
+ font-weight: bold;
+ font-size: 9px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+
+ table th,
+ table td {
+ border: 1px solid #e2e8f0;
+ padding: 8px 10px;
+ }
+
+ table tr:nth-child(even) {
+ background: #f7fafc;
+ }
+
+ .text-right {
+ text-align: right;
+ }
+
+ .amount-total {
+ background-color: #ebf1f6;
+ color: #2d3748;
+ font-weight: bold;
+ }
+
+ .payment-details {
+ background-color: #fed7d7;
+ color: #c53030;
+ padding: 10px;
+ margin-bottom: 20px;
+ font-weight: bold;
+ text-align: center;
+ border: 1px solid #fc8181;
+ }
+
+ .red {
+ color: #c53030;
+ font-weight: bold;
+ }
+ </style>
+</head>
+
+<body>
+ <div class="header">
+ <div class="header-content">
+ <div class="invoice-title">Opravný doklad</div>
+ <div class="invoice-number">Číslo: 20260007</div>
+ </div>
+
+
+ <div style="width: 100px;"></div>
+ <div class="clearfix"></div>
+
+ </div>
+ <div class="parties clearfix">
+ <div class="col-left">
+ <div class="supplier-info">
+ <div class="section-title">Dodavatel</div>
+ <p><strong>Snapshot Supplier s.r.o.</strong></p>
+ <p>Hlavní 1</p>
+ <p>602 00 Brno, CZ</p>
+
+ <p>IČO: 27074358</p>
+
+ <p>C 12345 vedená u Městského soudu v Praze</p>
+ <p>Neplátce DPH</p>
+ </div>
+ </div>
+ <div class="col-right">
+ <div class="customer-info">
+ <div class="section-title">Odběratel</div>
+ <p><strong>Snapshot Customer s.r.o.</strong></p>
+ <p>Hlavní 1</p>
+ <p>602 00 Brno, CZ</p>
+
+
+ </div>
+ </div>
+ </div>
+
+ <div class="section clearfix">
+ <div class="section-title">Údaje o dokladu</div>
+ <div class="clearfix">
+ <div class="col-left">
+ <div class="info-row">
+ <span class="info-label">Datum vystavení:</span>
+ <span class="info-value">15. 3. 2026</span>
+ </div>
+ <div class="info-row">
+ <span class="info-label">Den uskutečnění opravy:</span>
+ <span class="info-value">12. 3. 2026</span>
+ </div>
+ </div>
+
+ <div class="col-right">
+ <div class="info-row">
+ <span class="info-label">Způsob platby:</span>
+ <span class="info-value">Bankovní převod</span>
+ </div>
+
+
+
+ </div>
+ </div>
+ </div>
+
+ <!-- Invoice amounts -->
+ <div class="section clearfix">
+ <div class="section-title">Opravovaná faktura</div>
+ <div class="info-row">
+ <span class="info-label">Číslo opravované faktury:</span>
+ <span class="info-value">20260001</span>
+ </div>
+ <div class="info-row">
+ <span class="info-label">Datum vystavení opravované faktury:</span>
+ <span class="info-value">10. 3. 2026</span>
+ </div>
+ <div class="info-row">
+ <span class="info-label">Důvod opravy:</span>
+ <span class="info-value">Vrácení zboží</span>
+ </div>
+</div>
+ <div class="section">
+ <div class="section-title">Rozdíly</div>
+ <!-- Structured data from JSON -->
+ <table>
+ <thead>
+ <tr>
+ <th>Název položky</th>
+ <th>Množství</th>
+ <th>Jednotka</th>
+ <th>Cena/ks</th>
+ <th class="text-right">Celkem</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>Snapshot consulting</td>
+ <td>-1</td>
+ <td>hodin</td>
+ <td>100,00 Kč</td>
+ <td class="text-right">-100,00 Kč</td>
+ </tr>
+ </tbody>
+ <tfoot>
+ <tr class="amount-total">
+ <td colspan="4"><strong>Rozdíl celkem</strong></td>
+ <td class="text-right"><strong>-100,00 Kč</strong></td>
+ </tr>
+ </tfoot>
+ </table>
+
+ </div>
+
+ <!-- Payment information and QR code -->
+ <div class="clearfix">
+ <div class="">
+ <div class="payment-info">
+ <div class="section-title">Informace pro platbu</div>
+
+ <div class="info-row">
+ <span class="info-label">Název banky:</span>
+ <span class="info-value">Snapshot bank</span>
+ </div>
+
+ <div class="info-row">
+ <span class="info-label">Číslo účtu:</span>
+ <span class="info-value">2001234561/2010</span>
+ </div>
+
+ <div class="info-row">
+ <span class="info-label">IBAN:</span>
+ <span class="info-value">CZ1520100000002001234561</span>
+ </div>
+
+
+ <div class="info-row">
+ <span class="info-label">Částka:</span>
+ <span class="info-value">-100,00 Kč</span>
+ </div>
+ <div class="info-row">Rozdíl vám vrátíme nebo započteme.</div>
+
+ <div class="info-row">
+ <span class="info-label">VS:</span>
+ <span class="info-value">20260001</span>
+ </div>
+ </div>
+ </div>
+ </div>
+
+</body>
+
+</html>

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Invoice\Queries\GetIssuedCorrectiveDocumentPdf;
 use App\Application\Invoice\Queries\GetIssuedInvoicePdf;
 use App\Application\Invoice\Queries\ListDocumentBankAccounts;
 use App\Application\Invoice\Queries\ListDocumentBusinesses;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Admin\BankCrudController;
 use App\Http\Controllers\Admin\BusinessCrudController;
 use App\Http\Controllers\Admin\CacheManagementController;
 use App\Http\Controllers\Admin\ContactCrudController;
+use App\Http\Controllers\Admin\CorrectiveDocumentCrudController;
 use App\Http\Controllers\Admin\CronTaskCrudController;
 use App\Http\Controllers\Admin\DatabaseDashboardController;
 use App\Http\Controllers\Admin\DatabaseMaintenanceLogCrudController;
@@ -79,6 +81,11 @@ Route::group(
         $route->whereNumber('id');
         $route->name('admin.invoices.download');
         $route->middleware('allowed:' . GetIssuedInvoicePdf::class);
+        Route::crud('corrective-document', CorrectiveDocumentCrudController::class);
+        $route = Route::get('corrective-document/{id}/download', [CorrectiveDocumentCrudController::class, 'download']);
+        $route->whereNumber('id');
+        $route->name('admin.corrective-documents.download');
+        $route->middleware('allowed:' . GetIssuedCorrectiveDocumentPdf::class);
         Route::crud('business', BusinessCrudController::class);
         $route = Route::post('business/{id}/archive', [BusinessCrudController::class, 'archive']);
         $route->whereNumber('id');

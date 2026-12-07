@@ -2,6 +2,7 @@
 
 namespace App\Domain\Invoice\Contracts;
 
+use App\Domain\Invoice\DTO\CorrectiveDocumentDTO;
 use App\Domain\Invoice\DTO\InvoiceDTO;
 use App\Domain\Invoice\DTO\PrintableInvoiceDTO;
 use App\Domain\Party\DTO\InvoicingSettings;
@@ -16,4 +17,9 @@ interface InvoicePrintDataBuilderInterface
      *                                       prints the ones copied at issue
      */
     public function build(InvoiceDTO $invoice, InvoicingSettings $business): PrintableInvoiceDTO;
+
+    /**
+     * @param  InvoicingSettings  $business  The supplier's current register entry, printed on a draft
+     */
+    public function buildCorrection(CorrectiveDocumentDTO $document, InvoicingSettings $business): PrintableInvoiceDTO;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Invoice\Contracts;
 
+use App\Domain\Invoice\ValueObjects\CorrectiveDocumentId;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\User\ValueObjects\UserId;
 
@@ -13,7 +14,7 @@ interface DocumentPdfStorageInterface
     /** @return string The stored path */
     public function store(
         UserId $owner,
-        InvoiceId $id,
+        InvoiceId|CorrectiveDocumentId $id,
         string $content,
     ): string;
 

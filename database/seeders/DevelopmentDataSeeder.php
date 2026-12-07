@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Application\Invoice\Commands\CreateCorrectiveDocument;
+use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueInvoice;
+use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
+use App\Domain\Invoice\DTO\CorrectiveLineWriteData;
 use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\Enums\InvoiceStatus;
@@ -184,9 +188,18 @@ final class DevelopmentDataSeeder extends Seeder
         $invoiceIds = $query->pluck('id');
         // The new invoices get new ids, so their files would not overwrite these
         $query->whereNotNull('pdf_path');
-        foreach ($query->pluck('pdf_path') as $path) {
-            $this->pdfs->delete($path);
-        }
+        $paths = $query->pluck('pdf_path');
+
+        // A correction may change a line an earlier one added, so the references go before any document
+        $query = DB::table('corrective_document_lines');
+        $query->whereIn('document_id', $invoiceIds);
+        $query->delete();
+
+        // Corrective documents go first: they refer to the invoices and their lines; their own rows cascade
+        $query = DB::table('issued_documents');
+        $query->where('user_id', $user->id);
+        $query->where('type', DocumentType::CORRECTIVE_DOCUMENT->value);
+        $query->delete();
 
         $query = DB::table('issued_document_lines');
         $query->whereIn('document_id', $invoiceIds);
@@ -195,6 +208,10 @@ final class DevelopmentDataSeeder extends Seeder
         $query = DB::table('issued_documents');
         $query->where('user_id', $user->id);
         $query->delete();
+        // Only now: a failed delete above keeps the documents, which still need their files
+        foreach ($paths as $path) {
+            $this->pdfs->delete($path);
+        }
 
         $query = DB::table('expenses');
         $query->where('user_id', $user->id);
@@ -785,6 +802,7 @@ final class DevelopmentDataSeeder extends Seeder
         }
 
         array_pop($drafts);
+        $issued = [];
         foreach ($drafts as [$invoice, $date]) {
             $year = (int) $date->format('Y');
             $sequences[$year] = ($sequences[$year] ?? 0) + 1;
@@ -807,6 +825,84 @@ final class DevelopmentDataSeeder extends Seeder
                 ],
             );
             $invoice->save();
+            $issued[] = $invoice->id;
+        }
+        $this->createCorrections(
+            $owner,
+            $issued,
+            $sequences,
+            $today,
+        );
+    }
+
+    /**
+     * The last issued invoice gets a corrective document returning its first line, the one before it an additional
+     * charge, both issued today through the use cases.
+     *
+     * @param  list<int>  $invoiceIds
+     * @param  array<int, int>  $sequences  The last sequence used by year
+     */
+    private function createCorrections(
+        UserId $owner,
+        array $invoiceIds,
+        array $sequences,
+        DateTimeImmutable $today,
+    ): void {
+        $actor = Actor::user($owner);
+        $year = (int) $today->format('Y');
+        $sequence = $sequences[$year] ?? 0;
+        $corrected = array_reverse(
+            array_slice($invoiceIds, -2),
+        );
+        foreach ($corrected as $index => $invoiceId) {
+            $form = $this->useCases->run(
+                $actor,
+                new GetCorrectiveDocumentCreateForm(
+                    $owner,
+                    InvoiceId::fromInt($invoiceId),
+                ),
+            );
+            $quantities = [];
+            $addedLines = [];
+            if ($index === 0) {
+                $reason = 'Vrácení zboží';
+                $lines = $form->state->lines();
+                $quantities[$lines[0]->line->id->value] = '0';
+            } else {
+                $reason = 'Doúčtování dopravy';
+                $vatPayer = $form->invoice->issue?->vatPayer ?? false;
+                $addedLines[] = new CorrectiveLineWriteData(
+                    name: 'Doprava',
+                    quantity: '1',
+                    unit: Unit::PIECES,
+                    price: Money::fromString('350', Currency::CZK),
+                    taxRate: $vatPayer ? '21' : '0',
+                );
+            }
+            $document = $this->useCases->run(
+                $actor,
+                new CreateCorrectiveDocument(
+                    $owner,
+                    InvoiceId::fromInt($invoiceId),
+                    $reason,
+                    $form->invoice->parties->customer,
+                    false,
+                    $form->state->quantitiesAfter([]),
+                    $quantities,
+                    $addedLines,
+                ),
+            );
+            $sequence++;
+            $this->useCases->run(
+                $actor,
+                new IssueCorrectiveDocument(
+                    $owner,
+                    $document->id,
+                    InvoiceNumber::fromYearAndSequence($year, $sequence),
+                    $today,
+                    null,
+                ),
+            );
         }
     }
 

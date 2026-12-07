@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Invoice\Enums\DocumentType;
 use App\Infrastructure\Shared\File\Traits\HasFileUploads;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Cviebrock\EloquentSluggable\Sluggable;
@@ -79,11 +80,11 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
     /**
-     * Get the issued documents with a line of this product
+     * The invoices with a line of this product, each once; corrective documents do not count
      *
      * @return BelongsToMany<IssuedDocument, $this>
      */
-    public function documents(): BelongsToMany
+    public function invoices(): BelongsToMany
     {
         $relation = $this->belongsToMany(
             IssuedDocument::class,
@@ -91,20 +92,8 @@ class Product extends Model
             'product_id',
             'document_id',
         );
-        $relation->withPivot(
-            [
-                'name',
-                'quantity',
-                'price',
-                'currency',
-                'unit',
-                'category',
-                'description',
-                'is_custom_product',
-                'tax_rate',
-            ],
-        );
-        $relation->withTimestamps();
+        $relation->where('issued_documents.type', DocumentType::INVOICE->value);
+        $relation->distinct();
 
         return $relation;
     }

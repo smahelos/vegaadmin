@@ -11,6 +11,8 @@ use App\Application\Invoice\Contracts\TemporaryInvoiceStoreInterface;
 use App\Application\Invoice\Services\InvoiceRequestAssembler;
 use App\Application\Invoice\Services\TemporaryInvoicePrintDataFactory;
 use App\Application\Invoice\Services\TemporaryInvoiceStore;
+use App\Domain\Invoice\Contracts\CorrectiveDocumentReadRepositoryInterface;
+use App\Domain\Invoice\Contracts\CorrectiveDocumentWriteRepositoryInterface;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
 use App\Domain\Invoice\Contracts\InvoiceDtoReadRepositoryInterface;
 use App\Domain\Invoice\Contracts\InvoiceDtoWriteRepositoryInterface;
@@ -22,6 +24,7 @@ use App\Domain\Invoice\Services\InvoicePrintDataBuilder;
 use App\Infrastructure\Notifications\Invoice\LaravelInvoiceReminderNotifier;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\IssuedDocumentObserver;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Observers\TaxObserver;
+use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentCorrectiveDocumentRepository;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceDtoRepository;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceListRepository;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Repositories\EloquentInvoiceReminderRepository;
@@ -84,6 +87,16 @@ class InvoiceServiceProvider extends ServiceProvider
         $this->app->bind(
             InvoiceDtoWriteRepositoryInterface::class,
             EloquentInvoiceDtoRepository::class,
+        );
+
+        $this->app->bind(
+            CorrectiveDocumentReadRepositoryInterface::class,
+            EloquentCorrectiveDocumentRepository::class,
+        );
+
+        $this->app->bind(
+            CorrectiveDocumentWriteRepositoryInterface::class,
+            EloquentCorrectiveDocumentRepository::class,
         );
     }
 

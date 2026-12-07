@@ -3,6 +3,9 @@
 namespace App\Exceptions;
 
 use App\Domain\Expense\Exceptions\ExpenseNotFoundException;
+use App\Domain\Invoice\Exceptions\CorrectedLineNotFoundException;
+use App\Domain\Invoice\Exceptions\CorrectionBelowZeroException;
+use App\Domain\Invoice\Exceptions\CorrectiveDocumentNotFoundException;
 use App\Domain\Invoice\Exceptions\InvoiceIssuedException;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
 use App\Domain\Invoice\Exceptions\InvoiceNotIssuedException;
@@ -92,6 +95,8 @@ class ExceptionHandling
         foreach (
             [
                 InvoiceNotFoundException::class,
+                CorrectiveDocumentNotFoundException::class,
+                CorrectedLineNotFoundException::class,
                 ExpenseNotFoundException::class,
                 BusinessNotFoundException::class,
                 ContactNotFoundException::class,
@@ -166,6 +171,13 @@ class ExceptionHandling
             fn (InvoiceNotIssuedException $e, Request $request): JsonResponse|RedirectResponse => self::back(
                 $request,
                 __('invoices.messages.draft_without_status'),
+            ),
+        );
+        // The form refuses it on its line; here only when a correction of the same invoice was issued meanwhile
+        $exceptions->render(
+            fn (CorrectionBelowZeroException $e, Request $request): JsonResponse|RedirectResponse => self::back(
+                $request,
+                __('corrective_documents.validation.below_zero'),
             ),
         );
         // StoredInvoicePdf logs the damaged file as critical with its context, so it is not reported again

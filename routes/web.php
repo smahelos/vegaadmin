@@ -17,6 +17,7 @@ use App\Http\Controllers\Frontend\Auth\LoginController;
 use App\Http\Controllers\Frontend\Auth\RegisterController;
 use App\Http\Controllers\Frontend\BusinessController;
 use App\Http\Controllers\Frontend\ContactController;
+use App\Http\Controllers\Frontend\CorrectiveDocumentController;
 use App\Http\Controllers\Frontend\DashboardController;
 use App\Http\Controllers\Frontend\InvoiceContactController;
 use App\Http\Controllers\Frontend\InvoiceController;
@@ -107,6 +108,23 @@ $registrar->group(
                         $route->whereNumber('invoice');
                         $route->name('frontend.invoices.link-contact');
                         $route->middleware('allowed:' . LinkInvoiceContact::class);
+
+                        // Corrective documents; the form and the issue dialog are Livewire components
+                        $route = Route::get('/invoices/{invoice}/corrective-documents/create', [CorrectiveDocumentController::class, 'create']);
+                        $route->whereNumber('invoice');
+                        $route->name('frontend.corrective-documents.create');
+                        $route = Route::get('/corrective-documents/{document}', [CorrectiveDocumentController::class, 'show']);
+                        $route->whereNumber('document');
+                        $route->name('frontend.corrective-documents.show');
+                        $route = Route::get('/corrective-documents/{document}/edit', [CorrectiveDocumentController::class, 'edit']);
+                        $route->whereNumber('document');
+                        $route->name('frontend.corrective-documents.edit');
+                        $route = Route::get('/corrective-documents/{document}/download', [CorrectiveDocumentController::class, 'download']);
+                        $route->whereNumber('document');
+                        $route->name('frontend.corrective-documents.download');
+                        $route = Route::delete('/corrective-documents/{document}', [CorrectiveDocumentController::class, 'destroy']);
+                        $route->whereNumber('document');
+                        $route->name('frontend.corrective-documents.destroy');
 
                         // Businesses and contacts
                         $resource = Route::resource('businesses', BusinessController::class);

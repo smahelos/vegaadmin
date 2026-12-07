@@ -57,13 +57,13 @@ final class InvoicePdfRenderer implements InvoicePdfRendererInterface
 
         $qrCode = null;
         $hasQr = false;
-        // A draft is no tax document and has no variable symbol to pay with (D-050, point 2); a negative document is
-        // refunded, not paid (point 18)
+        // A draft is no tax document and has no variable symbol to pay with (D-050, point 2); a negative or zero
+        // document is refunded or needs nothing, not paid (point 18)
         if (
             $data->paymentMethod === PaymentMethodCode::BANK_ACCOUNT
             && $data->account !== null
             && $data->variableSymbol !== null
-            && !$data->totalAmount->isNegative()
+            && $data->totalAmount->isPositive()
         ) {
             $qrPayload = $this->qrPaymentMapper->fromPrintableInvoice($data);
             $qrCode = $this->qrPaymentService->generateQrCodeBase64($qrPayload);
@@ -78,12 +78,27 @@ final class InvoicePdfRenderer implements InvoicePdfRendererInterface
             }
         }
 
+        $correction = $data->correction;
+        $documentTitle = 'invoices.titles.invoice';
+        if ($correction !== null) {
+            $documentTitle = $data->vatPayer ? 'corrective_documents.titles.tax_document' : 'corrective_documents.titles.document';
+        }
+        // A corrective document is due only when it raises the price
+        $showDue = $correction === null || $data->totalAmount->isPositive();
         $viewData = [
             'invoice' => $data,
+            'correction' => $correction,
+            'correctionInvoiceDateFormatted' => $this->formatDate($correction?->invoiceIssueDate, $locale),
+            'documentTitle' => $documentTitle,
+            'detailsTitle' => $correction === null ? 'invoices.sections.invoice_details' : 'corrective_documents.sections.details',
+            'taxPointDateLabel' => $correction === null ? 'invoices.fields.tax_point_date' : 'corrective_documents.fields.correction_date',
+            'itemsTitle' => $correction === null ? 'invoices.titles.invoice_items' : 'corrective_documents.sections.lines',
+            'totalLabel' => $correction === null ? 'invoices.fields.total' : 'corrective_documents.fields.total_difference',
+            'refund' => $correction !== null && $data->totalAmount->isNegative(),
             'issueDateFormatted' => $this->formatDate($data->issueDate, $locale),
             'taxPointDateFormatted' => $this->formatDate($data->taxPointDate, $locale),
             'dueDateFormatted' => $this->formatDate($data->dueDate?->date(), $locale),
-            'dueDays' => $data->dueIn,
+            'dueDays' => $showDue ? $data->dueIn : null,
             'customer' => $data->customer,
             'supplier' => $data->supplier,
             'accountNumber' => $data->account?->account->number,

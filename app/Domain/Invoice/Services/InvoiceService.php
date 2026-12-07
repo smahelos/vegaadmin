@@ -137,12 +137,11 @@ final class InvoiceService
         DateTimeImmutable $now,
     ): InvoiceDTO {
         $draft = $this->draftForUpdate($scope, $id);
-        $year = (int) $date->format('Y');
-        if ($number->year() !== $year) {
-            throw new InvoiceNumberYearException(
-                $this->nextNumber($scope->read, $year),
-            );
-        }
+        $this->assertNumberOfYear(
+            $scope->read,
+            $number,
+            $date,
+        );
         $totals = InvoiceTotals::forSupplier(
             $draft->totalAmount->currency,
             $draft->items,
@@ -167,7 +166,25 @@ final class InvoiceService
             );
         } catch (InvoiceNumberTakenException) {
             throw new InvoiceNumberTakenException(
-                $this->nextNumber($scope->read, $year),
+                $this->nextNumber($scope->read, $number->year()),
+            );
+        }
+    }
+
+    /**
+     * The year of the issue date selects the series of every document type (D-050, point 9).
+     *
+     * @throws InvoiceNumberYearException with the next number of the issue date's series
+     */
+    public function assertNumberOfYear(
+        ReadScope $scope,
+        InvoiceNumber $number,
+        DateTimeImmutable $date,
+    ): void {
+        $year = (int) $date->format('Y');
+        if ($number->year() !== $year) {
+            throw new InvoiceNumberYearException(
+                $this->nextNumber($scope, $year),
             );
         }
     }

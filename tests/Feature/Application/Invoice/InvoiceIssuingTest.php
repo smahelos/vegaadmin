@@ -507,7 +507,7 @@ final class InvoiceIssuingTest extends TestCase
         }
 
         $this->assertSame('critical', $log->entries[0]['level']);
-        $this->assertSame($issued->id, $log->entries[0]['context']['invoiceId']);
+        $this->assertSame($issued->id, $log->entries[0]['context']['documentId']);
     }
 
     #[Test]

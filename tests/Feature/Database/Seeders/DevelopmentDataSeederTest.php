@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database\Seeders;
 
+use App\Application\Invoice\Commands\CreateCorrectiveDocument;
 use App\Application\Invoice\Contracts\InvoicePdfRendererInterface;
+use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
+use App\Domain\Invoice\Enums\DocumentType;
+use App\Domain\Invoice\ValueObjects\InvoiceId;
+use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Authorization\PermissionCatalog;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
 use App\Models\Business;
 use App\Models\Contact;
+use App\Models\CorrectiveDocument;
 use App\Models\Expense;
 use App\Models\IssuedDocument;
+use App\Models\IssuedDocumentLine;
 use App\Models\User;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -18,10 +25,13 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\Fakes\Invoice\FixedInvoicePdfRenderer;
+use Tests\Support\RunsUseCases;
 use Tests\TestCase;
 
 final class DevelopmentDataSeederTest extends TestCase
 {
+    use RunsUseCases;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -138,18 +148,39 @@ final class DevelopmentDataSeederTest extends TestCase
         foreach (DevelopmentDataSeeder::ACCOUNTS as $email => $account) {
             $userQuery = User::where('email', $email);
             $user = $userQuery->firstOrFail();
-            $invoiceQuery = IssuedDocument::where('user_id', $user->id);
-            $invoices = $invoiceQuery->get();
+            $documentQuery = IssuedDocument::where('user_id', $user->id);
+            $documents = $documentQuery->get();
 
             if ($account['guard'] === PermissionCatalog::BACKPACK) {
                 $this->assertCount(
                     0,
-                    $invoices,
+                    $documents,
                     $email,
                 );
 
                 continue;
             }
+
+            $invoices = $documents->filter(
+                fn (IssuedDocument $document): bool => $document->type === DocumentType::INVOICE,
+            );
+            // A returned line and an additional charge, issued from the same series as the invoices
+            $corrections = $documents->filter(
+                fn (IssuedDocument $document): bool => $document->type === DocumentType::CORRECTIVE_DOCUMENT,
+            );
+            $this->assertCount(
+                2,
+                $corrections->whereNotNull('pdf_path'),
+                $email,
+            );
+            $allNumbers = $documents->whereNotNull('number');
+            $allNumbers = $allNumbers->pluck('number');
+            $uniqueAllNumbers = $allNumbers->unique();
+            $this->assertSame(
+                $allNumbers->count(),
+                $uniqueAllNumbers->count(),
+                $email,
+            );
 
             $drafts = $invoices->whereNull('issued_at');
             $this->assertCount(
@@ -216,6 +247,7 @@ final class DevelopmentDataSeederTest extends TestCase
         );
         $users = $userQuery->pluck('id');
         $first = $this->seededData($users->all());
+        $this->correctAddedLine();
 
         $this->seed(DevelopmentDataSeeder::class);
 
@@ -250,6 +282,36 @@ final class DevelopmentDataSeederTest extends TestCase
 
         $seeder = $this->app->make(DevelopmentDataSeeder::class);
         $seeder->run();
+    }
+
+    /** A draft that changes the line a seeded correction added: reseeding deletes a reference between corrections. */
+    private function correctAddedLine(): void
+    {
+        $lineQuery = IssuedDocumentLine::where('name', 'Doprava');
+        $added = $lineQuery->firstOrFail();
+        $correction = CorrectiveDocument::findOrFail($added->document_id);
+        $invoice = IssuedDocument::findOrFail($correction->invoice_id);
+        $owner = UserId::fromInt($invoice->user_id);
+        $form = $this->runAs(
+            $owner,
+            new GetCorrectiveDocumentCreateForm(
+                $owner,
+                InvoiceId::fromInt($invoice->id),
+            ),
+        );
+        $this->runAs(
+            $owner,
+            new CreateCorrectiveDocument(
+                $owner,
+                InvoiceId::fromInt($invoice->id),
+                'Vrácení dopravy',
+                $form->invoice->parties->customer,
+                false,
+                $form->state->quantitiesAfter([]),
+                [$added->id => '0'],
+                [],
+            ),
+        );
     }
 
     /**

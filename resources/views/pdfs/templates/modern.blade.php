@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@if($invoice->draft){{ __('invoices.titles.draft_preview') }}@else{{ __('invoices.titles.invoice') }} {{ $invoice->number }}@endif</title>
+    <title>@if($invoice->draft){{ __('invoices.titles.draft_preview') }}@else{{ __($documentTitle) }} {{ $invoice->number }}@endif</title>
     <style>
         @page {
             margin: 20mm 15mm;
@@ -297,7 +297,7 @@
                 @if($invoice->draft)
                 <div class="invoice-title">{{ __('invoices.titles.draft_preview') }}</div>
                 @else
-                <div class="invoice-title">{{ __('invoices.titles.invoice') }}</div>
+                <div class="invoice-title">{{ __($documentTitle) }}</div>
                 <div class="invoice-number">{{ __('invoices.placeholders.number') }}: {{ $invoice->number }}</div>
                 @endif
             </div>
@@ -373,7 +373,7 @@
         </div>
 
         <div class="section clearfix">
-            <div class="section-title">{{ __('invoices.sections.invoice_details') }}</div>
+            <div class="section-title">{{ __($detailsTitle) }}</div>
             <div class="clearfix">
                 <div class="col-left">
                     @if($issueDateFormatted)
@@ -384,14 +384,16 @@
                     @endif
                     @if($taxPointDateFormatted)
                     <div class="info-row">
-                        <span class="info-label">{{ __('invoices.fields.tax_point_date') }}:</span>
+                        <span class="info-label">{{ __($taxPointDateLabel) }}:</span>
                         <span class="info-value">{{ $taxPointDateFormatted }}</span>
                     </div>
                     @endif
+                    @if($dueDays !== null)
                     <div class="info-row">
                         <span class="info-label">{{ __('invoices.fields.due_in') }}:</span>
-                        <span class="info-value">{{ $dueDays ?? '0' }} {{ __('invoices.units.days') }}</span>
+                        <span class="info-value">{{ $dueDays }} {{ __('invoices.units.days') }}</span>
                     </div>
+                    @endif
                     @if($dueDateFormatted)
                     <div class="info-row">
                         <span class="info-label red">{{ __('invoices.fields.due_date') }}:</span>
@@ -408,7 +410,7 @@
                     </div>
                     @endif
 
-                    @if($invoice->number)
+                    @if($invoice->number && !$correction)
                     <div class="info-row">
                         <span class="info-label">{{ __('invoices.fields.number') }}:</span>
                         <span class="info-value">{{ $invoice->number }}</span>
@@ -433,8 +435,11 @@
         </div>
 
         <!-- Invoice amounts -->
+        @if($correction)
+        @include('pdfs.partials.correction')
+        @endif
         <div class="section section-red">
-            <div class="section-title">{{ __('invoices.titles.invoice_items') }}</div>
+            <div class="section-title">{{ __($itemsTitle) }}</div>
             @if($invoiceProductsFormatted && count($invoiceProductsFormatted) > 0)
             <!-- Structured data from JSON -->
             <table>
@@ -466,7 +471,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="amount-total">
-                        <td colspan="{{ $invoice->vatPayer ? 5 : 4 }}"><strong>{{ __('invoices.fields.total') }}</strong></td>
+                        <td colspan="{{ $invoice->vatPayer ? 5 : 4 }}"><strong>{{ __($totalLabel) }}</strong></td>
                         <td class="text-right"><strong>
                                 {{ $paymentAmountFormatted }}
                             </strong></td>
@@ -544,11 +549,14 @@
                         <span class="info-label">{{ __('invoices.fields.amount') }}:</span>
                         <span class="info-value">{{ $paymentAmountFormatted }}</span>
                     </div>
+                    @if($refund)
+                    <div class="info-row">{{ __('corrective_documents.messages.refund') }}</div>
+                    @endif
 
-                    @if($invoice->number)
+                    @if($invoice->variableSymbol)
                     <div class="info-row">
-                        <span class="info-label">{{ __('invoices.fields.number') }}:</span>
-                        <span class="info-value">{{ $invoice->number }}</span>
+                        <span class="info-label">{{ __($correction ? 'invoices.fields.number_short' : 'invoices.fields.number') }}:</span>
+                        <span class="info-value">{{ $invoice->variableSymbol->value }}</span>
                     </div>
                     @endif
                 </div>

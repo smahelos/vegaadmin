@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Invoice\Enums\DocumentType;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -254,7 +255,7 @@ final class DatabaseMonitorCommand extends Command
         $this->info("\n📈 Testing Query Performance:");
 
         $testQueries = [
-            'invoices_count' => 'SELECT COUNT(*) FROM issued_documents',
+            'invoices_count' => "SELECT COUNT(*) FROM issued_documents WHERE type = '" . DocumentType::INVOICE->value . "'",
             'contacts_count' => 'SELECT COUNT(*) FROM contacts',
             'businesses_count' => 'SELECT COUNT(*) FROM businesses',
         ];

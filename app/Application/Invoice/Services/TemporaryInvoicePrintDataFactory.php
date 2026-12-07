@@ -10,7 +10,6 @@ use App\Domain\Invoice\DTO\PrintableInvoiceDTO;
 use App\Domain\Invoice\DTO\PrintableInvoiceItemDTO;
 use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
-use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\InvoiceTotals;
 use App\Domain\Party\DTO\DocumentAccountDTO;
 use App\Domain\Party\DTO\DocumentPartyDTO;
@@ -61,9 +60,7 @@ final class TemporaryInvoicePrintDataFactory implements TemporaryInvoicePrintDat
         /** @var DocumentAccountDTO|null $account */
         $account = $invoiceData['account'] ?? null;
 
-        // Use a positive sentinel ID for temporary invoices to satisfy InvoiceId validation
         return new PrintableInvoiceDTO(
-            id: InvoiceId::fromInt(1),
             number: $invoiceData['number'] ?? null,
             issueDate: $issue,
             taxPointDate: $this->toImmutable($invoiceData['tax_point_date'] ?? null),

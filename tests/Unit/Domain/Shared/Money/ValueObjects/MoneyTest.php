@@ -34,6 +34,18 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
+    public function only_an_amount_above_zero_is_positive(): void
+    {
+        $positive = Money::fromString('0.01', Currency::CZK);
+        $zero = Money::fromString('0.00', Currency::CZK);
+        $negative = Money::fromString('-3', Currency::CZK);
+
+        $this->assertTrue($positive->isPositive());
+        $this->assertFalse($zero->isPositive());
+        $this->assertFalse($negative->isPositive());
+    }
+
+    #[Test]
     public function invalid_string_amount_format_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -10,4 +10,5 @@ namespace App\Domain\Invoice\Enums;
 enum DocumentType: string
 {
     case INVOICE = 'invoice';
+    case CORRECTIVE_DOCUMENT = 'corrective_document';
 }
