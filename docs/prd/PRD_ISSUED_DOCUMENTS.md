@@ -79,8 +79,9 @@ The goal is that:
 - It is a draft first, like an invoice, and is issued the same way: its number comes from the same series, its PDF and hash are stored, and afterwards it never changes.
 - It takes over from the invoice the currency, the document language, the template, the bank account and the VAT payer flag. A VAT payer's corrective document is a "corrective tax document" with VAT at the invoice's rates; a non-payer's is a "corrective document" without VAT that states "Not a VAT payer", even when the business has registered for VAT since.
 - Its parties are prefilled from the invoice and can be changed on its draft (a customer who has moved, a corrected company number).
-- It has a reason (required) and the day the correction took place, prefilled with the issue date.
-- A VAT payer's form shows the deadline for delivering it: the day of the correction plus 15 days (§ 42 odst. 5 ZDPH).
+- It has a reason (required) on its draft. The day the correction took place is entered in the issue dialog, like the tax point date of an invoice; when left empty it is the issue date.
+- Neither its issue date nor the day of the correction may be before the issue date of the corrected invoice; the issue dialog refuses such a date as a validation error of its field and issues nothing.
+- A VAT payer's issue dialog shows the deadline for delivering it: the day of the correction plus 15 days (§ 42 odst. 5 ZDPH).
 - A positive corrective document has a due date, prefilled from the invoice's due days, and a QR payment of its difference with the invoice's variable symbol. A negative one has no QR payment and states that the difference will be refunded or set off.
 
 ### 4.3 Entering the differences
@@ -181,7 +182,7 @@ To be confirmed before production (step 24), not before delivering this document
 | A19 | The issued corrective document stores and prints only the difference lines, the differences by rate and the difference in total, with the corrected invoice's number and issue date, the reason and the day of the correction. |
 | A20 | A corrective document of an invoice issued by a non-payer has no VAT and the title "corrective document", even after the business became a VAT payer; a payer's has the title "corrective tax document" and the invoice's rates. |
 | A21 | A corrective document without lines can be issued with changed parties; its difference is zero. |
-| A22 | A payer's corrective form shows the delivery deadline of 15 days from the day of the correction. |
+| A22 | A payer's issue dialog of a corrective document shows the delivery deadline of 15 days from the day of the correction; an empty day of the correction is the issue date. An issue date or a day of the correction before the invoice's issue date is refused. |
 | A23 | A positive corrective document prints a QR payment of its difference with the invoice's variable symbol; a negative one prints none. |
 | A24 | The amount owed of an invoice is its total plus all its corrective documents; an invoice whose case totals zero is labelled "Fully corrected" and gets no reminder. |
 | A25 | Reminders and the overdue count include only issued, unpaid invoices past their due date with an amount owed above zero, and state the amount owed. |
