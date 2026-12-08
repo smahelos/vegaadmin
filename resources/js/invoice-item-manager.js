@@ -479,7 +479,7 @@ export default class InvoiceItemManager {
         const currency = flag.dataset.currency;
         if (this.currencySelect && currency && this.currencySelect.value !== currency) {
             this.currencySelect.value = currency;
-            // The currency manager asks before converting the items, and puts the old currency back on a refusal
+            // The currency manager asks before converting priced items, and puts the old currency back on a refusal
             this.currencySelect.dispatchEvent(new Event('change'));
         }
     }
