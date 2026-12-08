@@ -54,6 +54,8 @@ export default class CurrencyManager {
                 row.dataset.currentCurrency = newCurrency;
             });
             this.currentCurrency = newCurrency;
+            // The serialized items carry the item currency the request validates
+            this.updateTotalAmount();
             return;
         }
         

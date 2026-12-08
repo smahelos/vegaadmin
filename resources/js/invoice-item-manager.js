@@ -477,7 +477,8 @@ export default class InvoiceItemManager {
             languageSelect.value = flag.dataset.documentLanguage;
         }
         const currency = flag.dataset.currency;
-        if (this.currencySelect && currency && this.currencySelect.value !== currency) {
+        // A running conversion locks the currency select, and the pick respects the lock like a manual change
+        if (this.currencySelect && !this.currencySelect.disabled && currency && this.currencySelect.value !== currency) {
             this.currencySelect.value = currency;
             // The currency manager asks before converting priced items, and puts the old currency back on a refusal
             this.currencySelect.dispatchEvent(new Event('change'));
