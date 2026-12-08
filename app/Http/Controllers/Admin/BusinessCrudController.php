@@ -243,6 +243,10 @@ final class BusinessCrudController extends CrudController
         $column->label(
             __('businesses.fields.currency'),
         );
+        $column->type('select_from_array');
+        $column->options(
+            $this->currencies->options(App::getLocale()),
+        );
         $column = CRUD::column('is_qr_payment');
         $column->label(
             __('businesses.fields.is_qr_payment'),

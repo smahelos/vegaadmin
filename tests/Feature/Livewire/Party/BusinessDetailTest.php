@@ -142,7 +142,7 @@ final class BusinessDetailTest extends TestCase
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $business->id]);
         $component->assertSee('C 1 vedená u Městského soudu v Praze');
         $component->assertSee('Němčina');
-        $component->assertSee('CHF');
+        $component->assertSee('CHF – švýcarský frank');
     }
 
     private function business(): Business

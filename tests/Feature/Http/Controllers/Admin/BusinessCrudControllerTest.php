@@ -252,7 +252,7 @@ final class BusinessCrudControllerTest extends TestCase
         $httpResponse->assertSee('C 1 vedená u Městského soudu v Praze');
         // the admin of the test runs in English
         $httpResponse->assertSee('German');
-        $httpResponse->assertSee('CHF');
+        $httpResponse->assertSee('CHF – Swiss Franc');
     }
 
     #[Test]
