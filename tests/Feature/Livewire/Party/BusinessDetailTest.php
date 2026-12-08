@@ -135,12 +135,14 @@ final class BusinessDetailTest extends TestCase
                 'is_vat_payer' => true,
                 'register_entry' => 'C 1 vedená u Městského soudu v Praze',
                 'document_language' => 'de',
+                'currency' => 'CHF',
             ],
         );
 
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $business->id]);
         $component->assertSee('C 1 vedená u Městského soudu v Praze');
         $component->assertSee('Němčina');
+        $component->assertSee('CHF – švýcarský frank');
     }
 
     private function business(): Business

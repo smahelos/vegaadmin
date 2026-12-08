@@ -53,11 +53,23 @@ class InvoiceControllerFeatureTest extends TestCase
     }
 
     #[Test]
-    public function the_create_form_takes_the_document_language_of_the_business_it_opens_with(): void
+    public function the_create_form_takes_the_document_language_and_currency_of_the_business_it_opens_with(): void
     {
         $businessFactory = Business::factory();
-        $default = $businessFactory->create(['user_id' => $this->user->id, 'document_language' => 'cs']);
-        $other = $businessFactory->create(['user_id' => $this->user->id, 'document_language' => 'de']);
+        $default = $businessFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'document_language' => 'cs',
+                'currency' => 'CZK',
+            ],
+        );
+        $other = $businessFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'document_language' => 'de',
+                'currency' => 'EUR',
+            ],
+        );
         $this->user->update(['default_business_id' => $default->id]);
         $this->actingAs($this->user, 'web');
 
@@ -70,6 +82,9 @@ class InvoiceControllerFeatureTest extends TestCase
 
         $defaultResponse->assertViewHas('documentLanguage', 'cs');
         $otherResponse->assertViewHas('documentLanguage', 'de');
+        $defaultResponse->assertViewHas('currency', 'CZK');
+        $otherResponse->assertViewHas('currency', 'EUR');
+        $otherResponse->assertSee('<option value="EUR" selected', false);
     }
 
     #[Test]

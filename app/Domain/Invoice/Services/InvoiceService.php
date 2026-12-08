@@ -155,6 +155,7 @@ final class InvoiceService
             issuedBy: $scope->owner,
             vatPayer: $settings->vatPayer,
             registerEntry: $settings->registerEntry,
+            qrPayment: $settings->qrPayment,
         );
 
         try {

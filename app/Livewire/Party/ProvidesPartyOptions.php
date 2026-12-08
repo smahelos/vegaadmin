@@ -6,12 +6,13 @@ namespace App\Livewire\Party;
 
 use App\Application\Payment\Services\BankApplicationService;
 use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
+use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\Translation\Presenters\LanguageOptionsPresenter;
 use App\Domain\Shared\Geography\Enums\Country;
 use Illuminate\Support\Facades\App;
 
 /**
- * Options of the country, bank and language selects of party and bank account forms.
+ * Options of the country, bank, language and currency selects of party and bank account forms.
  */
 trait ProvidesPartyOptions
 {
@@ -21,15 +22,19 @@ trait ProvidesPartyOptions
 
     private LanguageOptionsPresenter $languages;
 
+    private CurrencyOptionsPresenter $currencies;
+
     /** Livewire calls it through the container before every request of the component. */
     public function bootProvidesPartyOptions(
         CountryOptionsPresenter $countries,
         BankApplicationService $banks,
         LanguageOptionsPresenter $languages,
+        CurrencyOptionsPresenter $currencies,
     ): void {
         $this->countries = $countries;
         $this->banks = $banks;
         $this->languages = $languages;
+        $this->currencies = $currencies;
     }
 
     /**
@@ -68,5 +73,13 @@ trait ProvidesPartyOptions
     protected function languageOptions(): array
     {
         return $this->languages->options(App::getLocale());
+    }
+
+    /**
+     * @return array<string, string> label by currency code
+     */
+    protected function currencyOptions(): array
+    {
+        return $this->currencies->options(App::getLocale());
     }
 }

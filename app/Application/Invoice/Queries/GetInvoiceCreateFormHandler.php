@@ -23,7 +23,8 @@ final class GetInvoiceCreateFormHandler
     public function handle(GetInvoiceCreateForm $query, ReadScope $scope): InvoiceFormDTO
     {
         $paymentMethods = $this->paymentMethods->getAllForDropdown();
-        // The draft's document language starts as its supplier's (D-050, point 6), the business the picker selects
+        // The draft's document language and currency start as its supplier's (D-050, point 6), the business the
+        // picker selects
         $businessId = $query->businessId ?? $this->businesses->findDefaultId($scope);
         $business = $businessId === null ? null : $this->businesses->findById($businessId, $scope);
 
@@ -33,6 +34,7 @@ final class GetInvoiceCreateFormHandler
             taxRates: $this->taxes->getDphRatesForDropdown(),
             userLoggedIn: true,
             documentLanguage: $business?->invoicing->documentLanguage,
+            currency: $business?->invoicing->currency,
         );
     }
 }

@@ -8,7 +8,8 @@ use App\Domain\Shared\Money\Contracts\CurrencyNamesInterface;
 use App\Domain\Shared\Money\Enums\Currency;
 
 /**
- * Currencies for the currency selects of invoices, invoice items, expenses and products.
+ * Currencies for the currency selects of invoices, invoice items, expenses, products and the default currency of a
+ * business.
  */
 final class CurrencyOptionsPresenter
 {

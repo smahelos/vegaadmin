@@ -72,13 +72,15 @@ final class BusinessFormTest extends TestCase
     }
 
     #[Test]
-    public function a_new_business_is_a_non_payer_documenting_in_the_language_of_the_app(): void
+    public function a_new_business_is_a_non_payer_documenting_in_the_language_of_the_app_in_czk_with_qr_payment(): void
     {
         App::setLocale('de');
 
         $component = Livewire::test(BusinessForm::class);
         $component->assertSet('invoicing.isVatPayer', false);
         $component->assertSet('invoicing.documentLanguage', 'de');
+        $component->assertSet('invoicing.currency', 'CZK');
+        $component->assertSet('invoicing.isQrPayment', true);
         $component->set('party.name', 'Plátce s.r.o.');
         $component->set('invoicing.isVatPayer', true);
         $component->set('invoicing.registerEntry', ' C 12345 vedená u Krajského soudu v Brně ');
@@ -91,6 +93,8 @@ final class BusinessFormTest extends TestCase
         $this->assertTrue($business->is_vat_payer);
         $this->assertSame('C 12345 vedená u Krajského soudu v Brně', $business->register_entry);
         $this->assertSame('de', $business->document_language);
+        $this->assertSame('CZK', $business->currency);
+        $this->assertTrue($business->is_qr_payment);
     }
 
     #[Test]
@@ -103,6 +107,8 @@ final class BusinessFormTest extends TestCase
                 'is_vat_payer' => true,
                 'register_entry' => 'C 1 vedená u Městského soudu v Praze',
                 'document_language' => 'en',
+                'currency' => 'EUR',
+                'is_qr_payment' => false,
             ],
         );
 
@@ -110,9 +116,13 @@ final class BusinessFormTest extends TestCase
         $component->assertSet('invoicing.isVatPayer', true);
         $component->assertSet('invoicing.registerEntry', 'C 1 vedená u Městského soudu v Praze');
         $component->assertSet('invoicing.documentLanguage', 'en');
+        $component->assertSet('invoicing.currency', 'EUR');
+        $component->assertSet('invoicing.isQrPayment', false);
         $component->set('invoicing.isVatPayer', false);
         $component->set('invoicing.registerEntry', '');
         $component->set('invoicing.documentLanguage', 'sk');
+        $component->set('invoicing.currency', 'PLN');
+        $component->set('invoicing.isQrPayment', true);
         $component->call('save');
         $component->assertHasNoErrors();
 
@@ -120,6 +130,8 @@ final class BusinessFormTest extends TestCase
         $this->assertFalse($business->is_vat_payer);
         $this->assertNull($business->register_entry);
         $this->assertSame('sk', $business->document_language);
+        $this->assertSame('PLN', $business->currency);
+        $this->assertTrue($business->is_qr_payment);
     }
 
     #[Test]

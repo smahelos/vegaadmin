@@ -79,6 +79,7 @@ final class EloquentInvoiceMapperTest extends TestCase
                 issuedBy: UserId::fromInt(5),
                 vatPayer: true,
                 registerEntry: 'C 1234 vedená u KS v Brně',
+                qrPayment: false,
             ),
         );
 
@@ -88,6 +89,7 @@ final class EloquentInvoiceMapperTest extends TestCase
         $this->assertSame(5, $attributes['issued_by']);
         $this->assertTrue($attributes['is_vat_payer']);
         $this->assertSame('C 1234 vedená u KS v Brně', $attributes['register_entry']);
+        $this->assertFalse($attributes['is_qr_payment']);
     }
 
     private function writeData(): InvoiceWriteData

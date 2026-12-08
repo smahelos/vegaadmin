@@ -9,6 +9,7 @@ use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Application\User\Commands\Register;
 use App\Domain\Party\DTO\BusinessWriteData;
 use App\Domain\Party\DTO\InvoicingSettings;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\User\DTO\UserWriteData;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
@@ -95,6 +96,8 @@ final class RegistrationForm extends Component
                             vatPayer: $this->isVatPayer,
                             registerEntry: null,
                             documentLanguage: Language::from(App::getLocale()),
+                            currency: Currency::CZK,
+                            qrPayment: true,
                         ),
                         null,
                     ),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Party\DTO;
 
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 
 /**
@@ -15,5 +16,7 @@ final readonly class InvoicingSettings
         public bool $vatPayer,
         public ?string $registerEntry,
         public Language $documentLanguage,
+        public Currency $currency,
+        public bool $qrPayment,
     ) {}
 }

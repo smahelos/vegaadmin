@@ -11,6 +11,7 @@ use App\Application\Party\Commands\SetDefaultBusiness;
 use App\Application\Party\Commands\UpdateBusiness;
 use App\Application\Party\Services\PartyLogoApplicationService;
 use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
+use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\Translation\Presenters\LanguageOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Party\DTO\BusinessDTO;
@@ -53,6 +54,7 @@ final class BusinessCrudController extends CrudController
         private readonly AuthorizingUseCaseRunnerInterface $useCases,
         private readonly CountryOptionsPresenter $countries,
         private readonly LanguageOptionsPresenter $languages,
+        private readonly CurrencyOptionsPresenter $currencies,
     ) {
         parent::__construct();
         $throttle = $this->middleware('throttle:create');
@@ -237,6 +239,19 @@ final class BusinessCrudController extends CrudController
         $column->options(
             $this->languageOptions(),
         );
+        $column = CRUD::column('currency');
+        $column->label(
+            __('businesses.fields.currency'),
+        );
+        $column->type('select_from_array');
+        $column->options(
+            $this->currencies->options(App::getLocale()),
+        );
+        $column = CRUD::column('is_qr_payment');
+        $column->label(
+            __('businesses.fields.is_qr_payment'),
+        );
+        $column->type('boolean');
         $column = CRUD::column('logo');
         $column->label(
             __('parties.fields.logo'),
@@ -259,6 +274,7 @@ final class BusinessCrudController extends CrudController
         CRUD::addFields(
             PartyFormFields::invoicing(
                 $this->languageOptions(),
+                $this->currencies->options(App::getLocale()),
             ),
         );
     }
@@ -276,6 +292,7 @@ final class BusinessCrudController extends CrudController
         CRUD::addFields(
             PartyFormFields::invoicing(
                 $this->languageOptions(),
+                $this->currencies->options(App::getLocale()),
             ),
         );
     }

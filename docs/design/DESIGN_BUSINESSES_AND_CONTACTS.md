@@ -22,6 +22,8 @@ This document specifies how to build the PRD. It was settled question by questio
 | `is_vat_payer` | yes | — | default false; copied to a document at issue ([D-050](../adr/D-050-issued-documents.md), point 6) |
 | `register_entry` | yes | — | optional free text, printed with the supplier; copied at issue (D-050) |
 | `document_language` | yes | — | default `cs`; prefills the draft's document language (D-050) |
+| `currency` | yes | — | default `CZK`; prefills the draft's currency (D-050) |
+| `is_qr_payment` | yes | — | default true; whether the PDF prints the QR payment, copied to a document at issue (D-050) |
 | `email`, `phone` | yes | yes | optional |
 | `note` | yes | yes | replaces `description`; internal, never printed |
 | `logo` | yes | yes | source logo; a document copies its supplier’s file |

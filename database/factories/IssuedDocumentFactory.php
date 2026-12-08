@@ -54,6 +54,7 @@ class IssuedDocumentFactory extends Factory
             'issued_by' => fn (array $attributes): int => $attributes['user_id'],
             // Not a payer, so the totals come from the lines and no VAT lines are needed
             'is_vat_payer' => false,
+            'is_qr_payment' => true,
             'business_id' => $this->businessOfUser(),
             'payment_status' => InvoiceStatus::PENDING->value,
             'payment_method_id' => function (): int {
@@ -84,6 +85,7 @@ class IssuedDocumentFactory extends Factory
                 'issued_at' => null,
                 'issued_by' => null,
                 'is_vat_payer' => null,
+                'is_qr_payment' => null,
             ],
         );
     }

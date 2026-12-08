@@ -47,10 +47,24 @@ export default class CurrencyManager {
             return;
         }
         
+        // Nothing priced to convert (a new invoice): switch without asking and without a rate
+        if (!this.hasPrices()) {
+            this.updateAllItemCurrencies(newCurrency);
+            this.itemsContainer.querySelectorAll('.invoice-item').forEach((row) => {
+                row.dataset.currentCurrency = newCurrency;
+            });
+            this.currentCurrency = newCurrency;
+            // The serialized items carry the item currency the request validates
+            this.updateTotalAmount();
+            return;
+        }
+        
         // Show confirmation dialog
         if (!await this.confirmCurrencyChange(oldCurrency, newCurrency)) {
             // Reset to old value if user canceled
             event.target.value = oldCurrency;
+            // The totals were already recomputed in the refused currency
+            event.target.dispatchEvent(new Event('change'));
             return;
         }
         
@@ -62,6 +76,18 @@ export default class CurrencyManager {
         
         // Update current currency
         this.currentCurrency = newCurrency;
+    }
+    
+    /**
+     * Whether the invoice has any price the conversion would change
+     * @returns {boolean}
+     */
+    hasPrices() {
+        if (this.paymentAmountInput && !this.paymentAmountInput.readOnly && parseFloat(this.paymentAmountInput.value)) {
+            return true;
+        }
+
+        return [...this.itemsContainer.querySelectorAll('.item-price')].some((input) => parseFloat(input.value));
     }
     
     /**

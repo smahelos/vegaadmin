@@ -351,6 +351,29 @@ final class CorrectiveDocumentTest extends TestCase
     }
 
     #[Test]
+    public function a_correction_takes_the_qr_payment_switch_over_from_the_invoice(): void
+    {
+        $this->business->update(['is_qr_payment' => false]);
+        $invoice = $this->invoice();
+        $this->business->update(['is_qr_payment' => true]);
+        $document = $this->create(
+            $invoice,
+            [],
+            [$this->addedLine(
+                'Doprava',
+                '1',
+                '30',
+                '21',
+            )],
+        );
+
+        $this->issue($document, '20260002');
+
+        $issued = IssuedDocument::findOrFail($document->id->value);
+        $this->assertFalse($issued->is_qr_payment);
+    }
+
+    #[Test]
     public function a_correction_without_lines_corrects_the_parties_with_a_zero_difference(): void
     {
         $invoice = $this->invoice();

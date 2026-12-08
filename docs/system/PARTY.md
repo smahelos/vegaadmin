@@ -49,7 +49,7 @@ Not a use case: `CompanyRegistryApplicationService` looks a Czech company up in 
 
 ## Invoicing settings
 
-Only a business has them: the VAT payer flag (`is_vat_payer`), the optional free-text register entry (`register_entry`) and the default document language (`document_language`, the `Language` enum, named through `LanguageOptionsPresenter`). `BusinessDTO` and `BusinessWriteData` carry them as `InvoicingSettings`; they are not part of `PartyProfile`, so contacts and document parties never get them. An invoice reads the current VAT payer flag of its business: a non-payer's lines carry rate 0 and its PDF states no VAT ([INVOICE.md](INVOICE.md#pdf)). The register entry and the document language are not read yet; issuing will copy all three to the document ([D-050](../adr/D-050-issued-documents.md), point 6) with `ls-invoice-issue`.
+Only a business has them: the VAT payer flag (`is_vat_payer`), the optional free-text register entry (`register_entry`), the default document language (`document_language`, the `Language` enum, named through `LanguageOptionsPresenter`), the default currency (`currency`, the `Currency` enum, named through `CurrencyOptionsPresenter`) and the QR payment switch (`is_qr_payment`). `BusinessDTO` and `BusinessWriteData` carry them as `InvoicingSettings`; they are not part of `PartyProfile`, so contacts and document parties never get them. A draft reads the current VAT payer flag of its business: a non-payer's lines carry rate 0 and its PDF states no VAT ([INVOICE.md](INVOICE.md#pdf)). The document language and the currency prefill a new draft; issuing copies the VAT payer flag, the register entry and the QR payment switch to the document ([D-050](../adr/D-050-issued-documents.md), points 5 and 6).
 
 | Step | Code |
 |---|---|
@@ -57,9 +57,9 @@ Only a business has them: the VAT payer flag (`is_vat_payer`), the optional free
 | Frontend form, the "Invoicing" card of `BusinessForm` | `InvoicingSettingsForm`, component `party/invoicing-fields` |
 | Business detail | component `party/invoicing-profile` |
 | Admin | `PartyFormFields::invoicing()`, `BusinessRequest::invoicing()`, the show columns of `BusinessCrudController` |
-| Registration | `RegistrationForm` asks only the VAT payer flag; the document language is the registration language |
+| Registration | `RegistrationForm` asks only the VAT payer flag; the document language is the registration language, the currency CZK and the QR payment on |
 
-A business created in the form or the admin starts as a non-payer with the interface language as its document language.
+A business created in the form or the admin starts as a non-payer with the interface language as its document language, CZK as its currency and the QR payment on.
 
 ## Parties on documents
 

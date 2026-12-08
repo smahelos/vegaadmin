@@ -85,6 +85,8 @@ final class TemporaryInvoicePrintDataFactory implements TemporaryInvoicePrintDat
             notes: $invoiceData['note'] ?? null,
             draft: false,
             registerEntry: null,
+            // A guest has no business to switch the QR payment off
+            qrPayment: true,
         );
     }
 

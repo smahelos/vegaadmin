@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Party;
 
 use App\Domain\Party\DTO\InvoicingSettings;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use Closure;
 use Illuminate\Validation\Rule;
@@ -35,6 +36,14 @@ final class InvoicingSettingsInput
                 'required',
                 Rule::enum(Language::class),
             ],
+            $key('currency') => [
+                'required',
+                Rule::enum(Currency::class),
+            ],
+            $key('is_qr_payment') => [
+                'required',
+                'boolean',
+            ],
         ];
     }
 
@@ -48,6 +57,8 @@ final class InvoicingSettingsInput
             $key('is_vat_payer') => __('businesses.fields.is_vat_payer'),
             $key('register_entry') => __('businesses.fields.register_entry'),
             $key('document_language') => __('businesses.fields.document_language'),
+            $key('currency') => __('businesses.fields.currency'),
+            $key('is_qr_payment') => __('businesses.fields.is_qr_payment'),
         ];
     }
 
@@ -64,6 +75,8 @@ final class InvoicingSettingsInput
             vatPayer: (bool) $input['is_vat_payer'],
             registerEntry: $registerEntry,
             documentLanguage: Language::from($input['document_language']),
+            currency: Currency::from($input['currency']),
+            qrPayment: (bool) $input['is_qr_payment'],
         );
     }
 }

@@ -238,6 +238,7 @@ final class InvoiceCurrentStateTest extends TestCase
             issuedBy: UserId::fromInt(1),
             vatPayer: false,
             registerEntry: null,
+            qrPayment: true,
         );
     }
 

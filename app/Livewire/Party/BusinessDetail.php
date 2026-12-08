@@ -162,6 +162,7 @@ final class BusinessDetail extends Component
                 'newDefaultOptions' => $newDefaultOptions,
                 'countries' => $this->countryOptions(),
                 'languages' => $this->languageOptions(),
+                'currencies' => $this->currencyOptions(),
             ],
         );
     }

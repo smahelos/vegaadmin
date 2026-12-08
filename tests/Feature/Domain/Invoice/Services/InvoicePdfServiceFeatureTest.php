@@ -157,6 +157,23 @@ final class InvoicePdfServiceFeatureTest extends TestCase
     }
 
     #[Test]
+    public function an_invoice_issued_with_the_qr_payment_switched_off_prints_none(): void
+    {
+        $qr = $this->createMock(QrPaymentServiceInterface::class);
+        $expectation = $qr->expects($this->never());
+        $expectation->method('generateQrCodeBase64');
+        $this->app->instance(QrPaymentServiceInterface::class, $qr);
+        $invoice = $this->invoice();
+        $invoice->update(
+            ['is_qr_payment' => false],
+        );
+        $html = $this->renderPdfHtml(
+            $this->printable($invoice),
+        );
+        $this->assertStringNotContainsString('data:image/png;base64,', $html);
+    }
+
+    #[Test]
     public function print_uses_only_the_document_logo_and_tolerates_a_missing_file(): void
     {
         Storage::fake('public');
@@ -317,6 +334,8 @@ final class InvoicePdfServiceFeatureTest extends TestCase
                 true,
                 null,
                 Language::CS,
+                Currency::CZK,
+                true,
             ),
         );
     }

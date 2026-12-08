@@ -60,7 +60,8 @@ final class InvoicePdfRenderer implements InvoicePdfRendererInterface
         // A draft is no tax document and has no variable symbol to pay with (D-050, point 2); a negative or zero
         // document is refunded or needs nothing, not paid (point 18)
         if (
-            $data->paymentMethod === PaymentMethodCode::BANK_ACCOUNT
+            $data->qrPayment
+            && $data->paymentMethod === PaymentMethodCode::BANK_ACCOUNT
             && $data->account !== null
             && $data->variableSymbol !== null
             && $data->totalAmount->isPositive()

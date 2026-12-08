@@ -9,6 +9,7 @@ use App\Domain\Party\DTO\BusinessWriteData;
 use App\Domain\Party\DTO\InvoicingSettings;
 use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\BusinessId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
@@ -28,6 +29,8 @@ final class EloquentBusinessMapper
                 vatPayer: $business->is_vat_payer,
                 registerEntry: $business->register_entry,
                 documentLanguage: Language::from($business->document_language),
+                currency: Currency::from($business->currency),
+                qrPayment: $business->is_qr_payment,
             ),
             logo: $business->logo,
             defaultBankAccountId: $business->default_bank_account_id === null ? null : BankAccountId::fromInt($business->default_bank_account_id),
@@ -47,6 +50,8 @@ final class EloquentBusinessMapper
             'is_vat_payer' => $invoicing->vatPayer,
             'register_entry' => $invoicing->registerEntry,
             'document_language' => $invoicing->documentLanguage->value,
+            'currency' => $invoicing->currency->value,
+            'is_qr_payment' => $invoicing->qrPayment,
         ];
     }
 }

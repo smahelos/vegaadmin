@@ -34,6 +34,7 @@ use App\Domain\Invoice\Exceptions\InvoiceIssuedException;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Party\ValueObjects\BusinessId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\User\ValueObjects\UserId;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Invoice\SetInvoiceTemplateRequest;
@@ -469,6 +470,7 @@ final class InvoiceController extends Controller
             'suggestedNumber' => $form->suggestedNumber,
             'languages' => $this->languages->options(App::getLocale()),
             'documentLanguage' => $form->documentLanguage?->value ?? App::getLocale(),
+            'currency' => $form->currency?->value ?? Currency::CZK->value,
         ];
     }
 }

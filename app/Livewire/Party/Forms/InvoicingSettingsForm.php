@@ -20,6 +20,10 @@ final class InvoicingSettingsForm extends Form
 
     public string $documentLanguage = '';
 
+    public string $currency = '';
+
+    public bool $isQrPayment = true;
+
     /**
      * @return array<string, list<string|object>>
      */
@@ -50,6 +54,8 @@ final class InvoicingSettingsForm extends Form
                 'is_vat_payer' => $this->isVatPayer,
                 'register_entry' => $this->registerEntry,
                 'document_language' => $this->documentLanguage,
+                'currency' => $this->currency,
+                'is_qr_payment' => $this->isQrPayment,
             ],
         );
     }
@@ -59,5 +65,7 @@ final class InvoicingSettingsForm extends Form
         $this->isVatPayer = $settings->vatPayer;
         $this->registerEntry = $settings->registerEntry ?? '';
         $this->documentLanguage = $settings->documentLanguage->value;
+        $this->currency = $settings->currency->value;
+        $this->isQrPayment = $settings->qrPayment;
     }
 }

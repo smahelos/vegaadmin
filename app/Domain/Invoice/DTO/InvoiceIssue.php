@@ -24,6 +24,7 @@ final readonly class InvoiceIssue
         public UserId $issuedBy,
         public bool $vatPayer,
         public ?string $registerEntry,
+        public bool $qrPayment,
         public ?StoredPdf $pdf = null,
     ) {}
 }

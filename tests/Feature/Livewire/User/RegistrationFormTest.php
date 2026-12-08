@@ -64,6 +64,8 @@ final class RegistrationFormTest extends TestCase
             App::getLocale(),
             $business->document_language,
         );
+        $this->assertSame('CZK', $business->currency);
+        $this->assertTrue($business->is_qr_payment);
         $this->assertSame($business->id, $user->default_business_id);
         $bankAccountQuery = BankAccount::query();
         $bankAccountQuery->where('business_id', $business->id);

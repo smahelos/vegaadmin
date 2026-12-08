@@ -213,7 +213,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                         @elseif($field['name'] === 'currency')
                         <div class="md:col-span-1">
                             <x-currency-select name="{{ $field['name'] }}" label="{{ $field['label'] }}"
-                                id="{{ $field['name'] }}" :selected="old($field['name'], 'CZK')"
+                                id="{{ $field['name'] }}" :selected="old($field['name'], $currency)"
                                 required="{{ isset($field['required']) ? $field['required'] : ''}}"
                                 hint="{{ $field['hint'] }}" class="" />
                         </div>

@@ -66,6 +66,7 @@ final class InvoicePrintDataBuilder implements InvoicePrintDataBuilderInterface
             notes: $invoice->text,
             draft: $issue === null,
             registerEntry: $issue === null ? $business->registerEntry : $issue->registerEntry,
+            qrPayment: $issue === null ? $business->qrPayment : $issue->qrPayment,
         );
     }
 
@@ -109,6 +110,7 @@ final class InvoicePrintDataBuilder implements InvoicePrintDataBuilderInterface
             notes: null,
             draft: $issue === null,
             registerEntry: $issue === null ? $business->registerEntry : $issue->registerEntry,
+            qrPayment: $issue === null ? $business->qrPayment : $issue->qrPayment,
             correction: new PrintableCorrectionDTO(
                 $document->invoiceNumber->value,
                 $document->invoiceIssueDate,

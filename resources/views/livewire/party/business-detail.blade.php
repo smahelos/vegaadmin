@@ -70,7 +70,7 @@
             <x-party.billing-profile :profile="$business->profile" :countries="$countries" />
         </x-detail.card>
         <x-detail.card class="md:col-span-2" :title="__('businesses.sections.invoicing')">
-            <x-party.invoicing-profile :invoicing="$business->invoicing" :languages="$languages" />
+            <x-party.invoicing-profile :invoicing="$business->invoicing" :languages="$languages" :currencies="$currencies" />
         </x-detail.card>
     </div>
 
