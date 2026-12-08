@@ -19,4 +19,14 @@ final class EloquentCatalogProductRepository implements CatalogProductReadReposi
 
         return $query->exists();
     }
+
+    public function isArchived(ProductId $id, ReadScope $scope): bool
+    {
+        $query = Product::query();
+        $query->where('user_id', $scope->owner->value);
+        $query->whereKey($id->value);
+        $query->whereNotNull('archived_at');
+
+        return $query->exists();
+    }
 }

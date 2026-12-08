@@ -62,7 +62,7 @@ The review compares the PRD with the actual storage, use cases and consumers, in
 
 | Scenario | Source invariant checked and review result |
 |---|---|
-| A01 | Products and contacts are scoped to `user_id`; `InvoiceProductOwnership` and the document assemblers do not assign them to a business. The two-business product regression uses real saves. |
+| A01 | Products and contacts are scoped to `user_id`; `InvoiceProductSelection` and the document assemblers do not assign them to a business. The two-business product regression uses real saves. |
 | A02 | `PartyInput` requires a name only; `EloquentPartyProfileMapper` and `PartyRecords::saveAddress` persist cleared optional values and delete an emptied address. |
 | A03 | `RegistrationNumber` requires a country for a filled number; `PartyDetailsForm::prefillRegistrationCountry` only fills an empty choice and never follows later address changes. |
 | A04 | Separate generated Czech unique keys include archived rows; `PartyRecords` maps 1062 to the existing party id. `DuplicateFinder` only blocks Czech identity and reports foreign/name/email warnings. |

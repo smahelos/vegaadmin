@@ -22,7 +22,7 @@ final class PermissionRenameMigrationTest extends TestCase
     public function renaming_keeps_every_grant_and_every_revoked_default(): void
     {
         $role = Role::findByName('frontend_user', 'web');
-        $role->revokePermissionTo(Permission::PRODUCT_DELETE);
+        $role->revokePermissionTo(Permission::PRODUCT_UPDATE);
         $userFactory = User::factory();
         $holder = $userFactory->create();
         $holder->givePermissionTo(
@@ -46,7 +46,7 @@ final class PermissionRenameMigrationTest extends TestCase
             $role->hasPermissionTo(Permission::PRODUCT_VIEW, 'web'),
         );
         $this->assertFalse(
-            $role->hasPermissionTo(Permission::PRODUCT_DELETE, 'web'),
+            $role->hasPermissionTo(Permission::PRODUCT_UPDATE, 'web'),
         );
         $freshHolder = $holder->fresh();
         $this->assertTrue(

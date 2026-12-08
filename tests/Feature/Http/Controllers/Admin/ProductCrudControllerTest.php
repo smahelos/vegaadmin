@@ -3,7 +3,6 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Domain\User\Enums\Permission;
-use App\Models\IssuedDocumentLine;
 use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -76,27 +75,6 @@ class ProductCrudControllerTest extends TestCase
         $httpResponse->assertRedirect();
 
         $this->assertDatabaseHas('products', ['name' => $name, 'user_id' => $this->regularUser->id]);
-    }
-
-    #[Test]
-    public function store_keeps_the_active_checkbox(): void
-    {
-        $this->actingAs($this->adminUser, 'backpack');
-        $name = 'Product ' . uniqid();
-
-        $httpResponse = $this->post(
-            '/admin/product',
-            [
-                'name' => $name,
-                'user_id' => $this->regularUser->id,
-                'price' => 100,
-                'currency' => 'CZK',
-                'is_active' => 1,
-            ],
-        );
-        $httpResponse->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('products', ['name' => $name, 'is_active' => true]);
     }
 
     #[Test]
@@ -226,31 +204,58 @@ class ProductCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function an_admin_deletes_a_product(): void
+    public function an_admin_archives_and_restores_a_product(): void
     {
-        $this->actingAs($this->adminUser, 'backpack');
+        $userFactory = User::factory();
+        $owner = $userFactory->create();
+        $owner->assignRole(
+            Role::findByName('frontend_user', 'web'),
+        );
         $productFactory = Product::factory();
-        $product = $productFactory->create();
+        $product = $productFactory->create(['user_id' => $owner->id]);
+        $this->actingAs($this->adminUser, 'backpack');
 
-        $response = $this->deleteJson('/admin/product/' . $product->id);
+        $response = $this->post(
+            route('admin.products.archive', ['id' => $product->id]),
+        );
+        $response->assertRedirect();
+        $product->refresh();
+        $this->assertNotNull($product->archived_at);
 
-        $response->assertOk();
-        $this->assertModelMissing($product);
+        $response = $this->post(
+            route('admin.products.restore', ['id' => $product->id]),
+        );
+        $response->assertRedirect();
+        $product->refresh();
+        $this->assertNull($product->archived_at);
     }
 
     #[Test]
-    public function a_product_on_an_invoice_line_answers_the_delete_with_a_notification(): void
+    public function archiving_and_restoring_need_their_permissions(): void
     {
+        $productFactory = Product::factory();
+        $product = $productFactory->create();
+        $this->actingAs($this->regularUser, 'backpack');
+
+        foreach (['admin.products.archive', 'admin.products.restore'] as $routeName) {
+            $response = $this->post(
+                route($routeName, ['id' => $product->id]),
+            );
+            $response->assertForbidden();
+        }
+        $this->assertModelExists($product);
+    }
+
+    #[Test]
+    public function the_admin_offers_no_product_delete(): void
+    {
+        $productFactory = Product::factory();
+        $product = $productFactory->create();
         $this->actingAs($this->adminUser, 'backpack');
-        $invoiceProductFactory = IssuedDocumentLine::factory();
-        $invoiceProduct = $invoiceProductFactory->create();
 
-        $response = $this->deleteJson('/admin/product/' . $invoiceProduct->product_id);
+        $response = $this->deleteJson('/admin/product/' . $product->id);
 
-        $response->assertOk();
-        $response->assertExactJson(
-            ['error' => [__('products.messages.error_delete_invoices')]],
-        );
-        $this->assertDatabaseHas('products', ['id' => $invoiceProduct->product_id]);
+        $response->assertStatus(405);
+        $this->assertModelExists($product);
     }
 }

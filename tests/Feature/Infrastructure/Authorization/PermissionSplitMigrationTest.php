@@ -19,11 +19,13 @@ final class PermissionSplitMigrationTest extends TestCase
     private const MIGRATION = '2026_11_08_000001_finish_splitting_permissions_by_operation.php';
 
     /**
-     * The migration speaks the names before the rename, so the rename is rolled back first.
+     * The migration speaks the names before the rename, so the rename is rolled back first, and before it the
+     * removal of product deletion, which the rename and this migration still know.
      */
     protected function setUp(): void
     {
         parent::setUp();
+        $this->migrateDown('2026_12_08_000003_remove_product_delete_permission.php');
         $this->migrateDown(
             '2026_11_10_000001_rename_permissions_by_entity_and_action.php',
         );
@@ -59,7 +61,7 @@ final class PermissionSplitMigrationTest extends TestCase
     }
 
     #[Test]
-    public function permissions_nothing_checks_are_removed_and_frontend_users_may_delete_products(): void
+    public function permissions_nothing_checks_are_removed_and_the_catalog_grants_the_product_permissions(): void
     {
         $this->migrateDown(self::MIGRATION);
 
@@ -73,7 +75,7 @@ final class PermissionSplitMigrationTest extends TestCase
         $role = Role::findByName('frontend_user', 'web');
         // The catalog sync grants it, and the sync writes the current names
         $this->assertTrue(
-            $role->hasPermissionTo(Permission::PRODUCT_DELETE, 'web'),
+            $role->hasPermissionTo(Permission::PRODUCT_ARCHIVE, 'web'),
         );
         $this->assertTrue(
             $role->hasPermissionTo('frontend.can_view_statistics', 'web'),

@@ -172,21 +172,22 @@ final class EntityLimitTest extends TestCase
     }
 
     /**
-     * @return array<string, array{LimitedEntity, class-string<Business|Contact>}>
+     * @return array<string, array{LimitedEntity, class-string<Business|Contact|Product>}>
      */
-    public static function parties(): array
+    public static function capacities(): array
     {
         return [
             'business' => [LimitedEntity::BUSINESS, Business::class],
             'contact' => [LimitedEntity::CONTACT, Contact::class],
+            'product' => [LimitedEntity::PRODUCT, Product::class],
         ];
     }
 
     /**
-     * @param  class-string<Business|Contact>  $model
+     * @param  class-string<Business|Contact|Product>  $model
      */
     #[Test]
-    #[DataProvider('parties')]
+    #[DataProvider('capacities')]
     public function archiving_frees_a_capacity_place(
         LimitedEntity $entity,
         string $model,
@@ -195,25 +196,13 @@ final class EntityLimitTest extends TestCase
         $archivedFactory = $model::factory();
         $archivedFactory = $archivedFactory->archived();
         $archivedFactory->create(['user_id' => $owner->id]);
-        $partyFactory = $model::factory(2);
-        $parties = $partyFactory->create(['user_id' => $owner->id]);
+        $activeFactory = $model::factory(2);
+        $records = $activeFactory->create(['user_id' => $owner->id]);
         $this->assertRefused($owner, $entity);
 
-        $parties[0]->update(['archived_at' => self::NOW]);
+        $records[0]->update(['archived_at' => self::NOW]);
 
         $this->assertAllowed($owner, $entity);
-    }
-
-    #[Test]
-    public function every_product_takes_a_capacity_place(): void
-    {
-        $owner = $this->ownerWithLimits(['products' => 1]);
-        $productFactory = Product::factory();
-        $productFactory->create(
-            ['user_id' => $owner->id, 'created_at' => '2025-01-01 00:00:00'],
-        );
-
-        $this->assertRefused($owner, LimitedEntity::PRODUCT);
     }
 
     #[Test]

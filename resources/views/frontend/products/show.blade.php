@@ -117,38 +117,14 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div class="flex flex-wrap">
-                        <div class="w-full md:w-1/2 mb-4">
-                            <div class="border-l-4 border-orange-500 pl-3 py-1">
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{
-                                    __('products.fields.is_default') }}</div>
-                                <div class="font-medium dark:text-white">
-                                    <span
-                                        class="font-semibold @if($product->is_default > 0)text-green-600 @else text-red-600 @endif">
-                                        @if($product->is_default > 0)
-                                        {{ __('general.placeholders.yes') }}
-                                        @else
-                                        {{ __('general.placeholders.no') }}
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="w-full md:w-1/2 mb-4">
-                            <div class="border-l-4 border-orange-500 pl-3 py-1">
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ __('products.fields.is_active')
-                                    }}</div>
-                                <div class="font-medium dark:text-white">
-                                    <span
-                                        class="font-semibold @if($product->is_active > 0)text-green-600 @else text-red-600 @endif">
-                                        @if($product->is_active > 0)
-                                        {{ __('general.placeholders.yes') }}
-                                        @else
-                                        {{ __('general.placeholders.no') }}
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
+                    <div class="border-l-4 border-orange-500 pl-3 py-1">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ __('products.fields.status') }}</div>
+                        <div class="font-medium dark:text-white">
+                            @if($product->isArchived())
+                            <span class="font-semibold text-gray-600 dark:text-gray-300">{{ __('products.statuses.archived') }}</span>
+                            @else
+                            <span class="font-semibold text-green-600">{{ __('products.statuses.active') }}</span>
+                            @endif
                         </div>
                     </div>
 

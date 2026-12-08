@@ -54,10 +54,15 @@ enum Permission: string
     case PERMISSION_DELETE = 'permission.delete';
     case PERMISSION_UPDATE = 'permission.update';
     case PERMISSION_VIEW = 'permission.view';
+    case PRODUCT_ARCHIVE = 'product.archive';
     case PRODUCT_CREATE = 'product.create';
-    case PRODUCT_DELETE = 'product.delete';
+    case PRODUCT_RESTORE = 'product.restore';
     case PRODUCT_UPDATE = 'product.update';
     case PRODUCT_VIEW = 'product.view';
+    case PRODUCT_CATEGORY_CREATE = 'product_category.create';
+    case PRODUCT_CATEGORY_DELETE = 'product_category.delete';
+    case PRODUCT_CATEGORY_UPDATE = 'product_category.update';
+    case PRODUCT_CATEGORY_VIEW = 'product_category.view';
     case PROFILE_UPDATE = 'profile.update';
     case ROLE_CREATE = 'role.create';
     case ROLE_DELETE = 'role.delete';

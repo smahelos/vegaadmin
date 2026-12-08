@@ -170,8 +170,6 @@ $registrar->group(
                         $route->name('frontend.product.store');
                         $route->middleware('allowed:' . CreateProduct::class);
                         $route->middleware('throttle:create');
-                        $route = Route::delete('/product/{id}', [ProductController::class, 'destroy']);
-                        $route->name('frontend.product.destroy');
                         $route = Route::get('/product/{id}', [ProductController::class, 'show']);
                         $route->name('frontend.product.show');
                         $route = Route::get('/product/{id}/edit', [ProductController::class, 'edit']);

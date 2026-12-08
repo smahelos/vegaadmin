@@ -27,7 +27,7 @@ Commands in `app/Application/Expense/Commands/`; there are no queries. Everythin
 
 "With owner" is `Access::permissionWithOwner()` (`rules/permissions.md`): the admin's permission and the owner's `web` permission of the same name, which every frontend role holds although no frontend page writes an expense. `CreateExpenseHandler` calls `EntityLimit::assertCanCreate()` for `LimitedEntity::EXPENSE`; an expense is a monthly quota, so deleting one gives its place back (D-047). The `create` rate limiter is registered in `RouteServiceProvider`. Both Commands store files outside the database, so they implement `CallsOutsideDatabaseInterface` and open their own transaction.
 
-Expense categories have no use cases: `Admin\ExpenseCategoryCrudController` writes them through the model, with the `expense.*` permissions ("Product and expense categories share their entity's permissions" in [TECH_DEBT](../TECH_DEBT.md)); `ExpenseCategoryRequest` validates them, and `RestrictedDeleteOperation` answers a category used by an expense with a notification.
+Expense categories have no use cases: `Admin\ExpenseCategoryCrudController` writes them through the model, with the `expense.*` permissions ("Expense categories share the expense permissions" in [TECH_DEBT](../TECH_DEBT.md)); `ExpenseCategoryRequest` validates them, and `RestrictedDeleteOperation` answers a category used by an expense with a notification.
 
 ## Creating and updating an expense
 

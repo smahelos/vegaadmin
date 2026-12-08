@@ -48,7 +48,7 @@ Every use case declares its access in its static `access()` (`Access`). The gate
 | Usage for display | `EntityLimit::usage()` through `GetEntityUsage` |
 | The limits per role, edited in the admin | `RoleLimitCrudController`, `RoleLimitFormFields`, `RoleLimitRequest` |
 
-Handlers that call `assertCanCreate()`: `CreateInvoiceHandler`, `CreateExpenseHandler`, `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler`, `RestoreContactHandler`, `CreateProductHandler`. Product archiving does not exist yet ("Products cannot be archived" in [TECH_DEBT](../TECH_DEBT.md)).
+Handlers that call `assertCanCreate()`: `CreateInvoiceHandler`, `CreateExpenseHandler`, `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler`, `RestoreContactHandler`, `CreateProductHandler`, `RestoreProductHandler`.
 
 Code that names each limited entity, and so changes with a new one:
 

@@ -24,7 +24,7 @@ final class UpdateProductTest extends TestCase
     use BuildsParties;
 
     #[Test]
-    public function a_user_changes_the_price_and_flags_of_an_own_product(): void
+    public function a_user_changes_the_price_of_an_own_product(): void
     {
         $owner = $this->frontendUser();
         $product = $this->productOf($owner);
@@ -36,8 +36,6 @@ final class UpdateProductTest extends TestCase
                 'name' => 'Updated Product',
                 'price' => '20.5',
                 'currency' => 'eur',
-                'is_default' => true,
-                'is_active' => false,
             ],
         );
 
@@ -46,8 +44,6 @@ final class UpdateProductTest extends TestCase
         $this->assertTrue(
             $expectedPrice->equals($updated->price),
         );
-        $this->assertTrue($updated->is_default);
-        $this->assertFalse($updated->is_active);
     }
 
     #[Test]

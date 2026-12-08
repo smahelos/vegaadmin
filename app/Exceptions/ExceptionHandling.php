@@ -27,7 +27,7 @@ use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Payment\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Payment\Exceptions\SubscriptionPlanNotFoundException;
-use App\Domain\Product\Exceptions\ProductInUseException;
+use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
 use App\Domain\System\Exceptions\CronTaskNotFoundException;
 use App\Domain\User\Enums\LimitedEntity;
@@ -227,20 +227,13 @@ class ExceptionHandling
             ),
         );
 
-        // A product on invoice lines stays; the user is told why instead of seeing a database error
+        // A draft newly picking an archived product; the lines travel as one field, so the error is the lines' one
         $exceptions->render(
-            function (ProductInUseException $e, $request) {
-                $message = __('products.messages.error_delete_invoices');
-                if ($request->expectsJson()) {
-                    $responseFactory = response();
-
-                    return $responseFactory->json(['message' => $message], 409);
-                }
-
-                $redirect = back();
-
-                return $redirect->with('error', $message);
-            },
+            fn (ProductArchivedException $e, Request $request): JsonResponse|RedirectResponse => self::invalid(
+                $request,
+                'invoice-products',
+                __('products.validation.archived'),
+            ),
         );
 
         // Authentication failure on invoice routes

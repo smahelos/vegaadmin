@@ -26,41 +26,14 @@ class Product extends Model
         'tax_id',
         'category_id',
         'description',
-        'is_default',
-        'is_active',
         'image',
+        'archived_at',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
-        'is_default' => 'boolean',
-        'is_active' => 'boolean',
+        'archived_at' => 'immutable_datetime',
     ];
-
-    /**
-     * Boot method for the model
-     * Sets all other products of the user to is_default = false
-     * if this product is set as default
-     */
-    protected static function boot(): void
-    {
-        parent::boot();
-
-        static::saving(
-            function (self $model): void {
-                // If this product is set as default, unset default status for other products
-                if ($model->is_default) {
-                    $query = self::where('user_id', $model->user_id);
-                    $query->where(
-                        'id',
-                        '!=',
-                        $model->id,
-                    );
-                    $query->update(['is_default' => false]);
-                }
-            },
-        );
-    }
 
     /**
      * Return the sluggable configuration array for this model.

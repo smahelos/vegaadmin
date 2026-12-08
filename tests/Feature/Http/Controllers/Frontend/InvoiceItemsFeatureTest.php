@@ -10,6 +10,7 @@ use App\Models\Business;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\Permission as PermissionModel;
+use App\Models\Product;
 use App\Models\Tax;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsInvoiceInput;
@@ -184,6 +185,33 @@ final class InvoiceItemsFeatureTest extends TestCase
         );
 
         $response->assertSessionHasErrors(['invoice-products.0.tax_rate']);
+        $this->assertDatabaseMissing('issued_documents', ['user_id' => $this->user->id]);
+    }
+
+    #[Test]
+    public function a_newly_picked_archived_product_is_refused_as_an_error_of_the_lines(): void
+    {
+        $productFactory = Product::factory();
+        $archivedFactory = $productFactory->archived();
+        $product = $archivedFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'currency' => 'CZK',
+            ],
+        );
+
+        $response = $this->post(
+            route('frontend.invoice.store', ['locale' => 'cs']),
+            $this->invoiceData(
+                [
+                    $this->item(['product_id' => (string) $product->id]),
+                ],
+            ),
+        );
+
+        $response->assertSessionHasErrors(
+            ['invoice-products' => __('products.validation.archived')],
+        );
         $this->assertDatabaseMissing('issued_documents', ['user_id' => $this->user->id]);
     }
 

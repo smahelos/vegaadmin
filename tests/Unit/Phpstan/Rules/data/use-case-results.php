@@ -31,7 +31,7 @@ final readonly class WithoutResult implements CommandInterface
 {
     public static function access(): Access
     {
-        return Access::permission(Permission::PRODUCT_DELETE);
+        return Access::permission(Permission::PRODUCT_ARCHIVE);
     }
 }
 

@@ -10,7 +10,6 @@ use App\Domain\Product\DTO\ProductDTO;
 use App\Domain\Product\DTO\ProductSearch;
 use App\Domain\Product\DTO\ProductWriteData;
 use App\Domain\Product\Enums\ProductSort;
-use App\Domain\Product\Exceptions\ProductInUseException;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
@@ -18,17 +17,13 @@ use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Persistence\Eloquent\Product\Mappers\EloquentProductMapper;
-use App\Models\IssuedDocumentLine;
 use App\Models\Product;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Expression;
-use Illuminate\Database\QueryException;
 
 final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInterface, ProductDtoWriteRepositoryInterface
 {
-    /** MySQL ER_ROW_IS_REFERENCED_2: a foreign key with ON DELETE RESTRICT refused the delete */
-    private const ROW_IS_REFERENCED = 1451;
-
     private const RELATIONS = [
         'category',
         'tax',
@@ -73,8 +68,13 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
                 },
             );
         }
-        if ($search->active !== null) {
-            $query->where('is_active', $search->active);
+        if ($search->archived) {
+            $query->whereNotNull('archived_at');
+        } else {
+            $query->whereNull('archived_at');
+        }
+        if ($search->currency !== null) {
+            $query->where('currency', $search->currency->value);
         }
         if ($search->excluded !== []) {
             $query->whereNotIn(
@@ -114,13 +114,6 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
         );
     }
 
-    public function getUserProductCount(UserId $userId): int
-    {
-        $query = Product::where('user_id', $userId->value);
-
-        return $query->count();
-    }
-
     public function create(WriteScope $scope, ProductWriteData $writeData): ProductDTO
     {
         $attributes = $writeData->toArray();
@@ -145,26 +138,19 @@ final class EloquentProductDtoRepository implements ProductDtoReadRepositoryInte
         return $this->mapper->toDto($product);
     }
 
-    public function isUsedOnInvoices(ProductId $id): bool
-    {
-        $query = IssuedDocumentLine::where('product_id', $id->value);
-
-        return $query->exists();
+    public function archive(
+        ProductId $id,
+        WriteScope $scope,
+        DateTimeImmutable $archived,
+    ): void {
+        $query = $this->ownedQuery($id, $scope->owner);
+        $query->update(['archived_at' => $archived]);
     }
 
-    public function delete(ProductId $id, WriteScope $scope): void
+    public function restore(ProductId $id, WriteScope $scope): void
     {
         $query = $this->ownedQuery($id, $scope->owner);
-        try {
-            $query->delete();
-        } catch (QueryException $e) {
-            // the service checks for invoice lines first; this catches one added in the meantime
-            if (($e->errorInfo[1] ?? null) !== self::ROW_IS_REFERENCED) {
-                throw $e;
-            }
-
-            throw ProductInUseException::onInvoices($id, $e);
-        }
+        $query->update(['archived_at' => null]);
     }
 
     /**

@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -30,7 +29,6 @@ final class ProductPermissionsTest extends TestCase
             'show' => ['show'],
             'edit' => ['edit'],
             'update' => ['update'],
-            'destroy' => ['destroy'],
         ];
     }
 
@@ -43,7 +41,6 @@ final class ProductPermissionsTest extends TestCase
             'show' => ['show', Permission::PRODUCT_VIEW],
             'edit' => ['edit', Permission::PRODUCT_UPDATE],
             'update' => ['update', Permission::PRODUCT_UPDATE],
-            'destroy' => ['destroy', Permission::PRODUCT_DELETE],
         ];
     }
 
@@ -60,23 +57,6 @@ final class ProductPermissionsTest extends TestCase
 
         $response->assertForbidden();
         $this->assertModelExists($product);
-    }
-
-    #[Test]
-    public function a_frontend_user_deletes_an_own_product(): void
-    {
-        $userFactory = User::factory();
-        $owner = $userFactory->create();
-        $owner->assignRole(
-            Role::findByName('frontend_user', 'web'),
-        );
-        $product = $this->productOf($owner);
-        $this->actingAs($owner, 'web');
-
-        $response = $this->callAction('destroy', $product);
-
-        $response->assertRedirect();
-        $this->assertModelMissing($product);
     }
 
     #[Test]
@@ -145,19 +125,19 @@ final class ProductPermissionsTest extends TestCase
         $product = $this->productOf($owner);
         $this->actingAs($owner, 'web');
         $editUrl = route('frontend.product.edit', ['locale' => 'cs', 'id' => $product->id]);
-        $deleteForm = 'delete-form-' . $product->id;
+        $archiveAction = 'archive(' . $product->id . ')';
 
         $response = $this->callAction('index', $product);
         $response->assertDontSee($editUrl);
-        $response->assertDontSee($deleteForm);
+        $response->assertDontSee($archiveAction);
         $response = $this->callAction('show', $product);
         $response->assertDontSee($editUrl);
 
-        $owner->givePermissionTo(Permission::PRODUCT_UPDATE, Permission::PRODUCT_DELETE);
+        $owner->givePermissionTo(Permission::PRODUCT_UPDATE, Permission::PRODUCT_ARCHIVE);
 
         $response = $this->callAction('index', $product);
         $response->assertSee($editUrl);
-        $response->assertSee($deleteForm);
+        $response->assertSee($archiveAction);
         $response = $this->callAction('show', $product);
         $response->assertSee($editUrl);
     }
@@ -210,9 +190,6 @@ final class ProductPermissionsTest extends TestCase
             'update' => $this->put(
                 route('frontend.product.update', $owned),
                 $input,
-            ),
-            'destroy' => $this->delete(
-                route('frontend.product.destroy', $owned),
             ),
         };
     }

@@ -12,6 +12,7 @@ use App\Domain\Product\DTO\ProductDTO;
 use App\Domain\Product\DTO\ProductSearch;
 use App\Domain\Product\Enums\ProductSort;
 use App\Domain\Product\ValueObjects\ProductId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Models\CorrectiveDocument;
 use App\Models\IssuedDocument;
@@ -56,22 +57,45 @@ final class ListProductsTest extends TestCase
     }
 
     #[Test]
-    public function the_active_filter_and_the_exclusion_leave_products_out(): void
+    public function the_list_shows_active_or_archived_products(): void
     {
         $owner = $this->frontendUser();
-        $this->productOf($owner, ['name' => 'Active', 'is_active' => true]);
-        $picked = $this->productOf($owner, ['name' => 'Picked', 'is_active' => true]);
-        $this->productOf($owner, ['name' => 'Inactive', 'is_active' => false]);
+        $this->productOf($owner, ['name' => 'Active']);
+        $this->productOf(
+            $owner,
+            ['name' => 'Archived', 'archived_at' => '2026-12-01 10:00:00'],
+        );
+
+        $this->assertSame(
+            ['Active'],
+            $this->names($owner, $this->search()),
+        );
+        $this->assertSame(
+            ['Archived'],
+            $this->names(
+                $owner,
+                $this->search(archived: true),
+            ),
+        );
+    }
+
+    #[Test]
+    public function the_currency_and_the_exclusion_leave_products_out(): void
+    {
+        $owner = $this->frontendUser();
+        $this->productOf($owner, ['name' => 'Crowns', 'currency' => 'CZK']);
+        $picked = $this->productOf($owner, ['name' => 'Picked', 'currency' => 'CZK']);
+        $this->productOf($owner, ['name' => 'Euros', 'currency' => 'EUR']);
 
         $names = $this->names(
             $owner,
             $this->search(
-                active: true,
                 excluded: [ProductId::fromInt($picked->id)],
+                currency: Currency::CZK,
             ),
         );
 
-        $this->assertSame(['Active'], $names);
+        $this->assertSame(['Crowns'], $names);
     }
 
     #[Test]
@@ -163,17 +187,19 @@ final class ListProductsTest extends TestCase
      */
     private function search(
         ?string $term = null,
-        ?bool $active = null,
+        bool $archived = false,
         ProductSort $sort = ProductSort::NAME,
         bool $ascending = true,
         array $excluded = [],
+        ?Currency $currency = null,
     ): ProductSearch {
         return new ProductSearch(
             $term,
-            $active,
+            $archived,
             $sort,
             $ascending,
             $excluded,
+            $currency,
         );
     }
 

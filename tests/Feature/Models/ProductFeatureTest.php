@@ -38,57 +38,6 @@ class ProductFeatureTest extends TestCase
     }
 
     #[Test]
-    public function fillable_attributes_can_be_mass_assigned(): void
-    {
-        $userFactory = User::factory();
-        $user = $userFactory->create();
-        $taxFactory = Tax::factory();
-        $tax = $taxFactory->create();
-        $productCategoryFactory = ProductCategory::factory();
-        $category = $productCategoryFactory->create();
-
-        $data = [
-            'name' => 'Test Product',
-            'slug' => 'test-product',
-            'user_id' => $user->id,
-            'price' => 99.99,
-            'currency' => 'CZK',
-            'tax_id' => $tax->id,
-            'category_id' => $category->id,
-            'description' => 'Test product description',
-            'is_default' => true,
-            'is_active' => true,
-        ];
-
-        $product = Product::create($data);
-
-        $this->assertDatabaseHas('products', $data);
-        $this->assertEquals($data['name'], $product->name);
-        $this->assertEquals($data['price'], $product->price);
-    }
-
-    #[Test]
-    public function casts_work_correctly(): void
-    {
-        $productFactory = Product::factory();
-        $product = $productFactory->create(
-            [
-                'price' => '123.45',
-                'is_default' => 1,
-                'is_active' => 0,
-            ],
-        );
-
-        // Price is cast to decimal which is a string in Laravel
-        $this->assertIsString($product->price);
-        $this->assertEquals('123.45', $product->price);
-        $this->assertIsBool($product->is_default);
-        $this->assertTrue($product->is_default);
-        $this->assertIsBool($product->is_active);
-        $this->assertFalse($product->is_active);
-    }
-
-    #[Test]
     public function belongs_to_user_relationship(): void
     {
         $userFactory = User::factory();
@@ -156,71 +105,6 @@ class ProductFeatureTest extends TestCase
     }
 
     #[Test]
-    public function setting_product_as_default_unsets_other_defaults(): void
-    {
-        $userFactory = User::factory();
-        $user = $userFactory->create();
-
-        // Create first default product
-        $productFactory = Product::factory();
-        $product1 = $productFactory->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-        ]);
-
-        // Create second product and set as default
-        $product2 = $productFactory->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-        ]);
-
-        // Refresh first product to see if it's no longer default
-        $product1->refresh();
-
-        $this->assertFalse($product1->is_default);
-        $this->assertTrue($product2->is_default);
-    }
-
-    #[Test]
-    public function default_product_behavior_is_user_specific(): void
-    {
-        $userFactory = User::factory();
-        $user1 = $userFactory->create();
-        $user2 = $userFactory->create();
-
-        $productFactory = Product::factory();
-        $product1 = $productFactory->create([
-            'user_id' => $user1->id,
-            'is_default' => true,
-        ]);
-
-        $product2 = $productFactory->create([
-            'user_id' => $user2->id,
-            'is_default' => true,
-        ]);
-
-        // Both should remain default since they belong to different users
-        $product1->refresh();
-        $product2->refresh();
-
-        $this->assertTrue($product1->is_default);
-        $this->assertTrue($product2->is_default);
-    }
-
-    #[Test]
-    public function factory_states_work_correctly(): void
-    {
-        $productFactory = Product::factory();
-        $defaultFactory = $productFactory->default();
-        $defaultProduct = $defaultFactory->create();
-        $priceFactory = $productFactory->price(50.00);
-        $customPriceProduct = $priceFactory->create();
-
-        $this->assertTrue($defaultProduct->is_default);
-        $this->assertEquals(50.00, $customPriceProduct->price);
-    }
-
-    #[Test]
     public function factory_for_user_state_works(): void
     {
         $userFactory = User::factory();
@@ -242,7 +126,6 @@ class ProductFeatureTest extends TestCase
         $newData = [
             'name' => 'Updated Product Name',
             'price' => 199.99,
-            'is_active' => false,
         ];
 
         $product->update($newData);

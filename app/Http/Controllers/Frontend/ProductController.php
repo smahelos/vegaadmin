@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Frontend;
 
 use App\Application\Product\Commands\CreateProduct;
-use App\Application\Product\Commands\DeleteProduct;
 use App\Application\Product\Commands\UpdateProduct;
 use App\Application\Product\Contracts\ProductFormDataServiceInterface;
 use App\Application\Product\Queries\GetProduct;
@@ -138,22 +137,6 @@ final class ProductController extends Controller
 
         return $this->toList(
             __('products.messages.updated'),
-        );
-    }
-
-    public function destroy(string $locale, int $id): RedirectResponse
-    {
-        $owner = $this->owner();
-        $this->useCases->run(
-            Actor::user($owner),
-            new DeleteProduct(
-                $owner,
-                ProductId::fromInt($id),
-            ),
-        );
-
-        return $this->toList(
-            __('products.messages.deleted'),
         );
     }
 

@@ -118,9 +118,6 @@
                     $leftColumnFields = ['name', 'slug', 'category_id', 'tax_id', 'price'];
                     @endphp
                     @foreach($fields as $field)
-                    @if ($field['name'] === 'is_default')
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        @endif
                         @if (!in_array($field['name'], $leftColumnFields))
                         @if ($field['name'] === 'description')
                         <div class="mb-5">
@@ -182,46 +179,8 @@
                             @enderror
                         </div>
 
-                        @elseif ($field['name'] === 'is_default')
-                        <!-- Default product -->
-                        <div class="mb-5">
-                            <label for="is_default" class="flex items-center">
-                                <input type="hidden" name="is_default" value="0">
-                                <input type="checkbox" name="is_default" id="is_default" value="1" {{ old('is_default', $product->is_default) ? 'checked' : '' }}
-                                class="border-2 border-blue-100 w-4 h-4 text-blue-600 bg-gray-100 rounded-sm
-                                focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2
-                                dark:bg-gray-700 dark:border-gray-600">
-                                <span class="ml-2 text-base font-medium text-gray-900 dark:text-white">{{
-                                    __('products.fields.is_default')
-                                    }}</span>
-                            </label>
-                            @if(isset($field['hint']) && $field['hint'] !== '')
-                            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ $field['hint'] }}</p>
-                            @endif
-                        </div>
-
-                        @elseif ($field['name'] === 'is_active')
-                        <!-- Is active product -->
-                        <div class="mb-5">
-                            <label for="is_active" class="flex items-center">
-                                <input type="hidden" name="is_active" value="0">
-                                <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }}
-                                class="border-2 border-blue-100 w-4 h-4 text-blue-600 bg-gray-100 rounded-sm
-                                focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2
-                                dark:bg-gray-700 dark:border-gray-600">
-                                <span class="ml-2 text-base font-medium text-gray-900 dark:text-white">{{
-                                    __('products.fields.is_active')
-                                    }}</span>
-                            </label>
-                            @if(isset($field['hint']) && $field['hint'] !== '')
-                            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ $field['hint'] }}</p>
-                            @endif
-                        </div>
                         @endif
                         @endif
-                        @if ($field['name'] === 'is_active')
-                    </div>
-                    @endif
                     @endforeach
                 </div>
             </div>

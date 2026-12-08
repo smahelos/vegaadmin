@@ -14,7 +14,6 @@ enum ProductSort: string
     case PRICE = 'price';
     case CURRENCY = 'currency';
     case TAX = 'tax_id';
-    case DEFAULT = 'is_default';
     case INVOICES = 'invoices';
     case CREATED = 'created_at';
 }

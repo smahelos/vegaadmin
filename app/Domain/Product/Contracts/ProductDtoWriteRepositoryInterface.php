@@ -6,9 +6,9 @@ namespace App\Domain\Product\Contracts;
 
 use App\Domain\Product\DTO\ProductDTO;
 use App\Domain\Product\DTO\ProductWriteData;
-use App\Domain\Product\Exceptions\ProductInUseException;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
+use DateTimeImmutable;
 
 interface ProductDtoWriteRepositoryInterface
 {
@@ -22,10 +22,11 @@ interface ProductDtoWriteRepositoryInterface
         ProductWriteData $writeData,
     ): ProductDTO;
 
-    public function isUsedOnInvoices(ProductId $id): bool;
+    public function archive(
+        ProductId $id,
+        WriteScope $scope,
+        DateTimeImmutable $archived,
+    ): void;
 
-    /**
-     * @throws ProductInUseException when an invoice line refers to the product
-     */
-    public function delete(ProductId $id, WriteScope $scope): void;
+    public function restore(ProductId $id, WriteScope $scope): void;
 }

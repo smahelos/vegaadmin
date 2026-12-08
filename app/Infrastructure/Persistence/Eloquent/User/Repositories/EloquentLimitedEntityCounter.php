@@ -83,11 +83,7 @@ final class EloquentLimitedEntityCounter implements LimitedEntityCounterInterfac
             ),
         };
         $query->where('user_id', $owner->value);
-
-        // Products cannot be archived yet (TECH_DEBT step 12), so every product takes a place
-        if ($entity !== LimitedEntity::PRODUCT) {
-            $query->whereNull('archived_at');
-        }
+        $query->whereNull('archived_at');
 
         return $query;
     }

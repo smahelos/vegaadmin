@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Application\Product\Commands\ArchiveProduct;
 use App\Application\Product\Commands\CreateProduct;
-use App\Application\Product\Commands\DeleteProduct;
+use App\Application\Product\Commands\RestoreProduct;
 use App\Application\Product\Commands\UpdateProduct;
 use App\Application\Product\Contracts\ProductFormDataServiceInterface;
 use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
-use App\Domain\Product\Exceptions\ProductInUseException;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Tax\Contracts\TaxServiceInterface;
 use App\Domain\User\Enums\LimitedEntity;
@@ -23,7 +23,6 @@ use App\Models\Product;
 use App\Models\User;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
@@ -36,12 +35,15 @@ use Prologue\Alerts\Facades\Alert;
 final class ProductCrudController extends CrudController
 {
     use CreateOperation;
-    use DeleteOperation;
     use GatesCrudOperations;
     use ListOperation;
     use NarrowsCrudTypes;
     use ShowOperation;
     use UpdateOperation;
+
+    private const STATUS_ACTIVE = 'active';
+
+    private const STATUS_ARCHIVED = 'archived';
 
     public function __construct(
         private readonly AuthorizingUseCaseRunnerInterface $useCases,
@@ -74,7 +76,6 @@ final class ProductCrudController extends CrudController
                 'show' => Permission::PRODUCT_VIEW,
                 'create' => Permission::PRODUCT_CREATE,
                 'update' => Permission::PRODUCT_UPDATE,
-                'delete' => Permission::PRODUCT_DELETE,
             ],
         );
     }
@@ -84,23 +85,6 @@ final class ProductCrudController extends CrudController
      */
     protected function setupListOperation(): void
     {
-        // Add filters
-        CRUD::addFilter(
-            [
-                'type' => 'simple',
-                'name' => 'is_active',
-                'label' => __('products.filters.active_only'),
-            ],
-            false,
-            function (): void {
-                CRUD::addClause(
-                    'where',
-                    'is_active',
-                    '1',
-                );
-            },
-        );
-
         CRUD::addFilter(
             OwnerFormFields::filter(
                 __('products.fields.user_id'),
@@ -149,14 +133,42 @@ final class ProductCrudController extends CrudController
                 return $entry->tax ? $entry->tax->name : __('general.placeholders.not_available');
             },
         );
-        $column = CRUD::column('is_default');
-        $column->type('boolean');
-        $column->label(
-            __('products.fields.is_default'),
-        );
         $column = CRUD::column('created_at');
         $column->label(
             __('products.fields.created_at'),
+        );
+        $column = CRUD::column('archived_at');
+        $column->label(
+            __('products.statuses.archived'),
+        );
+        $column->type('datetime');
+
+        $filter = CRUD::filter('status');
+        $filter->type('select2');
+        $filter->label(
+            __('products.fields.status'),
+        );
+        $filter->values(
+            [
+                self::STATUS_ACTIVE => __('products.filters.active'),
+                self::STATUS_ARCHIVED => __('products.filters.archived'),
+            ],
+        );
+        $filter->whenActive(
+            function (string $value): void {
+                CRUD::addClause(
+                    $value === self::STATUS_ARCHIVED ? 'whereNotNull' : 'whereNull',
+                    'archived_at',
+                );
+            },
+        );
+
+        CRUD::addButton(
+            'line',
+            'product_archive',
+            'view',
+            'admin.buttons.product_archive',
+            'end',
         );
     }
 
@@ -239,16 +251,6 @@ final class ProductCrudController extends CrudController
         $field->type('textarea');
         $field->label(
             __('products.fields.description'),
-        );
-        $field = CRUD::field('is_default');
-        $field->type('checkbox');
-        $field->label(
-            __('products.fields.is_default'),
-        );
-        $field = CRUD::field('is_active');
-        $field->type('checkbox');
-        $field->label(
-            __('products.fields.is_active'),
         );
 
         $field = CRUD::field('image');
@@ -342,26 +344,38 @@ final class ProductCrudController extends CrudController
         );
     }
 
-    /**
-     * @return string|array{error: list<string>} "1" when deleted; Backpack's delete button shows the notification
-     */
-    public function destroy(int|string $id): string|array
+    public function archive(): RedirectResponse
     {
-        $this->crud->hasAccessOrFail('delete');
         $entry = $this->currentEntry(Product::class);
-        try {
-            $this->useCases->run(
-                $this->admin(),
-                new DeleteProduct(
-                    UserId::fromInt($entry->user_id),
-                    ProductId::fromInt($entry->id),
-                ),
-            );
-        } catch (ProductInUseException) {
-            return ['error' => [__('products.messages.error_delete_invoices')]];
-        }
+        // The route names the same use case in its `allowed` middleware: change them together
+        $this->useCases->run(
+            $this->admin(),
+            new ArchiveProduct(
+                UserId::fromInt($entry->user_id),
+                ProductId::fromInt($entry->id),
+            ),
+        );
 
-        return '1';
+        return $this->back(
+            __('products.messages.archived'),
+        );
+    }
+
+    public function restore(): RedirectResponse
+    {
+        $entry = $this->currentEntry(Product::class);
+        // The route names the same use case in its `allowed` middleware: change them together
+        $this->useCases->run(
+            $this->admin(),
+            new RestoreProduct(
+                UserId::fromInt($entry->user_id),
+                ProductId::fromInt($entry->id),
+            ),
+        );
+
+        return $this->back(
+            __('products.messages.restored'),
+        );
     }
 
     private function saved(string $message, int $id): JsonResponse|RedirectResponse
@@ -371,5 +385,14 @@ final class ProductCrudController extends CrudController
         $this->crud->setSaveAction();
 
         return $this->crud->performSaveAction($id);
+    }
+
+    private function back(string $message): RedirectResponse
+    {
+        $alerts = Alert::success($message);
+        $alerts->flash();
+        $redirector = redirect();
+
+        return $redirector->back();
     }
 }

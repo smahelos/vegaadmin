@@ -36,6 +36,7 @@ use App\Domain\Party\DTO\DuplicatePartyDTO;
 use App\Domain\Party\Exceptions\BusinessNotFoundException;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Payment\Enums\PaymentMethodCode;
+use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
@@ -820,6 +821,136 @@ final class InvoiceUseCasesTest extends TestCase
             null,
             'created_at',
             false,
+        );
+    }
+
+    #[Test]
+    public function a_draft_keeps_a_product_archived_after_it_was_picked(): void
+    {
+        $user = $this->frontendUser();
+        $productFactory = Product::factory();
+        $product = $productFactory->create(
+            [
+                'user_id' => $user->id,
+                'currency' => 'CZK',
+            ],
+        );
+        $invoiceFactory = IssuedDocument::factory();
+        $draftFactory = $invoiceFactory->draft();
+        $invoice = $draftFactory->create(
+            [
+                'user_id' => $user->id,
+                'currency' => 'CZK',
+            ],
+        );
+        $lineFactory = IssuedDocumentLine::factory();
+        $lineFactory->create(
+            [
+                'document_id' => $invoice->id,
+                'product_id' => $product->id,
+            ],
+        );
+        $product->update(['archived_at' => '2026-12-01 10:00:00']);
+
+        $updated = $this->runAs(
+            $this->idOf($user),
+            new UpdateInvoice(
+                $this->idOf($user),
+                InvoiceId::fromInt($invoice->id),
+                $this->invoiceWriteData(),
+                $this->parties(
+                    BusinessId::fromInt($invoice->business_id),
+                    $this->oneOffCustomer(),
+                    false,
+                ),
+                [$this->lineOf($product)],
+            ),
+        );
+
+        $this->assertSame($product->id, $updated->items[0]->productId?->value);
+    }
+
+    #[Test]
+    public function a_newly_picked_archived_product_is_refused_and_nothing_is_stored(): void
+    {
+        $user = $this->frontendUser();
+        [$business] = $this->issuerOf($user);
+        $productFactory = Product::factory();
+        $archivedFactory = $productFactory->archived();
+        $product = $archivedFactory->create(
+            [
+                'user_id' => $user->id,
+                'currency' => 'CZK',
+            ],
+        );
+
+        try {
+            $this->runAs(
+                $this->idOf($user),
+                new CreateInvoice(
+                    $this->idOf($user),
+                    $this->invoiceWriteData(),
+                    $this->parties(
+                        BusinessId::fromInt($business->id),
+                        $this->oneOffCustomer(),
+                        false,
+                    ),
+                    [$this->lineOf($product)],
+                ),
+            );
+            $this->fail('The archived product was picked');
+        } catch (ProductArchivedException $e) {
+            $this->assertSame($product->id, $e->productId->value);
+            $this->assertDatabaseMissing('issued_documents', ['user_id' => $user->id]);
+        }
+    }
+
+    #[Test]
+    public function another_users_product_is_not_reached(): void
+    {
+        $user = $this->frontendUser();
+        [$business] = $this->issuerOf($user);
+        $productFactory = Product::factory();
+        $product = $productFactory->create(['currency' => 'CZK']);
+
+        $this->expectException(InvoiceNotFoundException::class);
+
+        $this->runAs(
+            $this->idOf($user),
+            new CreateInvoice(
+                $this->idOf($user),
+                $this->invoiceWriteData(),
+                $this->parties(
+                    BusinessId::fromInt($business->id),
+                    $this->oneOffCustomer(),
+                    false,
+                ),
+                [$this->lineOf($product)],
+            ),
+        );
+    }
+
+    private function oneOffCustomer(): DocumentPartyDTO
+    {
+        return new DocumentPartyDTO(
+            'Customer',
+            null,
+            null,
+            $this->brnoAddress(),
+            null,
+            null,
+        );
+    }
+
+    private function lineOf(Product $product): InvoiceProductWriteData
+    {
+        return new InvoiceProductWriteData(
+            'Line',
+            '1',
+            Unit::PIECES,
+            Money::fromString('10', Currency::CZK),
+            '0',
+            ProductId::fromInt($product->id),
         );
     }
 

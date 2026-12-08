@@ -652,7 +652,6 @@ final class DevelopmentDataSeeder extends Seeder
                     'currency' => Currency::CZK->value,
                     'unit' => $unit->value,
                     'tax_id' => $this->taxId($rate),
-                    'is_default' => $index === 0,
                 ],
             );
             $catalog[] = new InvoiceProductWriteData(
@@ -664,6 +663,21 @@ final class DevelopmentDataSeeder extends Seeder
                 productId: ProductId::fromInt($product->id),
             );
         }
+
+        // An archived product, so the archive of the product list is not empty; no invoice uses it
+        $productQuery = Product::query();
+        $productQuery->create(
+            [
+                'user_id' => $user->id,
+                'name' => 'Tisk vizitek',
+                'slug' => 'dev-' . $user->id . '-archived',
+                'price' => '350.00',
+                'currency' => Currency::CZK->value,
+                'unit' => Unit::PIECES->value,
+                'tax_id' => $this->taxId('21.00'),
+                'archived_at' => now(),
+            ],
+        );
 
         return $catalog;
     }
