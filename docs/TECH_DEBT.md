@@ -489,6 +489,11 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
   - Flex-wrap with at most four fields in a row. Every field has the same minimum width, set by the longest label: a fixed value in `resources/css/app.css`, one for the guest and one for the signed-in user, measured in all four locales (longest on 2026-11-27: guest sk "Dátum zdaniteľného plnenia *", signed-in de "Spezifisches Symbol"). Rows go 4 → 3 → 2 → 1 and the fields stretch to the row width. Measure again when a label's translation changes.
   - Verified in a browser on desktop, tablet and mobile.
 
+### Invoice lines are lost when saving fails
+- **Where:** `resources/views/frontend/invoices/create.blade.php` and `edit.blade.php` (hidden `invoice-products` input), `resources/js/invoice-item-manager.js` (`loadExistingData()`)
+- **Problem:** a save refused by validation, or by `ProductArchivedException` for a product archived while the form was open, redirects back with the input, but the item editor starts from an empty line (create) or from the stored lines (edit), so the user loses every line edit. Found by the Qodo review of PR #157 (2026-12-08).
+- **Fix:** the editor starts from `old('invoice-products')` when present, the refused line stays visible to be replaced; a browser check of a refused save on create and edit. Goes with the Livewire conversion of the invoice forms above if that comes first.
+
 ### Frontend
 - **Where:** `resources/views` and `resources/js`: inline scripts, `@php` logic, `window.*` globals, field metadata and formatting outside presenters.
 - **Fix:** per `rules/frontend.md`. The business/contact branch uses the shared Livewire party picker and removes the old client/supplier prefill scripts, endpoints, dead selectors and model fallbacks from invoice forms. The invoice forms are the item "Invoice forms". Dashboard scripts still expose globals and initialize from Blade; move them to modules or Alpine and pass translated data through components.
