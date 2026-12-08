@@ -136,8 +136,8 @@
 @endif
 
 <!-- Main invoice information -->
-<div class="mb-6">
-    <div class="space-y-6">
+<div class="mb-8">
+    <div class="space-y-8">
         <x-detail.card :title="__('invoices.sections.invoice_info')" :badge="$statusLabel">
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -192,7 +192,7 @@
             </div>
         </x-detail.card>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <x-detail.card :title="__('invoices.sections.supplier')" :badge="__('invoices.tags.issuer')">
                 <x-party.document-profile :party="$parties->supplier" :countries="$countries" />
             </x-detail.card>
@@ -235,7 +235,7 @@
         @if($invoice->text || $invoice->items)
         <div>
             <div
-                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/3 rounded-md dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
+                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
                 <div class="mb-4 border-b border-white dark:border-gray-700 pb-2 flex justify-between items-center">
                     <h2 class="text-xl text-gray-900 dark:text-white font-semibold">{{
                         __('invoices.sections.note') }}</h2>

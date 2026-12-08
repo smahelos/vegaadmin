@@ -1,6 +1,6 @@
 @use('App\Application\Party\Commands\UpdateBankAccount')
 <div>
-    <x-detail.card class="mb-20" :title="__('parties.bank_accounts.entity.plural')">
+    <x-detail.card class="mb-8" :title="__('parties.bank_accounts.entity.plural')">
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
 
         @if ($accounts === [])

@@ -17,7 +17,7 @@
 </div>
 @endauth
 
-<x-form.card class="mb-20">
+<x-form.card class="mb-8">
     <!-- Livewire component -->
     @livewire('invoice.invoice-list')
 </x-form.card>

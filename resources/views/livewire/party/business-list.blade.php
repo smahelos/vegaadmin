@@ -7,7 +7,7 @@
     <div class="mb-6">
         <x-entity-usage :entity="LimitedEntity::BUSINESS" />
     </div>
-    <x-form.card class="mb-20">
+    <x-form.card class="mb-8">
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
         <x-limit-exceeded :message="$limitMessage" />
         @if ($archivingDefault !== null)
