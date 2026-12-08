@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 return new class extends Migration
 {
     /**
-     * The roles that held product.delete by the catalog of the previous version, per guard.
+     * The roles down() grants product.delete to, per guard.
      *
      * @var array<string, list<string>>
      */
