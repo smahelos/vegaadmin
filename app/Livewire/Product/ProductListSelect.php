@@ -96,6 +96,7 @@ final class ProductListSelect extends Component
     {
         $this->selectedProductIds = array_values($ids);
         $this->currency = $currency;
+        $this->errorMessage = null;
         $this->resetPage();
     }
 
@@ -176,6 +177,7 @@ final class ProductListSelect extends Component
                 'currency' => $product->currency ?? 'CZK',
             ],
         );
+        $this->errorMessage = null;
         $this->dispatch('closeModal');
 
         return true;

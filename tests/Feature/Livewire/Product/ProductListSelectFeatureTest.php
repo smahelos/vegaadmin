@@ -467,10 +467,7 @@ class ProductListSelectFeatureTest extends TestCase
         $component->call('selectProduct', $euros->id);
 
         $component->assertNotDispatched('product-selected');
-        $component->assertSet(
-            'errorMessage',
-            __('products.validation.other_currency'),
-        );
+        $component->assertSee(__('products.validation.other_currency'));
     }
 
     #[Test]
@@ -485,10 +482,7 @@ class ProductListSelectFeatureTest extends TestCase
         $component->call('selectProduct', $archived->id);
 
         $component->assertNotDispatched('product-selected');
-        $component->assertSet(
-            'errorMessage',
-            __('products.validation.archived'),
-        );
+        $component->assertSee(__('products.validation.archived'));
     }
 
     #[Test]
