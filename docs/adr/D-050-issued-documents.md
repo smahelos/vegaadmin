@@ -2,7 +2,7 @@
 
 Status: Accepted 2026-11-25
 Product specification: [PRD: Issued documents](../prd/PRD_ISSUED_DOCUMENTS.md).
-Related: [D-044](D-044-document-tables.md) (document tables, accepted with this decision), [D-046](D-046-money-amounts.md) (point 1 and 2 amended by this decision), [D-047](D-047-entity-limits.md) (the invoice quota counts issued invoices), [D-045](D-045-businesses-and-contacts.md) (parties stored on documents), step 12 of [TECH_DEBT](../TECH_DEBT.md#step-12-issued-invoices).
+Related: [D-044](D-044-document-tables.md) (document tables, accepted with this decision), [D-046](D-046-money-amounts.md) (point 1 and 2 amended by this decision), [D-047](D-047-entity-limits.md) (the invoice quota counts issued invoices), [D-045](D-045-businesses-and-contacts.md) (parties stored on documents), step 12 of [TECH_DEBT](../TECH_DEBT.md#order-of-work).
 
 The decisions were agreed with the project owner on 2026-11-25 in a review of the whole step 12 plan. They replace the parts of the decisions of 2026-10-23 and 2026-11-24 recorded in TECH_DEBT that differ: separate number series with type prefixes, separate credit and debit notes, the cancelled state, existing invoices issued at their `created_at`, and the 36-month archive of invoices.
 
@@ -53,6 +53,10 @@ Billex is not in production; no stored invoice has to be converted.
 
 19. **Issued documents and their PDFs stay in the main tables for 10 years while the account exists.** `db:archive`, `archive_policies` and `invoices_archive` are deleted. Exporting the documents before an account is erased belongs to step 24.
 
+### Products
+
+20. **A product is archived, never deleted** (decided with the project owner on 2026-12-08), as businesses and contacts are ([D-045](D-045-businesses-and-contacts.md)). `products.archived_at` replaces the `is_active` flag; archiving frees a place in the product capacity and restoring takes one ([D-047](D-047-entity-limits.md)). The unused `is_default` flag is removed. The picker of a draft invoice offers only active products in the draft's currency; a draft keeps a product link it already has when the product is archived later, and refuses a newly picked archived product. A document line keeps its own copy of the product's values, so archiving changes no document.
+
 ## Alternatives
 
 | Option | Reason rejected |
@@ -66,11 +70,13 @@ Billex is not in production; no stored invoice has to be converted.
 | Unlocking an issued document until it is first sent or downloaded | Does not help once the customer has the document; a download is no reliable proof of delivery, and the draft PDF preview catches errors before issue |
 | Keeping `Money` non-negative and deriving the sign from the document type | Every aggregate would need the type, and a correction that raises one VAT rate and lowers another cannot be expressed |
 | Converting existing invoices to issued ones in a migration | Billex is not in production; the development database is rebuilt and the seeder issues its invoices through the use case, so they get a number, a PDF and a hash like any other |
+| Deleting a product no document uses, and archiving only the used ones | Two actions with nearly the same effect on the catalogue; businesses and contacts are not deleted either |
+| Keeping the product's `is_active` flag beside archiving | Two states that both hide a product from the picker, of which only one frees a place in the capacity |
 | Keeping `db:archive` and extending the archive table | Archived documents would need the life cycle, the PDF path and the hash, and reading a document would look in two tables, for data that must stay readable for 10 years anyway |
 
 ## Consequences
 
-- Step 12 delivers in branches: `ls-invoice-status-column` (the payment status column, `PARTIALLY_PAID` removed, the archive deleted), `ls-invoice-page-dtos`, `ls-business-invoice-settings` (VAT payer flag, register entry and default document language of the business), `ls-vat-by-rate` (VAT computed and printed by rate), `ls-invoice-issue` (life cycle, numbering, lock, VAT lines, copying the invoicing settings at issue, admin read-only, quota at issue), `ls-invoice-stored-pdf` (with the admin PDF download), `ls-invoice-reminders-statistics` (reminders and statistics only from issued invoices), then, as split on 2026-11-29, `ls-negative-money`, `ls-document-table` (the common document table), `ls-corrective-documents` and `ls-amount-owed` (amount owed, reminders and statistics with corrective documents), and at any point `ls-business-invoice-defaults` (default currency, QR payment switch) and `ls-product-archive`.
+- Step 12 delivers in branches: `ls-invoice-status-column` (the payment status column, `PARTIALLY_PAID` removed, the archive deleted), `ls-invoice-page-dtos`, `ls-business-invoice-settings` (VAT payer flag, register entry and default document language of the business), `ls-vat-by-rate` (VAT computed and printed by rate), `ls-invoice-issue` (life cycle, numbering, lock, VAT lines, copying the invoicing settings at issue, admin read-only, quota at issue), `ls-invoice-stored-pdf` (with the admin PDF download), `ls-invoice-reminders-statistics` (reminders and statistics only from issued invoices), then, as split on 2026-11-29, `ls-negative-money`, `ls-document-table` (the common document table), `ls-corrective-documents` and `ls-amount-owed` (amount owed, reminders and statistics with corrective documents), and at any point `ls-business-invoice-defaults` (default currency, QR payment switch) and `ls-product-archive` (point 20).
 - The admin shows documents read-only, with the stored PDF; its create, update and delete operations of invoices are removed (`ls-invoice-issue`; the PDF comes with the stored file in `ls-invoice-stored-pdf`). Only the owner issues a document.
 - The monthly invoice quota ([D-047](D-047-entity-limits.md)) is checked at issue and counts issued invoices; drafts and corrective documents do not count.
 - Statistics count the tax base of issued documents, corrective documents included, in the period of their tax point date or correction day; drafts do not count. Reminders go to issued unpaid invoices past their due date with the amount owed.

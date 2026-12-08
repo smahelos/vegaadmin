@@ -1,7 +1,7 @@
 # PRD: Issued Documents
 
 Date: 2026-11-25. Version: 1.0. Status: approved product specification (project owner, 2026-11-25).
-Decision: [D-050](../adr/D-050-issued-documents.md). Related: [D-044](../adr/D-044-document-tables.md) (document tables), [D-046](../adr/D-046-money-amounts.md) (money), [PRD: Entity limits](PRD_ENTITY_LIMITS.md) (invoice quota), [PRD: Businesses and contacts](PRD_BUSINESSES_AND_CONTACTS.md) (parties on documents), step 12 of [TECH_DEBT](../TECH_DEBT.md#step-12-issued-invoices).
+Decision: [D-050](../adr/D-050-issued-documents.md). Related: [D-044](../adr/D-044-document-tables.md) (document tables), [D-046](../adr/D-046-money-amounts.md) (money), [PRD: Entity limits](PRD_ENTITY_LIMITS.md) (invoice quota), [PRD: Businesses and contacts](PRD_BUSINESSES_AND_CONTACTS.md) (parties on documents), step 12 of [TECH_DEBT](../TECH_DEBT.md#order-of-work).
 
 The product decisions were agreed with the project owner on 2026-11-25. The legal basis was checked against the consolidated ZDPH for 2026, not with an accountant; section 9 lists what an accountant confirms before production.
 
@@ -62,6 +62,16 @@ The goal is that:
 - The suggested number is the highest number of the series plus one. The series may have gaps (a user-entered number, a deleted draft never had one).
 - A number is unique per owner; two documents of the same owner never share a number, whatever their types.
 - The guest invoice is not stored and has no life cycle: its number is entered freely, prefilled with the first number of the current year, and nothing checks its uniqueness.
+
+### 3.5 Products
+
+Decided with the project owner on 2026-12-08.
+
+- A product of the user's catalogue is archived instead of deleted; no product can be deleted. Archiving frees its place in the product capacity and restoring takes one ([PRD: Entity limits](PRD_ENTITY_LIMITS.md), 4.2). The product lists show active or archived products.
+- A product has no "active" and no "default" flag: active means not archived, and the default product, which nothing used, is removed.
+- The product picker of a draft invoice offers only active products in the draft's currency, without those already on the draft.
+- A line keeps its own copy of the product's name, price, unit, VAT rate and currency, so archiving or changing a product changes no document. Saving a draft keeps a line whose product was archived after it was picked; a product picked while archived is refused and nothing is stored.
+- Corrective documents pick no products: their added lines are entered by hand.
 
 ## 4. Correcting an issued invoice
 
@@ -193,6 +203,10 @@ To be confirmed before production (step 24), not before delivering this document
 | A29 | `db:archive` and the archive policies no longer exist; documents older than 36 months stay readable with their PDFs. |
 | A30 | The guest invoice is not stored, its number is free and prefilled from the current year of the clock. |
 | A31 | The business form has the VAT payer flag, the register entry and the default document language (`ls-business-invoice-settings`), the default currency and the QR payment switch (`ls-business-invoice-defaults`). |
+| A32 | A product can be archived and restored but not deleted; archiving frees its place in the product capacity, and restoring it at a full capacity is refused. |
+| A33 | The product picker of a draft invoice offers only active products in the draft's currency. |
+| A34 | Saving a draft keeps a line whose product was archived after it was picked; a product picked while archived is refused and nothing is stored. |
+| A35 | The admin archives and restores products and cannot delete them; the product lists of the frontend and the admin show active or archived products. |
 
 ## 11. Delivery
 
@@ -210,5 +224,6 @@ To be confirmed before production (step 24), not before delivering this document
 | `ls-corrective-documents` | 4 | A17–A23 |
 | `ls-amount-owed` | 5 (amount owed, "Fully corrected", reminders and statistics with corrective documents) | A24–A26 |
 | `ls-business-invoice-defaults` | 6 (last two fields) | A31 (second part) |
+| `ls-product-archive` | 3.5 | A32–A35 |
 
-`CANCELLED` leaves `InvoiceStatus` in `ls-invoice-issue`. The project owner split the former single branch `ls-corrective-documents` into the four branches above on 2026-11-29. The development database is rebuilt with `migrate:fresh --seed`, and `DevelopmentDataSeeder` issues its invoices through the issuing use case; no migration converts stored invoices.
+`CANCELLED` leaves `InvoiceStatus` in `ls-invoice-issue`. The project owner split the former single branch `ls-corrective-documents` into the four branches above on 2026-11-29 and set the scope of `ls-product-archive` on 2026-12-08. The development database is rebuilt with `migrate:fresh --seed`, and `DevelopmentDataSeeder` issues its invoices through the issuing use case; no migration converts stored invoices.
