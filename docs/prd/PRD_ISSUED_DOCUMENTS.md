@@ -77,7 +77,7 @@ The goal is that:
 
 - A corrective document is created from an issued invoice and always refers to that original invoice, never to another corrective document. An invoice may have any number of corrective documents; a draft invoice has none.
 - It is a draft first, like an invoice, and is issued the same way: its number comes from the same series, its PDF and hash are stored, and afterwards it never changes.
-- It takes over from the invoice the currency, the document language, the template, the bank account and the VAT payer flag. A VAT payer's corrective document is a "corrective tax document" with VAT at the invoice's rates; a non-payer's is a "corrective document" without VAT that states "Not a VAT payer", even when the business has registered for VAT since.
+- It takes over from the invoice the currency, the document language, the template, the bank account, the VAT payer flag and the QR payment switch. A VAT payer's corrective document is a "corrective tax document" with VAT at the invoice's rates; a non-payer's is a "corrective document" without VAT that states "Not a VAT payer", even when the business has registered for VAT since.
 - Its parties are prefilled from the invoice and can be changed on its draft (a customer who has moved, a corrected company number).
 - It has a reason (required) on its draft. The day the correction took place is entered in the issue dialog, like the tax point date of an invoice; when left empty it is the issue date.
 - Neither its issue date nor the day of the correction may be before the issue date of the corrected invoice; the issue dialog refuses such a date as a validation error of its field and issues nothing.
@@ -120,10 +120,10 @@ The business form gets a section "Invoicing":
 | VAT payer (yes/no) | `ls-business-invoice-settings` | VAT on new drafts; copied to the document at issue |
 | Register entry (free text, optional, e.g. "C 12345 vedená u Krajského soudu v Brně" or "zapsán v živnostenském rejstříku") | `ls-business-invoice-settings` | printed with the supplier; copied at issue |
 | Default document language | `ls-business-invoice-settings` | prefills the draft's document language |
-| Default currency | `ls-business-invoice-defaults` | prefills the draft's currency |
-| QR payment on documents (yes/no) | `ls-business-invoice-defaults` | whether the PDF prints the QR payment |
+| Default currency | `ls-business-invoice-defaults` | prefills the draft's currency; CZK for a new business |
+| QR payment on documents (yes/no) | `ls-business-invoice-defaults` | whether the PDF prints the QR payment; copied at issue; on for a new business |
 
-Registration asks only the VAT payer flag and takes the document language from the registration language; a business created in the form starts as a non-payer with the user's interface language.
+Registration asks only the VAT payer flag and takes the document language from the registration language; a business created in the form starts as a non-payer with the user's interface language. A new business, from either path, has CZK as its default currency and prints the QR payment (decided with the project owner on 2026-12-07).
 
 A non-payer's document states no VAT and states "Not a VAT payer".
 
