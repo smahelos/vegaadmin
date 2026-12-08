@@ -12,6 +12,7 @@ use App\Domain\Product\DTO\ProductSearch;
 use App\Domain\Product\Enums\ProductSort;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
 use App\Domain\Product\ValueObjects\ProductId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Livewire\Shared\ActsForUser;
 use App\Livewire\Shared\Paginates;
@@ -21,7 +22,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Picks one of the user's products for an invoice line; the products already on the invoice are left out.
+ * Picks one of the user's active products in the invoice's currency for an invoice line; the products already on
+ * the invoice are left out.
  */
 final class ProductListSelect extends Component
 {
@@ -56,6 +58,9 @@ final class ProductListSelect extends Component
      */
     public array $selectedProductIds = [];
 
+    /** The invoice's currency code, sent by the invoice form's script with the ids. */
+    public string $currency = '';
+
     public ?string $errorMessage = null;
 
     /**
@@ -66,15 +71,19 @@ final class ProductListSelect extends Component
     ];
 
     /**
-     * Accepts the ids as they are dispatched: an array, or an array under 'ids'.
+     * Accepts the ids as they are dispatched: an array, or an array under 'ids' with the currency under 'currency'.
      */
     public function handleSetSelectedProductIds(mixed $params): void
     {
+        $currency = '';
         if (is_array($params) && isset($params['ids']) && is_array($params['ids'])) {
+            if (isset($params['currency']) && is_string($params['currency'])) {
+                $currency = $params['currency'];
+            }
             $params = $params['ids'];
         }
         if (is_array($params)) {
-            $this->setSelectedProductIds($params);
+            $this->setSelectedProductIds($params, $currency);
         }
     }
 
@@ -83,9 +92,12 @@ final class ProductListSelect extends Component
      *
      * @param  array<mixed>  $ids
      */
-    public function setSelectedProductIds(array $ids): void
+    public function setSelectedProductIds(array $ids, string $currency = ''): void
     {
         $this->selectedProductIds = array_values($ids);
+        $this->currency = $currency;
+        $this->errorMessage = null;
+        $this->resetPage();
     }
 
     public function updatingSearch(): void
@@ -141,6 +153,18 @@ final class ProductListSelect extends Component
 
             return false;
         }
+        // A row rendered before the browser's currency arrived, or before an archiving elsewhere, can still be clicked
+        if ($product->isArchived()) {
+            $this->errorMessage = __('products.validation.archived');
+
+            return false;
+        }
+        $currency = Currency::tryFrom($this->currency);
+        if ($currency !== null && $product->currency !== $currency->value) {
+            $this->errorMessage = __('products.validation.other_currency');
+
+            return false;
+        }
 
         $this->dispatch(
             'product-selected',
@@ -153,6 +177,7 @@ final class ProductListSelect extends Component
                 'currency' => $product->currency ?? 'CZK',
             ],
         );
+        $this->errorMessage = null;
         $this->dispatch('closeModal');
 
         return true;
@@ -182,10 +207,12 @@ final class ProductListSelect extends Component
                 $owner,
                 new ProductSearch(
                     $this->search,
-                    null,
+                    false,
                     ProductSort::from($this->sortColumn()),
                     $this->orderAsc,
                     $excluded,
+                    // The currency comes from the browser: an unknown code filters nothing, the request refuses the line
+                    Currency::tryFrom($this->currency),
                 ),
                 new PageRequest(
                     $this->getPage(),

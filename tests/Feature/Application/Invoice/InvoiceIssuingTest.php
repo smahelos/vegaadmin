@@ -33,6 +33,7 @@ use App\Models\Business;
 use App\Models\Contact;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
+use App\Models\Product;
 use App\Models\User;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\Event;
@@ -336,6 +337,49 @@ final class InvoiceIssuingTest extends TestCase
         $this->assertSame('Konzultace', $copy->items[0]->name);
         $this->assertSame($source->customer_name, $copy->parties->customer->name);
         $this->assertSame('20260001', $source->fresh()->number);
+    }
+
+    #[Test]
+    public function a_copy_keeps_the_link_of_an_active_product_and_drops_that_of_an_archived_one(): void
+    {
+        $source = $this->draft();
+        $productFactory = Product::factory();
+        $active = $productFactory->create(['user_id' => $this->user->id]);
+        $archivedFactory = $productFactory->archived();
+        $archived = $archivedFactory->create(['user_id' => $this->user->id]);
+        $lineFactory = IssuedDocumentLine::factory();
+        foreach ([$active, $archived] as $product) {
+            $lineFactory->create(
+                [
+                    'document_id' => $source->id,
+                    'product_id' => $product->id,
+                    'is_custom_product' => false,
+                    'name' => $product->name,
+                    'quantity' => '1',
+                    'price' => '100',
+                    'currency' => 'CZK',
+                    'tax_rate' => '21',
+                ],
+            );
+        }
+        $this->issue($source, '20260001');
+        $owner = $this->idOf($this->user);
+
+        $copy = $this->runAs(
+            $owner,
+            new CopyInvoice(
+                $owner,
+                InvoiceId::fromInt($source->id),
+            ),
+        );
+
+        $links = [];
+        foreach ($copy->items as $item) {
+            $links[$item->name] = $item->productId?->value;
+        }
+        $this->assertSame($active->id, $links[$active->name]);
+        $this->assertNull($links[$archived->name]);
+        $this->assertCount(3, $copy->items);
     }
 
     #[Test]

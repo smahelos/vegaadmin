@@ -22,13 +22,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (typeof window.Livewire.find === 'function') {
                 const component = window.Livewire.find(componentId);
                 if (component && typeof component.call === 'function') {
-                    component.call('setSelectedProductIds', e.detail.selectedProductIds);
+                    component.call('setSelectedProductIds', e.detail.selectedProductIds, e.detail.currency || '');
                 }
             } else if (typeof window.Livewire.dispatch === 'function') {
                 // For newer Livewire versions
-                window.Livewire.dispatch('setSelectedProductIds', { 
-                    ids: e.detail.selectedProductIds, 
-                    componentId: componentId 
+                window.Livewire.dispatch('setSelectedProductIds', {
+                    ids: e.detail.selectedProductIds,
+                    currency: e.detail.currency || '',
+                    componentId: componentId
                 });
             }
         }

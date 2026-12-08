@@ -48,7 +48,7 @@ Every use case declares its access in its static `access()` (`Access`). The gate
 | Usage for display | `EntityLimit::usage()` through `GetEntityUsage` |
 | The limits per role, edited in the admin | `RoleLimitCrudController`, `RoleLimitFormFields`, `RoleLimitRequest` |
 
-Handlers that call `assertCanCreate()`: `CreateInvoiceHandler`, `CreateExpenseHandler`, `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler`, `RestoreContactHandler`, `CreateProductHandler`. Product archiving does not exist yet ("Products cannot be archived" in [TECH_DEBT](../TECH_DEBT.md)).
+Handlers that call `assertCanCreate()`: `CreateInvoiceHandler`, `CreateExpenseHandler`, `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler`, `RestoreContactHandler`, `CreateProductHandler`, `RestoreProductHandler`.
 
 Code that names each limited entity, and so changes with a new one:
 
@@ -56,7 +56,7 @@ Code that names each limited entity, and so changes with a new one:
 - the plan role limits seeded by `ReferenceDataSeeder` (`PLAN_ROLE_LIMITS`); a new column is `NULL`, unlimited, until they are set;
 - the two `match` of `EloquentLimitedEntityCounter` (the entity's rows);
 - `ExceptionHandling::limitMessage()` with the entity's `<file>.messages.limit_exceeded` key, and `GetEntityUsage::access()`;
-- the entity's screens: `<x-entity-usage>` on its frontend create and list pages, `EntityUsageFormFields` on its admin form.
+- the entity's screens: `<x-entity-usage>` on its frontend create and list pages (inside the Livewire list when a row archives or restores, as `ProductList` does, so the usage renders again with the list), `EntityUsageFormFields` on its admin form.
 
 The admin role limit form, its request and list, the admin user detail and the usage display loop over `LimitedEntity::cases()`; they need only the `role_limits.fields.<value>` and `role_limits.usage.<value>` translations. The list of limited entities is also written in `docs/prd/PRD_ENTITY_LIMITS.md`, `docs/adr/D-047-entity-limits.md` and `rules/permissions.md` (Entity limits).
 

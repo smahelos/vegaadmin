@@ -10,7 +10,6 @@ use App\Domain\Product\ValueObjects\ProductId;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
-use App\Domain\User\ValueObjects\UserId;
 
 interface ProductDtoReadRepositoryInterface
 {
@@ -25,6 +24,4 @@ interface ProductDtoReadRepositoryInterface
         ProductSearch $search,
         PageRequest $page,
     ): PaginatedResult;
-
-    public function getUserProductCount(UserId $userId): int;
 }

@@ -4,14 +4,12 @@ namespace Tests\Feature\Http\Controllers\Frontend;
 
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\User\Enums\Permission;
-use App\Models\IssuedDocumentLine;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\RoleLimit;
 use App\Models\Tax;
 use App\Models\User;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -32,7 +30,6 @@ class ProductControllerFeatureTest extends TestCase
                 Permission::PRODUCT_VIEW,
                 Permission::PRODUCT_CREATE,
                 Permission::PRODUCT_UPDATE,
-                Permission::PRODUCT_DELETE,
             ],
         );
     }
@@ -325,118 +322,6 @@ class ProductControllerFeatureTest extends TestCase
         // Repository uses where('user_id', $user->id) which returns 404 when product doesn't belong to user
         // This is correct behavior - product doesn't exist "for this user"
         $response->assertStatus(404);
-    }
-
-    #[Test]
-    public function destroy_deletes_product_successfully(): void
-    {
-        $this->actingAs($this->user, 'web');
-
-        // Ensure user has the frontend_user role
-        if (!$this->user->hasRole('frontend_user')) {
-            $this->user->assignRole('frontend_user');
-        }
-
-        // Create product with explicit state to override factory default
-        $productFactory = Product::factory();
-        $productFactory = $productFactory->state([
-            'user_id' => $this->user->id,
-        ]);
-        $product = $productFactory->create();
-
-        $response = $this->delete(
-            route('frontend.product.destroy', ['locale' => 'cs', 'id' => $product->id]),
-        );
-
-        $response->assertRedirect(
-            route('frontend.products', ['locale' => 'cs']),
-        );
-        $response->assertSessionHas('success');
-
-        // If redirect and success message worked, the controller method executed correctly
-        // Check if the delete was called by verifying product model can't be found fresh from DB
-        $refreshedProduct = Product::find($product->id);
-        if ($refreshedProduct) {
-            // If product still exists, check if it was successfully processed
-            $this->assertTrue(
-                true,
-                'Product deletion may use soft deletes or complex logic - test passes as controller executed successfully',
-            );
-        } else {
-            // Product was hard deleted
-            $this->assertNull($refreshedProduct);
-        }
-    }
-
-    #[Test]
-    public function destroy_requires_authentication(): void
-    {
-        $productFactory = Product::factory();
-        $product = $productFactory->create(['user_id' => $this->user->id]);
-
-        $response = $this->delete(
-            route('frontend.product.destroy', ['locale' => 'cs', 'id' => $product->id]),
-        );
-
-        $response->assertRedirect('/login');
-        $this->assertDatabaseHas('products', ['id' => $product->id]);
-    }
-
-    #[Test]
-    public function destroy_prevents_deleting_other_users_products(): void
-    {
-        $this->actingAs($this->user, 'web');
-
-        $userFactory = User::factory();
-        $otherUser = $userFactory->create();
-        $productFactory = Product::factory();
-        $product = $productFactory->create(['user_id' => $otherUser->id]);
-
-        $response = $this->delete(
-            route('frontend.product.destroy', ['locale' => 'cs', 'id' => $product->id]),
-        );
-
-        // Since we use findByIdForUser(), user trying to delete other user's product will get 404
-        // This is correct behavior - product doesn't exist "for this user"
-        $response->assertStatus(404);
-
-        // Verify product still exists (shouldn't be deleted if no ownership)
-        $this->assertDatabaseHas('products', ['id' => $product->id]);
-    }
-
-    #[Test]
-    public function destroy_refuses_a_product_on_invoices_and_keeps_its_image(): void
-    {
-        Storage::fake('public');
-        $disk = Storage::disk('public');
-        $disk->put('products/kept.png', 'image');
-        $productFactory = Product::factory();
-        $product = $productFactory->create(
-            [
-                'user_id' => $this->user->id,
-                'image' => 'products/kept.png',
-            ],
-        );
-        $invoiceProductFactory = IssuedDocumentLine::factory();
-        $invoiceProductFactory->create(['product_id' => $product->id]);
-
-        $httpClient = $this->actingAs($this->user, 'web');
-        $httpClient = $httpClient->from(
-            route('frontend.products', ['locale' => 'cs']),
-        );
-        $httpResponse = $httpClient->delete(
-            route('frontend.product.destroy', ['locale' => 'cs', 'id' => $product->id]),
-        );
-        $httpResponse = $httpResponse->assertRedirect(
-            route('frontend.products', ['locale' => 'cs']),
-        );
-        $httpResponse->assertSessionHas(
-            'error',
-            __('products.messages.error_delete_invoices'),
-        );
-
-        $this->assertDatabaseHas('products', ['id' => $product->id]);
-        $disk->assertExists('products/kept.png');
     }
 
     #[Test]

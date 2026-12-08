@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Livewire\Product;
 
+use App\Domain\Product\Exceptions\ProductNotFoundException;
 use App\Domain\User\Enums\Permission;
 use App\Livewire\Product\ProductList;
 use App\Models\Product;
+use App\Models\RoleLimit;
 use App\Models\User;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ProductListFeatureTest extends TestCase
@@ -18,41 +21,9 @@ class ProductListFeatureTest extends TestCase
     {
         parent::setUp();
 
-        $this->setupTestRoutes();
         $userFactory = User::factory();
         $this->user = $userFactory->create();
         $this->user->givePermissionTo(Permission::PRODUCT_VIEW);
-    }
-
-    /**
-     * Setup minimal routes needed for pagination component
-     */
-    private function setupTestRoutes(): void
-    {
-        $route = \Route::get('/test/products', function () {
-            return 'test';
-        });
-        $route->name('frontend.product.index');
-
-        $route = \Route::get('/test/product/{id}', function ($id) {
-            return "product {$id}";
-        });
-        $route->name('frontend.product.show');
-
-        $route = \Route::get('/test/product/{id}/edit', function ($id) {
-            return "edit product {$id}";
-        });
-        $route->name('frontend.product.edit');
-
-        $route = \Route::post('/test/product/{id}', function ($id) {
-            return "delete product {$id}";
-        });
-        $route->name('frontend.product.destroy');
-
-        $route = \Route::get('/test/product/create', function () {
-            return 'create product';
-        });
-        $route->name('frontend.product.create');
     }
 
     #[Test]
@@ -169,51 +140,169 @@ class ProductListFeatureTest extends TestCase
     }
 
     #[Test]
-    public function component_filters_by_active_status(): void
+    public function the_list_shows_active_products_and_the_archive_the_archived_ones(): void
     {
         $productFactory = Product::factory();
-        $activeProduct = $productFactory->create([
-            'user_id' => $this->user->id,
-            'is_active' => true,
-        ]);
-
-        $inactiveProduct = $productFactory->create([
-            'user_id' => $this->user->id,
-            'is_active' => false,
-        ]);
+        $activeProduct = $productFactory->create(['user_id' => $this->user->id]);
+        $archivedFactory = $productFactory->archived();
+        $archivedProduct = $archivedFactory->create(['user_id' => $this->user->id]);
 
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
-        $component->set('status', 'active');
-
         $products = $component->viewData('products');
-        $this->assertEquals(1, $products->count());
-        $this->assertEquals($activeProduct->id, $products->first()->id);
+        $this->assertSame(
+            [$activeProduct->id],
+            array_column($products->items(), 'id'),
+        );
+
+        $component->call('showArchived', true);
+        $products = $component->viewData('products');
+        $this->assertSame(
+            [$archivedProduct->id],
+            array_column($products->items(), 'id'),
+        );
     }
 
     #[Test]
-    public function component_filters_by_inactive_status(): void
+    public function archiving_a_product_moves_it_to_the_archive(): void
     {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
         $productFactory = Product::factory();
-        $activeProduct = $productFactory->create([
-            'user_id' => $this->user->id,
-            'is_active' => true,
-        ]);
-
-        $inactiveProduct = $productFactory->create([
-            'user_id' => $this->user->id,
-            'is_active' => false,
-        ]);
-
+        $product = $productFactory->create(['user_id' => $this->user->id]);
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
-        $component->set('status', 'inactive');
+        $component->call('archive', $product->id);
 
+        $component->assertSet(
+            'successMessage',
+            __('products.messages.archived'),
+        );
+        $product->refresh();
+        $this->assertNotNull($product->archived_at);
         $products = $component->viewData('products');
-        $this->assertEquals(1, $products->count());
-        $this->assertEquals($inactiveProduct->id, $products->first()->id);
+        $this->assertSame(0, $products->total());
+    }
+
+    #[Test]
+    public function archiving_the_only_row_of_the_last_page_shows_the_previous_page(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->count(11);
+        $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('gotoPage', 2);
+        $products = $component->viewData('products');
+        $lastRow = $products->items()[0];
+        $component->call('archive', $lastRow->id);
+
+        $component->assertSet('paginators.page', 1);
+        $products = $component->viewData('products');
+        $this->assertCount(10, $products->items());
+    }
+
+    #[Test]
+    public function archiving_a_product_updates_the_shown_usage(): void
+    {
+        $this->user->givePermissionTo([Permission::PRODUCT_ARCHIVE, Permission::PRODUCT_CREATE]);
+        $this->user->assignRole(
+            $this->roleWithProductLimit(2),
+        );
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->count(2);
+        $products = $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->assertSee('2 / 2');
+        $component->call('archive', $products[0]->id);
+
+        $component->assertSee('1 / 2');
+    }
+
+    #[Test]
+    public function restoring_a_product_brings_it_back_within_the_limit(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_RESTORE);
+        $this->user->assignRole(
+            $this->roleWithProductLimit(1),
+        );
+        $productFactory = Product::factory();
+        $archivedFactory = $productFactory->archived();
+        $product = $archivedFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('restore', $product->id);
+
+        $component->assertSet(
+            'successMessage',
+            __('products.messages.restored'),
+        );
+        $product->refresh();
+        $this->assertNull($product->archived_at);
+    }
+
+    #[Test]
+    public function restoring_a_product_over_the_limit_is_refused(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_RESTORE);
+        $this->user->assignRole(
+            $this->roleWithProductLimit(1),
+        );
+        $productFactory = Product::factory();
+        $productFactory->create(['user_id' => $this->user->id]);
+        $archivedFactory = $productFactory->archived();
+        $product = $archivedFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('restore', $product->id);
+
+        $component->assertSet(
+            'errorMessage',
+            __('products.messages.limit_exceeded', ['limit' => 1]),
+        );
+        $product->refresh();
+        $this->assertNotNull($product->archived_at);
+    }
+
+    #[Test]
+    public function archiving_needs_the_permission(): void
+    {
+        $productFactory = Product::factory();
+        $product = $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('archive', $product->id);
+
+        $component->assertForbidden();
+        $product->refresh();
+        $this->assertNull($product->archived_at);
+    }
+
+    #[Test]
+    public function archiving_does_not_reach_the_product_of_another_user(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $productFactory = Product::factory();
+        $product = $productFactory->create();
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+
+        try {
+            $component->call('archive', $product->id);
+            $this->fail('Another user\'s product was archived');
+        } catch (ProductNotFoundException) {
+            $product->refresh();
+            $this->assertNull($product->archived_at);
+        }
     }
 
     #[Test]
@@ -289,7 +378,7 @@ class ProductListFeatureTest extends TestCase
     }
 
     #[Test]
-    public function updating_status_resets_pagination(): void
+    public function showing_the_archive_resets_pagination(): void
     {
         $this->actingAs($this->user);
         $productFactory = Product::factory();
@@ -299,7 +388,7 @@ class ProductListFeatureTest extends TestCase
         $component = Livewire::test(ProductList::class);
         $component->call('gotoPage', 2);
         $component->assertSet('paginators.page', 2);
-        $component->set('status', 'active');
+        $component->call('showArchived', true);
         $component->assertSet('paginators.page', 1);
     }
 
@@ -313,11 +402,9 @@ class ProductListFeatureTest extends TestCase
 
         $component = Livewire::test(ProductList::class);
         $component->set('search', 'test');
-        $component->set('status', 'active');
         $component->call('gotoPage', 2);
         $component->call('resetFilters');
         $component->assertSet('search', '');
-        $component->assertSet('status', '');
         $component->assertSet('paginators.page', 1);
     }
 
@@ -330,6 +417,14 @@ class ProductListFeatureTest extends TestCase
 
         $products = $component->viewData('products');
         $this->assertSame(0, $products->total());
+    }
+
+    private function roleWithProductLimit(int $limit): Role
+    {
+        $role = Role::create(['name' => 'products-' . uniqid(), 'guard_name' => 'web']);
+        RoleLimit::create(['role_id' => $role->id, 'products' => $limit]);
+
+        return $role;
     }
 
     #[Test]
@@ -416,24 +511,33 @@ class ProductListFeatureTest extends TestCase
     #[Test]
     public function component_preserves_url_state(): void
     {
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->archived();
+        $productFactory = $productFactory->count(11);
+        $productFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'name' => 'test product',
+            ],
+        );
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
         $component->set('search', 'test');
-        $component->set('status', 'active');
+        $component->set('archived', true);
         $component->set('orderBy', 'name');
         $component->set('orderAsc', true);
         $component->call('gotoPage', 2);
 
         $component->assertSet('search', 'test');
-        $component->assertSet('status', 'active');
+        $component->assertSet('archived', true);
         $component->assertSet('orderBy', 'name');
         $component->assertSet('orderAsc', true);
         $component->assertSet('paginators.page', 2);
     }
 
     #[Test]
-    public function component_handles_empty_search_and_status(): void
+    public function component_handles_an_empty_search(): void
     {
         $productFactory = Product::factory();
         $productFactory = $productFactory->count(2);
@@ -443,7 +547,6 @@ class ProductListFeatureTest extends TestCase
 
         $component = Livewire::test(ProductList::class);
         $component->set('search', '');
-        $component->set('status', '');
 
         $products = $component->viewData('products');
         $this->assertEquals(2, $products->count());

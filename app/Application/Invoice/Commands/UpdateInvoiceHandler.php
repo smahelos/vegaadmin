@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Invoice\Commands;
 
 use App\Application\Invoice\Services\InvoicePartiesAssembler;
-use App\Application\Invoice\Services\InvoiceProductOwnership;
+use App\Application\Invoice\Services\InvoiceProductSelection;
 use App\Domain\Invoice\Contracts\InvoiceDtoReadRepositoryInterface;
 use App\Domain\Invoice\DTO\InvoiceDTO;
 use App\Domain\Invoice\Exceptions\InvoiceNotFoundException;
@@ -25,7 +25,7 @@ final class UpdateInvoiceHandler
     public function __construct(
         private readonly InvoiceService $invoiceService,
         private readonly DocumentLogoService $logos,
-        private readonly InvoiceProductOwnership $productOwnership,
+        private readonly InvoiceProductSelection $productSelection,
         private readonly BusinessReadRepositoryInterface $businesses,
         private readonly InvoiceDtoReadRepositoryInterface $invoices,
         private readonly InvoicePartiesAssembler $parties,
@@ -36,7 +36,11 @@ final class UpdateInvoiceHandler
     {
         $stored = $this->invoices->findById($command->id, $scope->read)
             ?? throw new InvoiceNotFoundException('Invoice not accessible for user');
-        $this->productOwnership->assertOwned($scope->read, $command->products);
+        $this->productSelection->assertSelectable(
+            $scope->read,
+            $command->products,
+            $stored->items,
+        );
         $business = $this->businesses->findById($command->parties->businessId, $scope->read)
             ?? throw new BusinessNotFoundException($command->parties->businessId);
         $sameBusiness = $stored->parties->businessId->equals($command->parties->businessId);

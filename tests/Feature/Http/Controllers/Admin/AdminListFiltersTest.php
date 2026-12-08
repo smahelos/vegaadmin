@@ -3,7 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Models\Business;
-use App\Models\Product;
+use App\Models\Page;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -71,13 +71,13 @@ class AdminListFiltersTest extends TestCase
     {
         $this->actingAs($this->adminUser, 'backpack');
 
-        $response = $this->get('/admin/product?is_active=1');
+        $response = $this->get('/admin/page?published=1');
 
         $response->assertOk();
-        $response->assertSee('data-simple-filter="is_active"', false);
+        $response->assertSee('data-simple-filter="published"', false);
         $response->assertSee('filter-init-function="billexInitSimpleFilter"', false);
         $this->assertMatchesRegularExpression(
-            '/filter-name="is_active"\s+filter-type="simple"\s+class="nav-item active"/',
+            '/filter-name="published"\s+filter-type="simple"\s+class="nav-item active"/',
             $response->getContent(),
         );
     }
@@ -86,17 +86,21 @@ class AdminListFiltersTest extends TestCase
     public function simple_filter_limits_the_search(): void
     {
         $this->actingAs($this->adminUser, 'backpack');
-        $productFactory = Product::factory();
-        $productFactory->create(['is_active' => true]);
-        $productFactory->create(['is_active' => false]);
+        $pageFactory = Page::factory();
+        $pageFactory->create(['published' => true]);
+        $pageFactory->create(['published' => false]);
+        $pageQuery = Page::query();
+        $total = $pageQuery->count();
+        $pageQuery->where('published', true);
+        $published = $pageQuery->count();
 
-        $httpResponse = $this->postJson('/admin/product/search?is_active=1', [
+        $httpResponse = $this->postJson('/admin/page/search?published=1', [
             'draw' => 1,
             'start' => 0,
             'length' => 10,
         ]);
         $httpResponse = $httpResponse->assertOk();
-        $httpResponse = $httpResponse->assertJsonPath('recordsTotal', 2);
-        $httpResponse->assertJsonPath('recordsFiltered', 1);
+        $httpResponse = $httpResponse->assertJsonPath('recordsTotal', $total);
+        $httpResponse->assertJsonPath('recordsFiltered', $published);
     }
 }

@@ -1,4 +1,6 @@
 <div class="product-selector">
+    <x-status-messages :error="$errorMessage" />
+
     <div class="mb-4">
         <div class="flex justify-between items-center">
             <div>
@@ -18,7 +20,7 @@
         </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 shadow-md overflow-hidden">
+    <div class="bg-white dark:bg-gray-800 shadow-md overflow-hidden" wire:loading.class="pointer-events-none opacity-50">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>

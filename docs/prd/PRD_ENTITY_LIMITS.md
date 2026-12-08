@@ -27,11 +27,11 @@ The goal is a limit system that:
 
 | Entity | Kind of limit | What counts |
 |---|---|---|
-| Invoice | Monthly quota | Invoices created in the window; once issuing exists (step 12), invoices issued in the window |
+| Invoice | Monthly quota | Invoices issued in the window; drafts and corrective documents do not count ([PRD: Issued documents](PRD_ISSUED_DOCUMENTS.md), section 7) |
 | Expense | Monthly quota | Expenses entered in the window |
 | Business | Capacity | Active (not archived) businesses |
 | Contact | Capacity | Active (not archived) contacts |
-| Product | Capacity | Existing products; once products can be archived (step 12), active products |
+| Product | Capacity | Active (not archived) products |
 
 No other entity is limited. Admin reference data (taxes, banks, payment methods, product categories) are guarded by permissions only.
 
@@ -95,7 +95,7 @@ No other entity is limited. Admin reference data (taxes, banks, payment methods,
 | A01 | A user whose role has no configured limits cannot create an invoice, expense, business, contact or product. |
 | A02 | A limit of `0` refuses creation; an unlimited value allows any number. |
 | A03 | With an invoice quota of N, the (N+1)-th invoice in the window is refused; the first invoice of the next calendar month is allowed. |
-| A04 | An invoice whose user-entered date lies in the previous month counts in the month it was created (issued after step 12). |
+| A04 | An invoice whose user-entered date lies in the previous month counts in the month it was issued. |
 | A05 | After a plan role change in the middle of a month, invoices created before the change do not count against the new quota. |
 | A06 | Deleting an expense frees a place in the expense quota. |
 | A07 | With a business capacity of N, creating or restoring the (N+1)-th active business is refused; archiving one allows the next. |

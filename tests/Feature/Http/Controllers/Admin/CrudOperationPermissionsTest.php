@@ -64,7 +64,7 @@ final class CrudOperationPermissionsTest extends TestCase
             'performance metric' => ['performance-metric', Permission::SYSTEM_CONFIGURE],
             'permission' => ['permission', Permission::PERMISSION_VIEW],
             'product' => ['product', Permission::PRODUCT_VIEW],
-            'product category' => ['product-category', Permission::PRODUCT_VIEW],
+            'product category' => ['product-category', Permission::PRODUCT_CATEGORY_VIEW],
             'role' => ['role', Permission::ROLE_VIEW],
             'role limit' => ['role-limit', Permission::ROLE_LIMIT_VIEW],
             'status' => ['status', Permission::STATUS_VIEW],
@@ -125,14 +125,9 @@ final class CrudOperationPermissionsTest extends TestCase
                 Permission::PERMISSION_VIEW,
                 PermissionModel::class,
             ],
-            'product' => [
-                'product',
-                Permission::PRODUCT_VIEW,
-                Product::class,
-            ],
             'product category' => [
                 'product-category',
-                Permission::PRODUCT_VIEW,
+                Permission::PRODUCT_CATEGORY_VIEW,
                 ProductCategory::class,
             ],
             'role' => [
@@ -206,6 +201,11 @@ final class CrudOperationPermissionsTest extends TestCase
                 'contact',
                 Permission::CONTACT_VIEW,
                 Contact::class,
+            ],
+            'product' => [
+                'product',
+                Permission::PRODUCT_VIEW,
+                Product::class,
             ],
         ];
     }

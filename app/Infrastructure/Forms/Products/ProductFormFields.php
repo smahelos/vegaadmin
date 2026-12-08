@@ -87,20 +87,6 @@ trait ProductFormFields
                 'hint' => __('products.hints.image'),
                 'required' => false,
             ],
-            [
-                'name' => 'is_default',
-                'label' => __('products.fields.is_default'),
-                'type' => 'checkbox',
-                'hint' => __('products.hints.is_default'),
-                'required' => false,
-            ],
-            [
-                'name' => 'is_active',
-                'label' => __('products.fields.is_active'),
-                'type' => 'checkbox',
-                'hint' => __('products.hints.is_active'),
-                'required' => false,
-            ],
         ];
     }
 }

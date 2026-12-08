@@ -46,7 +46,6 @@ class ProductFactory extends Factory
             'tax_id' => Tax::factory(),
             'category_id' => ProductCategory::factory(),
             'description' => $this->faker->paragraph(),
-            'is_default' => $this->faker->boolean(10), // 10% chance of being default
             'image' => $optional->imageUrl(
                 640,
                 480,
@@ -55,24 +54,9 @@ class ProductFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate that the product is default.
-     */
-    public function default(): static
+    public function archived(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'is_default' => true,
-        ]);
-    }
-
-    /**
-     * Set a specific price for the product.
-     */
-    public function price(float $price): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'price' => $price,
-        ]);
+        return $this->state(fn (): array => ['archived_at' => now()]);
     }
 
     /**

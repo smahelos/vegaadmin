@@ -105,12 +105,16 @@
 @endholds
 
 {{-- 4. Inventory Management --}}
-@holds(Permission::PRODUCT_VIEW)
+@holds(Permission::PRODUCT_VIEW, Permission::PRODUCT_CATEGORY_VIEW)
 <x-backpack::menu-dropdown title="{{ __('admin.inventory.title') }}" icon="la la-boxes text-info">
+    @holds(Permission::PRODUCT_VIEW)
     <x-backpack::menu-dropdown-item title="{{ __('products.entity.plural') }}" icon="la la-box"
         :link="backpack_url('product')" />
+    @endholds
+    @holds(Permission::PRODUCT_CATEGORY_VIEW)
     <x-backpack::menu-dropdown-item title="{{ __('products.categories.entity.plural') }}" icon="la la-tags"
         :link="backpack_url('product-category')" />
+    @endholds
 </x-backpack::menu-dropdown>
 @endholds
 

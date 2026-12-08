@@ -23,8 +23,6 @@ class ProductWriteData
         public readonly ?string $currency = null,
         public readonly ?int $tax_id = null,
         public readonly ?int $user_id = null,
-        public readonly bool $is_default = false,
-        public readonly bool $is_active = false,
     ) {}
 
     /**
@@ -114,8 +112,6 @@ class ProductWriteData
             currency: $normCurrency,
             tax_id: isset($data['tax_id']) ? (int) $data['tax_id'] : null,
             user_id: isset($data['user_id']) ? (int) $data['user_id'] : null,
-            is_default: (bool) ($data['is_default'] ?? false),
-            is_active: (bool) ($data['is_active'] ?? false),
         );
     }
 

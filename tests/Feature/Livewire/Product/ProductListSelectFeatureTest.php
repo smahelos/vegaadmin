@@ -21,42 +21,10 @@ class ProductListSelectFeatureTest extends TestCase
     {
         parent::setUp();
 
-        $this->setupTestRoutes();
         $userFactory = User::factory();
         $this->user = $userFactory->create();
         $this->user->givePermissionTo(Permission::PRODUCT_VIEW);
         $this->actingAs($this->user);
-    }
-
-    /**
-     * Setup minimal routes needed for pagination component
-     */
-    private function setupTestRoutes(): void
-    {
-        $route = \Route::get('/test/products', function () {
-            return 'test';
-        });
-        $route->name('frontend.product.index');
-
-        $route = \Route::get('/test/product/{id}', function ($id) {
-            return "product {$id}";
-        });
-        $route->name('frontend.product.show');
-
-        $route = \Route::get('/test/product/{id}/edit', function ($id) {
-            return "edit product {$id}";
-        });
-        $route->name('frontend.product.edit');
-
-        $route = \Route::post('/test/product/{id}', function ($id) {
-            return "delete product {$id}";
-        });
-        $route->name('frontend.product.destroy');
-
-        $route = \Route::get('/test/product/create', function () {
-            return 'create product';
-        });
-        $route->name('frontend.product.create');
     }
 
     #[Test]
@@ -374,6 +342,44 @@ class ProductListSelectFeatureTest extends TestCase
     }
 
     #[Test]
+    public function the_picker_offers_only_active_products_in_the_invoices_currency(): void
+    {
+        $productFactory = Product::factory();
+        $crowns = $productFactory->create(['user_id' => $this->user->id, 'currency' => 'CZK']);
+        $euros = $productFactory->create(['user_id' => $this->user->id, 'currency' => 'EUR']);
+        $archivedFactory = $productFactory->archived();
+        $archived = $archivedFactory->create(['user_id' => $this->user->id, 'currency' => 'CZK']);
+
+        $component = Livewire::test(ProductListSelect::class);
+        $component->call(
+            'setSelectedProductIds',
+            [],
+            'CZK',
+        );
+
+        $products = $component->viewData('products');
+        $this->assertTrue(
+            $products->contains('id', $crowns->id),
+        );
+        $this->assertFalse(
+            $products->contains('id', $euros->id),
+        );
+        $this->assertFalse(
+            $products->contains('id', $archived->id),
+        );
+    }
+
+    #[Test]
+    public function the_dispatched_currency_reaches_the_picker(): void
+    {
+        $component = Livewire::test(ProductListSelect::class);
+
+        $component->call('handleSetSelectedProductIds', ['ids' => [1], 'currency' => 'EUR']);
+
+        $component->assertSet('currency', 'EUR');
+    }
+
+    #[Test]
     public function handle_set_selected_product_ids_with_array_structure(): void
     {
         $component = Livewire::test(ProductListSelect::class);
@@ -443,6 +449,44 @@ class ProductListSelectFeatureTest extends TestCase
 
         // Check that no error message was set
         $component->assertSet('errorMessage', null);
+    }
+
+    #[Test]
+    public function select_product_refuses_a_product_in_another_currency(): void
+    {
+        $productFactory = Product::factory();
+        $euros = $productFactory->create(['user_id' => $this->user->id, 'currency' => 'EUR']);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductListSelect::class);
+        $component->call(
+            'setSelectedProductIds',
+            [],
+            'CZK',
+        );
+        $component->call('selectProduct', $euros->id);
+
+        $component->assertNotDispatched('product-selected');
+        $component->assertSee(
+            __('products.validation.other_currency'),
+        );
+    }
+
+    #[Test]
+    public function select_product_refuses_an_archived_product(): void
+    {
+        $productFactory = Product::factory();
+        $archivedFactory = $productFactory->archived();
+        $archived = $archivedFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductListSelect::class);
+        $component->call('selectProduct', $archived->id);
+
+        $component->assertNotDispatched('product-selected');
+        $component->assertSee(
+            __('products.validation.archived'),
+        );
     }
 
     #[Test]

@@ -55,7 +55,7 @@ The monthly quota counts issued invoices: `IssueInvoiceHandler` calls `EntityLim
 | Lines in the browser | `resources/js/invoice-item-manager.js`, `resources/js/product-selector.js` |
 | Validation | `InvoiceRequest` (frontend and guest; `InvoiceWriteDataInput::guestRules()` adds the guest's number and dates), built on `InvoiceWriteDataInput` (invoice fields) and `InvoiceItemInput` (lines), the parties on `DocumentPartyInput` |
 | Request to Command | `InvoiceRequestAssembler` into `InvoiceMutationPayload`: `InvoiceWriteData`, `InvoicePartySelection` and the lines from `InvoiceProductWriteDataAssembler` |
-| Handler | `CreateInvoiceHandler`, `UpdateInvoiceHandler`: `InvoiceProductOwnership` refuses another user's products, `InvoicePartiesAssembler` copies the parties, `DocumentLogoService` copies the supplier logo |
+| Handler | `CreateInvoiceHandler`, `UpdateInvoiceHandler`: `InvoiceProductSelection` refuses another user's products and a newly picked archived one, `InvoicePartiesAssembler` copies the parties, `DocumentLogoService` copies the supplier logo |
 | Storage | `InvoiceService` refuses a change of an issued invoice (`InvoiceIssuedException`; `GetInvoiceForEdit` throws it too and the controller redirects to the detail) and computes the totals by rate from the lines with the current VAT payer flag of the business (`InvoiceTotals::forSupplier()`; a non-payer's non-zero rate throws `NonPayerVatRateException`, which `ExceptionHandling` shows as a validation error of `invoice-products`); `EloquentInvoiceDtoRepository::create()` and `update()` write the invoice with its lines and return it with them; an update replaces all lines |
 
 ## Issuing, deleting and copying

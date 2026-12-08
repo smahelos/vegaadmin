@@ -47,11 +47,11 @@ final class ProductCategoryCrudController extends CrudController
 
         $this->allowHeldOperations(
             [
-                'list' => Permission::PRODUCT_VIEW,
-                'show' => Permission::PRODUCT_VIEW,
-                'create' => Permission::PRODUCT_CREATE,
-                'update' => Permission::PRODUCT_UPDATE,
-                'delete' => Permission::PRODUCT_DELETE,
+                'list' => Permission::PRODUCT_CATEGORY_VIEW,
+                'show' => Permission::PRODUCT_CATEGORY_VIEW,
+                'create' => Permission::PRODUCT_CATEGORY_CREATE,
+                'update' => Permission::PRODUCT_CATEGORY_UPDATE,
+                'delete' => Permission::PRODUCT_CATEGORY_DELETE,
             ],
         );
     }

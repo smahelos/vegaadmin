@@ -6,10 +6,11 @@ namespace App\Domain\Product\DTO;
 
 use App\Domain\Product\Enums\ProductSort;
 use App\Domain\Product\ValueObjects\ProductId;
+use App\Domain\Shared\Money\Enums\Currency;
 
 /**
- * One page of the user's products. The term matches the name or description; null $active lists active and
- * inactive products alike.
+ * One page of the user's active or archived products. The term matches the name or description; a currency
+ * keeps only the products priced in it.
  */
 final readonly class ProductSearch
 {
@@ -18,9 +19,10 @@ final readonly class ProductSearch
      */
     public function __construct(
         public ?string $term,
-        public ?bool $active,
+        public bool $archived,
         public ProductSort $sort,
         public bool $ascending,
         public array $excluded,
+        public ?Currency $currency,
     ) {}
 }

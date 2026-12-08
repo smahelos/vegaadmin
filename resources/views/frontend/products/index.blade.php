@@ -1,8 +1,6 @@
 @use('App\Application\Product\Commands\CreateProduct')
 @extends('layouts.frontend')
 
-@use('App\Domain\User\Enums\LimitedEntity')
-
 @section('content')
 <div class="flex justify-between items-center mb-6">
     <h1 class="main_title text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4 leading-tight pt-3">{{
@@ -15,15 +13,6 @@
     @endallowed
 </div>
 
-@auth
-<div class="mb-6">
-    <x-entity-usage :entity="LimitedEntity::PRODUCT" />
-</div>
-@endauth
-
-<x-form.card class="mb-20">
-    <!-- Livewire component -->
-    @livewire('product.product-list')
-</x-form.card>
+@livewire('product.product-list')
 
 @endsection

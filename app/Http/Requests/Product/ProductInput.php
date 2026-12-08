@@ -40,8 +40,6 @@ final class ProductInput
             'tax_id' => 'nullable|exists:taxes,id',
             'category_id' => 'nullable|exists:product_categories,id',
             'description' => 'nullable|string|max:1000',
-            'is_default' => 'boolean',
-            'is_active' => 'boolean',
             'image' => 'nullable|image|max:' . Config::get('file_upload.contexts.product_image.max_kb', 2048),
         ];
     }
@@ -61,8 +59,6 @@ final class ProductInput
                 'tax_id',
                 'category_id',
                 'description',
-                'is_default',
-                'is_active',
                 'image',
             ] as $field
         ) {

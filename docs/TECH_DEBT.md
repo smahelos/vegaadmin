@@ -21,12 +21,12 @@ Each open step has a section below with its items. An item without a **Status** 
 9. ~~Permission naming: "Permission naming".~~ Done 2026-11-08 (branch `ls-permission-naming`): one per-operation scheme with literal names, including the subscription, plan, plan feature and user screens; the PermissionManager role and permission screens gated by their own permissions; frontend products checked by permission; `<guard>.api.<entity>` removed.
 10. ~~Entity limit conversion: "Entity limits do not follow D-047".~~ Done 2026-11-07 (branch `ls-entity-limit-conversion`): `role_limits` with its admin CRUD screen, the plan role assignment time on `users`, the `EntityLimit` domain service in every use case that creates or restores a limited entity, usage on the dashboard, the create and list pages and the admin user detail, rate limits in `config/billex.php`; the old system with its tables, `limit_*` and `can_create_<entity>_unlimited` permissions, API, dashboard and CRUD screens is deleted.
 11. ~~Foundations for the rewrites: reliable tests and CI and the developer documentation of the contexts, which every later step uses.~~ Done 2026-11-24 (last branch `ls-shared-docs`): the permission gate with the whole permission conversion, the grants, the controller rule, `Money` formatting, the value object accessors, the currency of `Money`, the currency lists, the documentation reference test, the `ddd:guard` tests in parallel runs, the picomatch audit exception, the admin browser scripts (run by `pre-pr-check`, invoices in `DevelopmentDataSeeder`) and the system overview with the page of every context; `ProductPrice` left to "Product prices are not `Money` on the write path", the currency of the DTOs to "Data class names and properties".
+12. ~~Issued invoices: "Issued invoices can be changed and deleted" and "Products cannot be archived", as `docs/adr/D-050-issued-documents.md` and `docs/prd/PRD_ISSUED_DOCUMENTS.md` decide (2026-11-25).~~ Done 2026-12-08 (last branch `ls-product-archive`): drafts and issuing with numbering at issue, the lock and the stored PDF with its hash, VAT by rate, the common document table, corrective documents and the amount owed, the invoicing settings and defaults of the business, products archived instead of deleted; the branches are in PRD section 11. The proposed template, PDF page break and supplier logo items moved to steps 14 and 21.
 
 **Open**
 
-12. [Issued invoices](#step-12-issued-invoices) — in progress: the document life cycle with numbering at issue, its status column, the stored PDF and corrective documents, as `docs/adr/D-050-issued-documents.md` and `docs/prd/PRD_ISSUED_DOCUMENTS.md` decide (2026-11-25). Done: `ls-invoice-typed-values` (the PDF template as `InvoiceTemplate`, `VariableSymbol`; PR #139), `ls-invoice-status-column` (the payment status column, partial payments removed, `db:archive` deleted) `ls-invoice-page-dtos` (typed DTOs of the invoice pages, the Application read port of the model deleted, the invoice lines written with the invoice), `ls-business-invoice-settings` (the VAT payer flag, the register entry and the default document language of the business; PR #143), `ls-vat-by-rate` (VAT computed and printed by rate, a non-payer's lines at rate 0, the guest's VAT payer checkbox; PR #144) and `ls-invoice-issue` (drafts and issuing, numbering at issue with its year and uniqueness, the lock, the VAT lines, copying the invoicing settings at issue, the admin read-only, the quota at issue), `ls-invoice-stored-pdf` (the PDF stored at issue with its hash and served only from the file, also to the admin) and `ls-invoice-reminders-statistics` (today's date in Billex's local time; reminders only of invoices with an amount; statistics only of issued invoices, the tax base by the tax point date) and `ls-negative-money` (signed `Money`) and `ls-document-table` (invoices in the common document table of D-044, `issued_documents` with its `type` and `issued_document_lines`, columns without their invoice prefix) and `ls-corrective-documents` (corrective documents with their type tables `corrective_documents` and `corrective_document_lines`, the form of differences, issuing, the PDF and the QR payment of a positive one, the admin read-only; the product list counts distinct invoices) and `ls-amount-owed` (the amount owed of the business case on the detail, the "Fully corrected" label, reminders, the overdue count and the paid revenue with corrective documents) and `ls-business-invoice-defaults` (the default currency that prefills a draft and the QR payment switch copied at issue). Branch left: `ls-product-archive`.
 13. [Expenses as received documents](#step-13-expenses-as-received-documents) — not started; shares the document tables and VAT lines of step 12 (`docs/adr/D-044-document-tables.md`).
-14. [Sending invoices](#step-14-sending-invoices) — not started; sends the PDF that step 12 stores.
+14. [Sending invoices](#step-14-sending-invoices) — not started; sends the PDF that step 12 stores, so the PDF template of the business and the page break of the payment block come with it.
 15. [Exchange rates](#step-15-exchange-rates) — not started; the rate is stored with the document of step 12.
 16. [Statistics by currency](#step-16-statistics-by-currency) — not started; chooses between one series per currency and the ČNB rates of step 15.
 17. [Test speed](#step-17-test-speed) — not started; measured once the migrations of steps 12 and 13 are in.
@@ -37,34 +37,6 @@ Each open step has a section below with its items. An item without a **Status** 
 22. [Frontend, API and routes](#step-22-frontend-api-and-routes) — not started: "Invoice forms" and "Frontend", then "API responses" (the Livewire forms remove endpoints), then "Route names and URLs" (fewest references left).
 23. [After the conversion](#step-23-after-the-conversion) — not started: Larastan up to `max`, architecture tests instead of the guards.
 24. [Before production](#step-24-before-production) — not started: the PRO licence decision, error monitoring before the first deploy, erasing a user account before the first real user (needs the retention rules of step 12), refunds when they are needed.
-
-## Step 12: Issued invoices
-
-### Issued invoices can be changed and deleted
-- **Status:** in progress: `ls-invoice-issue` added drafts and issuing, the lock of an issued invoice, the VAT lines and the copied invoicing settings, and made the admin read-only; `ls-invoice-stored-pdf` stores the PDF at issue with its hash and serves only that file, also to the admin; `ls-invoice-reminders-statistics` reminds only of issued invoices with an amount and counts the statistics from the tax base of issued invoices by the tax point date; `ls-negative-money` lets `Money` be negative; `ls-document-table` moves invoices to `issued_documents` and `issued_document_lines`; `ls-corrective-documents` adds corrective documents; `ls-amount-owed` adds the amount owed of the business case to the detail, reminders, the overdue count and the paid revenue, and the "Fully corrected" label; `ls-business-invoice-defaults` adds the default currency and the QR payment switch of the business. Left: `ls-product-archive`. Each document rounds its own VAT by rate, so partial returns can leave an amount owed after every quantity is cancelled (three units at 0.01 CZK with 21 % VAT: the invoice is 0.04 CZK, three one-unit corrections credit 0.01 CZK each), while the issue dialog of the last one says it cancels the whole invoice. The amount owed stays the exact sum (decided 2026-12-07): such an invoice is not fully corrected and is reminded of 0.01 CZK. Whether the last correction may settle the remainder is a point for the accountant (PRD, section 9).
-- **Where:** `InvoicePrintDataBuilder` and `InvoicePdfRenderer` (the PDF is rendered on every download), `SendInvoiceReminders` and the statistics (D-050: reminders by the amount owed, statistics by the tax base and the tax point date)
-- **Problem:** an issued invoice is a tax document kept unchanged for 10 years (§ 34 and § 35 ZDPH; corrections through a corrective tax document, § 42 and § 45 ZDPH; § 35 ZÚ). Checked 2026-11-25 against the consolidated ZDPH in force for 2026 (zakonyprolidi.cz), not yet with an accountant: § 34 odst. 1 requires the authenticity of origin, integrity and legibility of a tax document from its issue to the end of its retention; § 35 odst. 2 keeps it 10 years from the end of the tax period of the supply; § 35a odst. 3 also keeps the data that prove both when it is stored electronically; § 35 ZÚ requires every correction to show who made it, when, and the content before and after. Amendment 461/2024 Sb. (in force 2025) changed neither the evidence number (§ 29 odst. 1 písm. e) nor the content of a corrective document (§ 45 odst. 1) nor its 15-day deadline (§ 42 odst. 5); it extended the period for correcting the tax base to the end of the seventh calendar year after the supply (§ 42 odst. 8). The amendments in force from 2027 (180/2026 Sb., 215/2026 Sb.) touch none of these paragraphs. Today an invoice has no draft/issued state (`draft` is a payment status), can be edited in the frontend and the admin and is deleted for good (no `deleted_at`); the document remains editable after issue. Step 7 stores independent party, account and supplier-logo copies, and the admin item editor computes totals from the lines; the complete document still was not frozen and the PDF was rendered again on every download. Businesses and contacts have no automatic erasure policy.
-- **Fix (decided 2026-11-25, `docs/adr/D-050-issued-documents.md` and `docs/prd/PRD_ISSUED_DOCUMENTS.md`, which replace the decisions of 2026-10-23 and 2026-11-24 recorded here before where they differ):** a document is a draft or issued (`issued_at`, `issued_by`; no cancelled state). A draft has no number, is fully editable, deleted for good and previewed as a PDF marked as not a tax document. Issuing assigns the number, copies the business's VAT payer flag and register entry, stores the VAT lines by rate and the PDF in the document language with its SHA-256 hash, in one transaction; downloads return the stored PDF. An issued document never changes except the payment status of an invoice, in the frontend, the admin (read-only) and the Domain. One yearly series per owner for all document types, digits only, no prefix, unique per owner. Corrections are corrective documents of one type (the sign gives the direction; a non-payer's has no VAT), always referring to the original invoice and storing only differences; a formal error is corrected by a corrective document without lines, a wrong invoice by a full corrective document and a new invoice copied from it. `Money` may be negative (D-046 amended). The invoice's payment status covers the whole business case; the amount owed adds all its corrective documents. Statistics count the tax base of issued documents by tax point date; reminders go to unpaid invoices with an amount owed. The monthly quota counts issued invoices. Issued documents stay 10 years in the main tables while the account exists; `ls-invoice-status-column` deleted `db:archive`, `archive_policies` and `invoices_archive`. No migration converts stored invoices: the development database is rebuilt and `DevelopmentDataSeeder` issues its invoices through the use case. Exporting the documents before an account is erased is step 24. The legal points to confirm with an accountant are listed in the PRD, section 9.
-
-### Products cannot be archived
-- **Where:** `products`, `ProductService::deleteProduct()` and the restricting foreign key from `issued_document_lines`.
-- **Problem:** products used on invoices cannot leave new selections while remaining identifiable on existing documents.
-- **Fix:** product archiving is part of step 12; products are a capacity limit (D-047), so archiving will free a place as deleting does now. Business/contact archiving and restore are implemented in step 7: archived records leave new selections but remain in history and analytics; archive frees capacity, restore requires capacity, and archiving the last business leaves no default. The Czech identity constraint continues to cover archived records.
-
-### The PDF template is chosen per invoice, not with the business
-- **Where:** `SetInvoiceTemplate`, frontend `InvoiceController::setTemplate()` (route `frontend.invoice.set-template`, the template selector of `resources/views/frontend/invoices/show.blade.php`), the template field of the invoice forms
-- **Problem:** the user picks the template on every invoice, and changing it on the detail page redirects to the edit page instead of back to the detail. The user would rather set the template once in the settings of the business (2026-11-26). D-050 point 3 fixes the template at issue, so an issued invoice keeps its template either way.
-- **Fix (proposed, not decided):** a default template among the invoicing settings of the business that prefills a draft, like the default currency of the business, in its own branch. Open: whether a draft may still choose another template, and whether the selector on the detail page stays.
-
-### Saving a draft can restore a deleted supplier logo
-- **Where:** `UpdateInvoiceHandler`, `UpdateCorrectiveDocumentHandler` and `DocumentLogoService::saveWithLogo()`
-- **Problem:** both handlers read the stored parties and the supplier logo path before the transaction locks the draft. When two saves of one draft run at once and one reloads the business, which copies the new logo and deletes the old copy, the other save writes back the path of the deleted file, and the PDF is issued without a logo (Qodo review of PR #154, 2026-12-07).
-- **Fix (proposed, not decided):** read the parties and the logo path from the locked draft inside the transaction, and delete the superseded copy only after the commit, for both handlers in one branch, with a test of two interleaved saves.
-
-### PDF templates split the payment block across pages
-- **Where:** `resources/views/pdfs/templates/default.blade.php`, `resources/views/pdfs/templates/minimal.blade.php` and `resources/views/pdfs/templates/modern.blade.php`
-- **Problem:** no block of the templates keeps itself together (`page-break-inside`), so dompdf breaks the payment information block between the first and the second page, seen on a corrective document and on a longer invoice (2026-12-07).
-- **Fix (proposed, not decided):** keep the payment block, and the totals and VAT recapitulation, on one page, in its own branch; the PDF snapshots change with it and are regenerated (`rules/testing.md`).
 
 ## Step 13: Expenses as received documents
 
@@ -114,6 +86,18 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Where:** frontend invoice detail; only `app/Console/Commands/CheckInvoicePaymentStatus.php` sends invoice email (payment reminders)
 - **Problem:** the user downloads the PDF and sends it themselves. The party PRD (`docs/prd/PRD_BUSINESSES_AND_CONTACTS.md`, rule 10.3) already decides how the recipient works, but there is no sending to apply it to.
 - **Fix:** a "send by email" use case that sends the stored PDF to the invoice's `customer_email`; a recipient entered while sending is not saved to the contact unless the user explicitly chooses to and may update the contact.
+
+### The PDF template is chosen per invoice, not with the business
+- **Where:** `SetInvoiceTemplate`, frontend `InvoiceController::setTemplate()` (route `frontend.invoice.set-template`, the template selector of `resources/views/frontend/invoices/show.blade.php`), the template field of the invoice forms
+- **Problem:** the user picks the template on every invoice, and changing it on the detail page redirects to the edit page instead of back to the detail. The user would rather set the template once in the settings of the business (2026-11-26). D-050 point 3 fixes the template at issue, so an issued invoice keeps its template either way.
+- **Fix (proposed, not decided):** a default template among the invoicing settings of the business that prefills a draft, like the default currency of the business, in its own branch. Open: whether a draft may still choose another template, and whether the selector on the detail page stays.
+
+
+### PDF templates split the payment block across pages
+- **Where:** `resources/views/pdfs/templates/default.blade.php`, `resources/views/pdfs/templates/minimal.blade.php` and `resources/views/pdfs/templates/modern.blade.php`
+- **Problem:** no block of the templates keeps itself together (`page-break-inside`), so dompdf breaks the payment information block between the first and the second page, seen on a corrective document and on a longer invoice (2026-12-07).
+- **Fix (proposed, not decided):** keep the payment block, and the totals and VAT recapitulation, on one page, in its own branch; the PDF snapshots change with it and are regenerated (`rules/testing.md`).
+
 
 ## Step 15: Exchange rates
 
@@ -357,6 +341,12 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** a Domain service opens its own transaction; the gate and the Commands calling outside the database already open theirs through `TransactionBoundaryInterface`.
 - **Fix:** per `rules/application.md`: the gate opens one transaction around every Command, and a Command calling outside the database opens it through the port around its writes only; Domain services and repositories open none.
 
+### Saving a draft can restore a deleted supplier logo
+- **Where:** `UpdateInvoiceHandler`, `UpdateCorrectiveDocumentHandler` and `DocumentLogoService::saveWithLogo()`
+- **Problem:** both handlers read the stored parties and the supplier logo path before the transaction locks the draft. When two saves of one draft run at once and one reloads the business, which copies the new logo and deletes the old copy, the other save writes back the path of the deleted file, and the PDF is issued without a logo (Qodo review of PR #154, 2026-12-07).
+- **Fix (proposed, not decided):** read the parties and the logo path from the locked draft inside the transaction, and delete the superseded copy only after the commit, for both handlers in one branch, with a test of two interleaved saves.
+
+
 ### Two sets of repositories
 - **Where:** 6 repository contracts in `app/Application/*/Contracts` returning Eloquent models (e.g. `PageReadRepositoryInterface`), next to the Domain `*Dto*RepositoryInterface` ports
 - **Problem:** Application, controllers and Livewire work with models; the same entity has two persistence paths.
@@ -431,39 +421,34 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 ### Product images are stored inside the transaction
 - **Where:** `App\Models\Product` (image mutator through `HasFileUploads`), `CreateProduct`, `UpdateProduct`
 - **Problem:** the model writes the uploaded file while it is saved, inside the transaction the gate opens; a rollback leaves the file on disk, and neither Command declares `CallsOutsideDatabaseInterface` (`rules/application.md`). Found in the branch `ls-use-case-gate`.
-- **Fix:** store the file in the handler outside the transaction, as `DeleteProduct` removes it after the commit, pass the stored path in `ProductWriteData`, and mark both Commands `CallsOutsideDatabaseInterface`.
+- **Fix:** store the file in the handler outside the transaction, pass the stored path in `ProductWriteData`, and mark both Commands `CallsOutsideDatabaseInterface`.
 
 ### Product prices are not `Money` on the write path
 - **Where:** `app/Domain/Product/DTO/ProductWriteData.php`, `app/Domain/Product/Validation/ProductCreationValidator.php`, `app/Domain/Product/ValueObjects/ProductPrice.php`, `app/Http/Requests/ProductRequest.php`
 - **Problem:** `ProductDTO::$price` is `Money`, but `ProductWriteData::$price` is `string|float|null`, the validator casts it to `float` and `ProductPrice` holds a `float`. `fromArray` also accepts `price_money` and `amount`, which only its tests send. A price `12.349` passes `required|numeric` and is stored truncated as `12.34`, while the float `12.345` is rounded to `12.35`.
 - **Fix:** `ProductWriteData::$price` as `?Money`, built at the boundary from one input shape; the validator checks the price through `Money` and `ProductPrice` is deleted with its test; the requests limit the decimal places. `ProductWriteData` then refuses a negative price itself, as the other unit prices do (`rules/domain.md`).
 
-### Default product has no effect
-- **Where:** `products.is_default`, `ProductService::createProduct()` (the first product is the default one), `Product::boot()` (one default per owner), the product forms, the detail and the admin list
-- **Problem:** the flag is set and shown, but nothing reads it: neither invoice form picks or offers the default product. Found 2026-11-23 while writing [the Product context page](system/PRODUCT.md).
-- **Fix:** decide whether the default product prefills a new invoice line; otherwise delete the column, the form fields, the model hook and the translations.
-
 ### Unused `products.supplier_id`
 - **Where:** `database/migrations/2026_10_25_000007_create_product_tables.php`
 - **Problem:** the column exists without a foreign key, and no model, form or query uses it.
 - **Fix:** delete the column from the migration (Billex is not in production).
 
-### Product and expense categories share their entity's permissions
-- **Where:** `Admin\ProductCategoryCrudController` (`product.*` in `allowHeldOperations()`), `Admin\ExpenseCategoryCrudController` (`expense.*`), `PermissionCatalog`
-- **Problem:** product and expense categories are reference data shared by all users, but an admin who may edit products or expenses may also create, rename and delete their categories; the other reference data have their own permissions (`payment_method.*`, `bank.*`), as `docs/prd/PRD_PERMISSIONS.md` requires for each admin operation. Expense categories added 2026-11-24.
-- **Fix:** `product_category.*` and `expense_category.*` (`view`, `create`, `update`, `delete`) in the admin guard through the `add-permission` skill, granted to the roles that manage reference data.
+### Expense categories share the expense permissions
+- **Where:** `Admin\ExpenseCategoryCrudController` (`expense.*` in `allowHeldOperations()`), `PermissionCatalog`
+- **Problem:** expense categories are reference data shared by all users, but an admin who may edit expenses may also create, rename and delete their categories; the other reference data have their own permissions (`payment_method.*`, `bank.*`, `product_category.*` since `ls-product-archive`), as `docs/prd/PRD_PERMISSIONS.md` requires for each admin operation. Expense categories added 2026-11-24.
+- **Fix:** `expense_category.*` (`view`, `create`, `update`, `delete`) in the admin guard through the `add-permission` skill, granted to the roles that manage reference data.
 
 ### Product form fields carry copied Backpack keys
 - **Where:** `app/Infrastructure/Forms/Products/ProductFormFields.php` (`category_id` and `tax_id`), used by `Frontend\ProductController`
 - **Problem:** both selects declare `'entity' => 'paymentStatus'`, copied from another form, next to `model` and `attribute`. The frontend product views read none of these Backpack keys, so nothing breaks today, but a reader or a later reuse of the fields gets a relation the product does not have. Found 2026-11-26.
 - **Fix:** delete the `entity`, `model` and `attribute` keys with the conversion of the trait (`/convert-to-standard`; the trait also lacks strict types and its directory should be Forms/Product).
 
-## Step 22: Frontend, API and routes
+### Archive status filters are defined in the admin controllers
+- **Where:** `app/Http/Controllers/Admin/ProductCrudController.php` and `app/Http/Controllers/Admin/ConfiguresPartyCrud.php` (`CRUD::filter('status')`)
+- **Problem:** the active/archived filter of the product, business and contact lists is defined in the controllers, with its name, type, label and values, while `.claude/rules/admin.md` keeps filter definitions in `app/Infrastructure/Forms/<Context>/<Entity>FormFields`. Left in place in branch `ls-product-archive` (decided 2026-12-08), because the product fields are still the legacy trait above.
+- **Fix:** with the conversion of the product fields to a class in Forms/Product, move both status filters into the Forms classes and keep only the add call and the clause in the controllers.
 
-### The invoice product picker offers products the invoice refuses
-- **Where:** `ProductListSelect` (`ProductSearch` with `active` null and no currency), the frontend invoice forms
-- **Problem:** the frontend picker lists inactive products and products in other currencies; `InvoiceItemInput` then refuses a line whose currency differs from the invoice (`same:currency`).
-- **Fix:** the picker lists only active products of the invoice's currency, which the invoice form's script sends like the excluded ids; `ProductSearch` gets the currency.
+## Step 22: Frontend, API and routes
 
 ### A zero id in the URL ends with a 500
 - **Where:** routes with `whereNumber` whose controller builds an id value object (`ProductId::fromInt`, `InvoiceId`, `BusinessId`, `ContactId`, `SubscriptionId`, `SubscriptionPlanId`, …) in `routes/web.php` and `app/Http/Controllers/Frontend`
@@ -503,6 +488,11 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
   - Guest: the invoice number always spans the whole row of fields. The logo has its own column on the right from `md` up, labelled `invoices.fields.invoice_logo` and top-aligned with the invoice number; below `md` it goes under the fields. Under the number: constant symbol, specific symbol, issue date, tax point date, payment method, due in, currency, amount.
   - Flex-wrap with at most four fields in a row. Every field has the same minimum width, set by the longest label: a fixed value in `resources/css/app.css`, one for the guest and one for the signed-in user, measured in all four locales (longest on 2026-11-27: guest sk "Dátum zdaniteľného plnenia *", signed-in de "Spezifisches Symbol"). Rows go 4 → 3 → 2 → 1 and the fields stretch to the row width. Measure again when a label's translation changes.
   - Verified in a browser on desktop, tablet and mobile.
+
+### Invoice lines are lost when saving fails
+- **Where:** `resources/views/frontend/invoices/create.blade.php` and `resources/views/frontend/invoices/edit.blade.php` (hidden `invoice-products` input), `resources/js/invoice-item-manager.js` (`loadExistingData()`)
+- **Problem:** a save refused by validation, or by `ProductArchivedException` for a product archived while the form was open, redirects back with the input, but the item editor starts from an empty line (create) or from the stored lines (edit), so the user loses every line edit. Found by the Qodo review of PR #157 (2026-12-08).
+- **Fix:** the editor starts from `old('invoice-products')` when present, the refused line stays visible to be replaced; a browser check of a refused save on create and edit. Goes with the Livewire conversion of the invoice forms above if that comes first.
 
 ### Frontend
 - **Where:** `resources/views` and `resources/js`: inline scripts, `@php` logic, `window.*` globals, field metadata and formatting outside presenters.

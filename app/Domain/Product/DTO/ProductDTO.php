@@ -4,6 +4,7 @@ namespace App\Domain\Product\DTO;
 
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Unit\Enums\Unit;
+use DateTimeImmutable;
 
 class ProductDTO
 {
@@ -33,9 +34,13 @@ class ProductDTO
         public readonly ?string $created_at,
         public readonly ?string $updated_at,
         public readonly ?int $user_id,
-        public readonly bool $is_default,
-        public readonly bool $is_active,
+        public readonly ?DateTimeImmutable $archived,
     ) {}
+
+    public function isArchived(): bool
+    {
+        return $this->archived !== null;
+    }
 
     /** Array-based constructor for mappers. */
     public static function fromArray(array $data): self
@@ -62,8 +67,7 @@ class ProductDTO
             created_at: $data['created_at'] ?? null,
             updated_at: $data['updated_at'] ?? null,
             user_id: isset($data['user_id']) ? (int) $data['user_id'] : null,
-            is_default: (bool) ($data['is_default'] ?? false),
-            is_active: (bool) ($data['is_active'] ?? false),
+            archived: $data['archived'] ?? null,
         );
     }
 }

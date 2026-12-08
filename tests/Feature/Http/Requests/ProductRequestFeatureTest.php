@@ -73,8 +73,6 @@ class ProductRequestFeatureTest extends TestCase
             'tax_id' => $this->tax->id,
             'category_id' => $this->category->id,
             'description' => $this->faker->paragraph,
-            'is_default' => false,
-            'is_active' => true,
             'currency' => $this->faker->randomElement([
                 'CZK',
                 'EUR',
@@ -310,67 +308,6 @@ class ProductRequestFeatureTest extends TestCase
                 $validator->fails(),
                 "Validation should pass when nullable field {$field} is null",
             );
-        }
-    }
-
-    #[Test]
-    public function validation_fails_with_invalid_boolean_values(): void
-    {
-        $invalidBooleans = [
-            'invalid',
-            'yes',
-            'no',
-            2,
-            -1,
-        ];
-        $booleanFields = ['is_default', 'is_active'];
-
-        foreach ($booleanFields as $field) {
-            foreach ($invalidBooleans as $invalidBoolean) {
-                $data = $this->validProductData;
-                $data[$field] = $invalidBoolean;
-
-                $request = new ProductRequest;
-                $validator = Validator::make($data, $request->rules());
-
-                $this->assertTrue(
-                    $validator->fails(),
-                    "Validation should fail for invalid boolean in {$field}: " . json_encode($invalidBoolean),
-                );
-                $errors = $validator->errors();
-                $this->assertTrue(
-                    $errors->has($field),
-                );
-            }
-        }
-    }
-
-    #[Test]
-    public function validation_passes_with_valid_boolean_values(): void
-    {
-        $validBooleans = [
-            true,
-            false,
-            1,
-            0,
-            '1',
-            '0',
-        ];
-        $booleanFields = ['is_default', 'is_active'];
-
-        foreach ($booleanFields as $field) {
-            foreach ($validBooleans as $validBoolean) {
-                $data = $this->validProductData;
-                $data[$field] = $validBoolean;
-
-                $request = new ProductRequest;
-                $validator = Validator::make($data, $request->rules());
-
-                $this->assertFalse(
-                    $validator->fails(),
-                    "Validation should pass for valid boolean in {$field}: " . json_encode($validBoolean),
-                );
-            }
         }
     }
 

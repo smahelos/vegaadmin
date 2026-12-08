@@ -46,18 +46,6 @@ final class CreateProductTest extends TestCase
     }
 
     #[Test]
-    public function the_first_product_is_the_default_one_and_the_second_is_not(): void
-    {
-        $owner = $this->frontendUser();
-
-        $first = $this->create($owner, ['name' => 'First Product', 'price' => 50]);
-        $second = $this->create($owner, ['name' => 'Second Product', 'price' => 75]);
-
-        $this->assertTrue($first->is_default);
-        $this->assertFalse($second->is_default);
-    }
-
-    #[Test]
     public function the_slug_comes_from_the_name_unless_one_is_given(): void
     {
         $owner = $this->frontendUser();

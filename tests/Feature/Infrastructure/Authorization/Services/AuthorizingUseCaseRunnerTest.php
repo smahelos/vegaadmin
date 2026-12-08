@@ -22,6 +22,7 @@ use App\Domain\User\Enums\Permission;
 use App\Domain\User\Exceptions\PermissionDeniedException;
 use App\Infrastructure\Persistence\Eloquent\Product\Repositories\EloquentProductDtoRepository;
 use App\Models\Product;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\BuildsBackendUsers;
@@ -103,14 +104,21 @@ final class AuthorizingUseCaseRunnerTest extends TestCase
                     );
                 }
 
-                public function isUsedOnInvoices(ProductId $id): bool
-                {
-                    return $this->stored->isUsedOnInvoices($id);
+                public function archive(
+                    ProductId $id,
+                    WriteScope $scope,
+                    DateTimeImmutable $archived,
+                ): void {
+                    $this->stored->archive(
+                        $id,
+                        $scope,
+                        $archived,
+                    );
                 }
 
-                public function delete(ProductId $id, WriteScope $scope): void
+                public function restore(ProductId $id, WriteScope $scope): void
                 {
-                    $this->stored->delete($id, $scope);
+                    $this->stored->restore($id, $scope);
                 }
             },
         );

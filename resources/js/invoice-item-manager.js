@@ -879,8 +879,10 @@ export default class InvoiceItemManager {
         console.log('Already selected product IDs:', selectedProductIds);
 
         // Dispatch event to notify Livewire component about already selected products
+        // The picker offers only products in the invoice's currency
+        const currency = this.currencySelect ? this.currencySelect.value : '';
         window.dispatchEvent(new CustomEvent('invoice-products-loaded', {
-            detail: { selectedProductIds }
+            detail: { selectedProductIds, currency }
         }));
 
         this.productModal.classList.remove('hidden');
