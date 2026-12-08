@@ -26,6 +26,8 @@ class Business extends Model
         'is_vat_payer',
         'register_entry',
         'document_language',
+        'currency',
+        'is_qr_payment',
         'email',
         'phone',
         'note',
@@ -38,6 +40,7 @@ class Business extends Model
     {
         return [
             'is_vat_payer' => 'boolean',
+            'is_qr_payment' => 'boolean',
             'archived_at' => 'immutable_datetime',
         ];
     }

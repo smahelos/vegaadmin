@@ -39,6 +39,7 @@ class IssuedDocument extends Model
         'payment_status' => InvoiceStatus::class,
         'issued_at' => 'immutable_datetime',
         'is_vat_payer' => 'boolean',
+        'is_qr_payment' => 'boolean',
     ];
 
     /*

@@ -96,6 +96,7 @@ final class InvoiceIssuingTest extends TestCase
                 'issued_by' => $this->user->id,
                 'is_vat_payer' => true,
                 'register_entry' => 'C 12345 vedená u Krajského soudu v Brně',
+                'is_qr_payment' => true,
             ],
         );
         $this->assertNotNull($draft->fresh()->issued_at);
@@ -129,6 +130,18 @@ final class InvoiceIssuingTest extends TestCase
             $issued->tax_point_date->format('Y-m-d'),
         );
         $this->assertDatabaseMissing('vat_lines', ['document_id' => $draft->id]);
+    }
+
+    #[Test]
+    public function the_qr_payment_switch_of_the_business_is_copied_and_kept_after_a_change(): void
+    {
+        $this->business->update(['is_qr_payment' => false]);
+        $draft = $this->draft();
+
+        $this->issue($draft, '20260001');
+        $this->business->update(['is_qr_payment' => true]);
+
+        $this->assertFalse($draft->fresh()->is_qr_payment);
     }
 
     #[Test]

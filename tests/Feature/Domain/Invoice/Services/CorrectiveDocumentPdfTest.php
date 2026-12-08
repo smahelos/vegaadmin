@@ -171,6 +171,8 @@ final class CorrectiveDocumentPdfTest extends TestCase
                     $document->vatPayer,
                     null,
                     Language::CS,
+                    Currency::CZK,
+                    true,
                 ),
             ),
         );
@@ -259,6 +261,7 @@ final class CorrectiveDocumentPdfTest extends TestCase
                 issuedBy: UserId::fromInt(1),
                 vatPayer: $vatPayer,
                 registerEntry: 'C 12345 vedená u Městského soudu v Praze',
+                qrPayment: true,
             ),
         );
     }

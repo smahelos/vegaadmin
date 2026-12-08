@@ -107,7 +107,7 @@ export default class InvoiceItemManager {
                     if (el.id === 'supplier-vat-payer') {
                         this.updateJsonData();
                         this.updateTotalAmount();
-                        this.applyDocumentLanguage(el);
+                        this.applySupplierDefaults(el);
                     }
                 });
             });
@@ -465,16 +465,23 @@ export default class InvoiceItemManager {
     }
 
     // Without the flag (no business selected yet) the rates stay editable
-    // A newly picked supplier brings its document language; a language chosen by hand stays until then
-    applyDocumentLanguage(flag) {
+    // A newly picked supplier brings its document language and currency; a value chosen by hand stays until then
+    applySupplierDefaults(flag) {
         const businessId = flag.dataset.businessId;
-        const language = flag.dataset.documentLanguage;
-        const select = document.getElementById('language');
-        if (!select || !language || businessId === this.supplierId) {
+        if (businessId === this.supplierId) {
             return;
         }
         this.supplierId = businessId;
-        select.value = language;
+        const languageSelect = document.getElementById('language');
+        if (languageSelect && flag.dataset.documentLanguage) {
+            languageSelect.value = flag.dataset.documentLanguage;
+        }
+        const currency = flag.dataset.currency;
+        if (this.currencySelect && currency && this.currencySelect.value !== currency) {
+            this.currencySelect.value = currency;
+            // The currency manager asks before converting the items, and puts the old currency back on a refusal
+            this.currencySelect.dispatchEvent(new Event('change'));
+        }
     }
 
     vatPayer() {

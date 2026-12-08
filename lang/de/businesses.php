@@ -12,12 +12,16 @@ return [
         'is_vat_payer' => 'Umsatzsteuerpflichtig',
         'register_entry' => 'Registereintrag',
         'document_language' => 'Standardsprache der Belege',
+        'currency' => 'Standardwährung der Belege',
+        'is_qr_payment' => 'QR-Zahlung anzeigen',
     ],
     'hints' => [
         'logo' => 'PNG, JPG oder WebP bis 2 MB, wird auf Rechnungen gedruckt.',
         'first_bank_account' => 'Optional. Ein angegebenes Konto wird das Standardkonto der Firma; weitere Konten fügen Sie in der Firmenansicht hinzu.',
         'is_vat_payer' => 'Belege eines Steuerpflichtigen weisen die Umsatzsteuer nach Steuersätzen aus, Belege eines Nichtsteuerpflichtigen keine.',
         'register_entry' => 'Wird beim Lieferanten gedruckt, z. B. „C 12345 vedená u Krajského soudu v Brně“ oder „zapsán v živnostenském rejstříku“.',
+        'currency' => 'Wird als Währung einer neuen Rechnung vorausgefüllt; Sie können sie auf der Rechnung ändern.',
+        'is_qr_payment' => 'Druckt auf Rechnungen mit Zahlung per Überweisung einen QR-Code zum Bezahlen. Eine ausgestellte Rechnung behält die Einstellung.',
     ],
     'actions' => [
         'create' => 'Firma hinzufügen',

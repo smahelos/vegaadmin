@@ -223,6 +223,8 @@ final class CorrectiveDocumentService
             issuedBy: $scope->owner,
             vatPayer: $draft->vatPayer,
             registerEntry: $registerEntry,
+            // Taken over from the invoice like its VAT payer flag (D-050, point 16); the invoice is issued here
+            qrPayment: $invoice->issue?->qrPayment === true,
         );
 
         try {

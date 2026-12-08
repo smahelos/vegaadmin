@@ -23,7 +23,7 @@
             </x-form.card>
 
             <x-form.card class="md:col-span-2" :title="__('businesses.sections.invoicing')">
-                <x-party.invoicing-fields :languages="$languages" />
+                <x-party.invoicing-fields :languages="$languages" :currencies="$currencies" />
             </x-form.card>
         </div>
 

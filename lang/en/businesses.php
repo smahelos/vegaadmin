@@ -12,12 +12,16 @@ return [
         'is_vat_payer' => 'VAT payer',
         'register_entry' => 'Register entry',
         'document_language' => 'Default document language',
+        'currency' => 'Default document currency',
+        'is_qr_payment' => 'Show QR payment',
     ],
     'hints' => [
         'logo' => 'PNG, JPG or WebP up to 2 MB, printed on invoices.',
         'first_bank_account' => 'Optional. An account entered here becomes the business’s default account; add further accounts on the business detail.',
         'is_vat_payer' => 'A VAT payer’s documents state VAT by rate; a non-payer’s documents state no VAT.',
         'register_entry' => 'Printed with the supplier, e.g. “C 12345 vedená u Krajského soudu v Brně” or “zapsán v živnostenském rejstříku”.',
+        'currency' => 'Prefills the currency of a new invoice; you can change it on the invoice.',
+        'is_qr_payment' => 'Prints a QR code for payment on invoices paid by bank transfer. An issued invoice keeps the setting.',
     ],
     'actions' => [
         'create' => 'Add business',

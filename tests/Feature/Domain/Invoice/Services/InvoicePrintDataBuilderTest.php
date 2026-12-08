@@ -7,6 +7,7 @@ namespace Tests\Feature\Domain\Invoice\Services;
 use App\Domain\Invoice\Services\InvoicePrintDataBuilder;
 use App\Domain\Party\DTO\InvoicingSettings;
 use App\Domain\Payment\Enums\PaymentMethodCode;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
 use App\Models\IssuedDocument;
@@ -40,6 +41,8 @@ final class InvoicePrintDataBuilderTest extends TestCase
                 true,
                 null,
                 Language::CS,
+                Currency::CZK,
+                true,
             ),
         );
 

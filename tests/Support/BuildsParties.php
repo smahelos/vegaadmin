@@ -11,6 +11,7 @@ use App\Domain\Party\ValueObjects\Address;
 use App\Domain\Party\ValueObjects\RegistrationNumber;
 use App\Domain\Payment\ValueObjects\BankAccount;
 use App\Domain\Shared\Geography\Enums\Country;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\ValueObjects\UserId;
@@ -54,6 +55,8 @@ trait BuildsParties
             vatPayer: $vatPayer,
             registerEntry: $registerEntry,
             documentLanguage: Language::CS,
+            currency: Currency::CZK,
+            qrPayment: true,
         );
     }
 

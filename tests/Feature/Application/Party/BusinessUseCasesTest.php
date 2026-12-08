@@ -27,6 +27,7 @@ use App\Domain\Party\Exceptions\DefaultBusinessRequiredException;
 use App\Domain\Party\Exceptions\DuplicateCompanyNumberException;
 use App\Domain\Party\ValueObjects\Address;
 use App\Domain\Party\ValueObjects\BusinessId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Translation\Enums\Language;
 use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
@@ -77,6 +78,8 @@ final class BusinessUseCasesTest extends TestCase
                     vatPayer: true,
                     registerEntry: 'C 12345 vedená u Krajského soudu v Brně',
                     documentLanguage: Language::DE,
+                    currency: Currency::EUR,
+                    qrPayment: false,
                 ),
             ),
             null,
@@ -89,6 +92,8 @@ final class BusinessUseCasesTest extends TestCase
         $this->assertTrue($stored->invoicing->vatPayer);
         $this->assertSame('C 12345 vedená u Krajského soudu v Brně', $stored->invoicing->registerEntry);
         $this->assertSame(Language::DE, $stored->invoicing->documentLanguage);
+        $this->assertSame(Currency::EUR, $stored->invoicing->currency);
+        $this->assertFalse($stored->invoicing->qrPayment);
 
         $this->update(
             $this->idOf($user),
@@ -99,6 +104,8 @@ final class BusinessUseCasesTest extends TestCase
                     vatPayer: false,
                     registerEntry: null,
                     documentLanguage: Language::SK,
+                    currency: Currency::PLN,
+                    qrPayment: true,
                 ),
             ),
         );
@@ -110,6 +117,8 @@ final class BusinessUseCasesTest extends TestCase
         $this->assertFalse($stored->invoicing->vatPayer);
         $this->assertNull($stored->invoicing->registerEntry);
         $this->assertSame(Language::SK, $stored->invoicing->documentLanguage);
+        $this->assertSame(Currency::PLN, $stored->invoicing->currency);
+        $this->assertTrue($stored->invoicing->qrPayment);
     }
 
     #[Test]

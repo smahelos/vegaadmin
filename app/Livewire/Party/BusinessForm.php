@@ -14,6 +14,7 @@ use App\Domain\Party\DTO\PartyProfile;
 use App\Domain\Party\Exceptions\DuplicateCompanyNumberException;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
 use App\Livewire\Party\Forms\BankAccountForm;
 use App\Livewire\Party\Forms\InvoicingSettingsForm;
@@ -57,6 +58,7 @@ final class BusinessForm extends Component
             $this->requireAllowed(CreateBusiness::class);
             $this->party->country = 'CZ';
             $this->invoicing->documentLanguage = App::getLocale();
+            $this->invoicing->currency = Currency::CZK->value;
 
             return;
         }
@@ -172,6 +174,7 @@ final class BusinessForm extends Component
                 'cancelHref' => $this->cancelHref(),
                 'bankOptions' => $this->bankOptions($this->account->country),
                 'languages' => $this->languageOptions(),
+                'currencies' => $this->currencyOptions(),
             ],
         );
     }

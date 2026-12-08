@@ -73,6 +73,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'is_vat_payer' => '1',
                 'register_entry' => 'C 12345 vedená u Krajského soudu v Brně',
                 'document_language' => 'de',
+                'currency' => 'EUR',
+                'is_qr_payment' => '0',
                 '_save_action' => 'save_and_back',
             ],
         );
@@ -85,6 +87,8 @@ final class BusinessCrudControllerTest extends TestCase
         $this->assertTrue($business->is_vat_payer);
         $this->assertSame('C 12345 vedená u Krajského soudu v Brně', $business->register_entry);
         $this->assertSame('de', $business->document_language);
+        $this->assertSame('EUR', $business->currency);
+        $this->assertFalse($business->is_qr_payment);
         $addressQuery = Address::query();
         $addressQuery->where('business_id', $business->id);
         $this->assertSame(
@@ -112,6 +116,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'country' => 'CZ',
                 'is_vat_payer' => '0',
                 'document_language' => 'cs',
+                'currency' => 'CZK',
+                'is_qr_payment' => '1',
             ],
         );
         $httpResponse->assertRedirect('/admin/business/create');
@@ -149,6 +155,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'country' => 'CZ',
                 'is_vat_payer' => '0',
                 'document_language' => 'cs',
+                'currency' => 'CZK',
+                'is_qr_payment' => '1',
             ],
         );
         $httpResponse->assertSessionHasErrors('company_number');
@@ -179,6 +187,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'is_vat_payer' => '0',
                 'register_entry' => '',
                 'document_language' => 'cs',
+                'currency' => 'CZK',
+                'is_qr_payment' => '1',
                 '_save_action' => 'save_and_back',
             ],
         );
@@ -212,6 +222,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'name' => 'Nový název',
                 'country' => 'CZ',
                 'document_language' => 'cs',
+                'currency' => 'CZK',
+                'is_qr_payment' => '1',
                 '_save_action' => 'save_and_back',
             ],
         );
@@ -230,6 +242,7 @@ final class BusinessCrudControllerTest extends TestCase
                 'user_id' => $owner->id,
                 'register_entry' => 'C 1 vedená u Městského soudu v Praze',
                 'document_language' => 'de',
+                'currency' => 'CHF',
             ],
         );
 
@@ -239,6 +252,7 @@ final class BusinessCrudControllerTest extends TestCase
         $httpResponse->assertSee('C 1 vedená u Městského soudu v Praze');
         // the admin of the test runs in English
         $httpResponse->assertSee('German');
+        $httpResponse->assertSee('CHF');
     }
 
     #[Test]
@@ -387,6 +401,8 @@ final class BusinessCrudControllerTest extends TestCase
                 'country' => 'CZ',
                 'is_vat_payer' => '0',
                 'document_language' => 'cs',
+                'currency' => 'CZK',
+                'is_qr_payment' => '1',
                 '_save_action' => 'save_and_back',
             ],
         );

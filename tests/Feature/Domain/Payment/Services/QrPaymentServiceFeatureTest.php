@@ -144,6 +144,8 @@ final class QrPaymentServiceFeatureTest extends TestCase
                 true,
                 null,
                 Language::CS,
+                Currency::CZK,
+                true,
             ),
         );
         $qrPaymentMapper = app(QrPaymentMapper::class);

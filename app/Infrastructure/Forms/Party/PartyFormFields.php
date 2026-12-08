@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Forms\Party;
 
+use App\Domain\Shared\Money\Enums\Currency;
 use App\Infrastructure\Forms\User\OwnerFormFields;
 use App\Models\Contact;
 use Illuminate\Support\Facades\App;
@@ -46,9 +47,10 @@ final class PartyFormFields
      * The invoicing settings, which only a business has; a new business documents in the admin's language.
      *
      * @param  array<string, string>  $languages  language name by code
+     * @param  array<string, string>  $currencies  label by currency code
      * @return list<array<string, mixed>>
      */
-    public static function invoicing(array $languages): array
+    public static function invoicing(array $languages, array $currencies): array
     {
         return [
             [
@@ -70,6 +72,22 @@ final class PartyFormFields
                 'options' => $languages,
                 'default' => App::getLocale(),
                 'allows_null' => false,
+            ],
+            [
+                'name' => 'currency',
+                'label' => __('businesses.fields.currency'),
+                'type' => 'select_from_array',
+                'options' => $currencies,
+                'default' => Currency::CZK->value,
+                'allows_null' => false,
+                'hint' => __('businesses.hints.currency'),
+            ],
+            [
+                'name' => 'is_qr_payment',
+                'label' => __('businesses.fields.is_qr_payment'),
+                'type' => 'checkbox',
+                'default' => true,
+                'hint' => __('businesses.hints.is_qr_payment'),
             ],
         ];
     }

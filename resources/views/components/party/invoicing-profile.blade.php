@@ -11,4 +11,10 @@
         {{ $languages[$invoicing->documentLanguage->value] }}
     </x-detail.item>
     <x-detail.item accent="border-indigo-500" :label="__('businesses.fields.register_entry')">{{ $invoicing->registerEntry }}</x-detail.item>
+    <x-detail.item accent="border-indigo-500" :label="__('businesses.fields.currency')">
+        {{ $invoicing->currency->value }}
+    </x-detail.item>
+    <x-detail.item accent="border-indigo-500" :label="__('businesses.fields.is_qr_payment')">
+        {{ $invoicing->qrPayment ? __('general.placeholders.yes') : __('general.placeholders.no') }}
+    </x-detail.item>
 </div>

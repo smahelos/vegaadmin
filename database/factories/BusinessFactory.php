@@ -33,6 +33,8 @@ final class BusinessFactory extends Factory
             'is_vat_payer' => false,
             'register_entry' => null,
             'document_language' => 'cs',
+            'currency' => 'CZK',
+            'is_qr_payment' => true,
             'email' => $unique->safeEmail(),
             'phone' => null,
             'note' => null,

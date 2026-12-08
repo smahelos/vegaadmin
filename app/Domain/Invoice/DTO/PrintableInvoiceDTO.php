@@ -24,6 +24,7 @@ final readonly class PrintableInvoiceDTO
      * @param  bool  $vatPayer  A non-payer's invoice states no VAT
      * @param  bool  $draft  A draft's preview is no tax document: it has no number, dates or QR payment
      * @param  string|null  $registerEntry  The supplier's entry in a public register
+     * @param  bool  $qrPayment  The supplier's choice to print the QR payment; a payable document prints it only then
      * @param  PrintableCorrectionDTO|null  $correction  Set on a corrective document, whose lines and totals are differences
      */
     public function __construct(
@@ -49,6 +50,7 @@ final readonly class PrintableInvoiceDTO
         public ?string $notes,
         public bool $draft,
         public ?string $registerEntry,
+        public bool $qrPayment,
         public ?PrintableCorrectionDTO $correction = null,
     ) {}
 }

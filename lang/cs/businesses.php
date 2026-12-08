@@ -12,12 +12,16 @@ return [
         'is_vat_payer' => 'Plátce DPH',
         'register_entry' => 'Zápis v rejstříku',
         'document_language' => 'Výchozí jazyk dokladů',
+        'currency' => 'Výchozí měna dokladů',
+        'is_qr_payment' => 'Zobrazovat QR platbu',
     ],
     'hints' => [
         'logo' => 'PNG, JPG nebo WebP do 2 MB, tiskne se na faktury.',
         'first_bank_account' => 'Nepovinné. Vyplněný účet se stane výchozím účtem firmy, další účty přidáte na detailu firmy.',
         'is_vat_payer' => 'Doklady plátce uvádějí DPH podle sazeb, doklady neplátce DPH neuvádějí.',
         'register_entry' => 'Tiskne se u dodavatele, např. „C 12345 vedená u Krajského soudu v Brně“ nebo „zapsán v živnostenském rejstříku“.',
+        'currency' => 'Předvyplní měnu nové faktury, na faktuře ji můžete změnit.',
+        'is_qr_payment' => 'Tiskne na faktury s platbou převodem QR kód pro zaplacení. Vystavená faktura si nastavení ponechá.',
     ],
     'actions' => [
         'create' => 'Přidat firmu',

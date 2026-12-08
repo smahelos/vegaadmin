@@ -101,6 +101,7 @@ final class EloquentInvoiceMapper
             'issued_by' => $issue->issuedBy->value,
             'is_vat_payer' => $issue->vatPayer,
             'register_entry' => $issue->registerEntry,
+            'is_qr_payment' => $issue->qrPayment,
         ];
     }
 
@@ -187,6 +188,7 @@ final class EloquentInvoiceMapper
             issuedBy: UserId::fromInt((int) $model->issued_by),
             vatPayer: (bool) $model->is_vat_payer,
             registerEntry: $model->register_entry,
+            qrPayment: (bool) $model->is_qr_payment,
             pdf: $this->toPdf($model),
         );
     }
