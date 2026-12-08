@@ -6,7 +6,6 @@
     'updateUseCase',
     'archiveUseCase',
     'restoreUseCase',
-    'confirmArchive',
     'search',
     'archived',
     'orderBy',
@@ -88,7 +87,7 @@
                                 @else
                                     @allowed($archiveUseCase)
                                         <x-row-action icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
-                                            wire:click="archive({{ $party->id->value }})" wire:confirm="{{ $confirmArchive }}" />
+                                            wire:click="askArchive({{ $party->id->value }})" />
                                     @endallowed
                                 @endif
                             </td>

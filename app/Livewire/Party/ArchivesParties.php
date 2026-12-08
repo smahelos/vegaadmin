@@ -10,15 +10,20 @@ use App\Domain\User\Exceptions\EntityLimitExceededException;
 use App\Livewire\Shared\ActsForUser;
 use App\Livewire\Shared\ThrottlesCreation;
 use Closure;
+use Livewire\Attributes\Locked;
 
 /**
- * The messages of archiving and restoring a business or contact, shared by their details and lists. Restoring takes
- * a place of the capacity limit, so it counts against the creation rate limit too.
+ * The archive dialog and the messages of archiving and restoring a business or contact, shared by their details and
+ * lists. Restoring takes a place of the capacity limit, so it counts against the creation rate limit too.
  */
 trait ArchivesParties
 {
     use ActsForUser;
     use ThrottlesCreation;
+
+    /** The record whose archiving waits in the dialog for the user's confirmation. */
+    #[Locked]
+    public ?int $archiving = null;
 
     public ?string $errorMessage = null;
 

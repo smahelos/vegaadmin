@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Party;
 
-use App\Application\Party\Commands\ArchiveBusiness;
 use App\Application\Party\Commands\RestoreBusiness;
 use App\Application\Party\Commands\SetDefaultBusiness;
 use App\Application\Party\Queries\FindDefaultBusiness;
@@ -32,12 +31,6 @@ final class BusinessDetail extends Component
     {
         $this->requireAllowed(GetBusiness::class);
         $this->businessId = $businessId;
-    }
-
-    public function archive(): void
-    {
-        $this->requireAllowed(ArchiveBusiness::class);
-        $this->archiveBusiness($this->currentId());
     }
 
     public function restore(): void
@@ -82,7 +75,7 @@ final class BusinessDetail extends Component
             [
                 'business' => $business,
                 'isDefault' => $defaultId !== null && $defaultId->equals($business->id),
-                'newDefaultOptions' => $this->newDefaultOptions(),
+                'newDefaultOptions' => $this->newDefaultOptions($defaultId),
                 'countries' => $this->countryOptions(),
                 'languages' => $this->languageOptions(),
                 'currencies' => $this->currencyOptions(),

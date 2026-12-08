@@ -37,13 +37,17 @@ final class BusinessDetailTest extends TestCase
         $this->makeDefault($default);
 
         $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive', $default->id);
+        $detail->assertSee(
+            __('businesses.messages.choose_new_default'),
+        );
         $detail->call('archive');
-        $detail->assertSet('archivingDefault', $default->id);
+        $detail->assertHasErrors('newDefault');
         $this->assertNull($default->fresh()?->archived_at);
 
         $detail->set('newDefault', (string) $other->id);
         $detail->call('archive');
-        $detail->assertSet('archivingDefault', null);
+        $detail->assertSet('archiving', null);
         $this->assertNotNull($default->fresh()?->archived_at);
         $this->assertSame($other->id, $this->user->fresh()?->default_business_id);
     }
@@ -55,6 +59,10 @@ final class BusinessDetailTest extends TestCase
         $this->makeDefault($only);
 
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $only->id]);
+        $component->call('askArchive', $only->id);
+        $component->assertDontSee(
+            __('businesses.messages.choose_new_default'),
+        );
         $component->call('archive');
 
         $this->assertNotNull($only->fresh()?->archived_at);
@@ -119,7 +127,7 @@ final class BusinessDetailTest extends TestCase
         $this->user->givePermissionTo(Permission::BUSINESS_VIEW);
 
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $business->id]);
-        $component->call('archive');
+        $component->call('askArchive', $business->id);
         $component->assertForbidden();
 
         $this->assertNull($business->fresh()?->archived_at);

@@ -175,7 +175,15 @@ final class PartyListTest extends TestCase
             'aria-label="' . __('parties.actions.archive') . '"',
             false,
         );
-        $component->call('archive', $contact->id);
+        $component->call('askArchive', $contact->id);
+        $component->assertSee(
+            __('contacts.messages.confirm_archive'),
+        );
+        $this->assertNull($contact->fresh()?->archived_at);
+        $component->call('archive');
+        $component->assertDontSee(
+            __('contacts.messages.confirm_archive'),
+        );
         $component->assertSet(
             'successMessage',
             __('contacts.messages.archived'),
@@ -184,6 +192,24 @@ final class PartyListTest extends TestCase
         $component->assertDontSee('Leaving Soon');
 
         $this->assertNotNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function cancelling_the_archive_dialog_keeps_the_contact(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('askArchive', $contact->id);
+        $component->call('cancelArchive');
+        $component->assertSet('archiving', null);
+        $component->assertDontSee(
+            __('contacts.messages.confirm_archive'),
+        );
+        $component->call('archive');
+
+        $this->assertNull($contact->fresh()?->archived_at);
     }
 
     #[Test]
@@ -235,7 +261,8 @@ final class PartyListTest extends TestCase
         $component->call('gotoPage', 2);
         $contacts = $component->viewData('contacts');
         $lastRow = $contacts->items()[0];
-        $component->call('archive', $lastRow->id->value);
+        $component->call('askArchive', $lastRow->id->value);
+        $component->call('archive');
 
         $component->assertSet('paginators.page', 1);
         $contacts = $component->viewData('contacts');
@@ -252,18 +279,19 @@ final class PartyListTest extends TestCase
         $this->user->save();
 
         $component = Livewire::test(BusinessList::class);
-        $component->call('archive', $default->id);
-        $component->assertSet('archivingDefault', $default->id);
+        $component->call('askArchive', $default->id);
         $component->assertSee(
-            __('businesses.titles.choose_new_default'),
+            __('businesses.messages.choose_new_default'),
         );
+        $component->call('archive');
+        $component->assertHasErrors('newDefault');
         $this->assertNull($default->fresh()?->archived_at);
 
         $component->set('newDefault', (string) $other->id);
-        $component->call('archive', $default->id);
-        $component->assertSet('archivingDefault', null);
+        $component->call('archive');
+        $component->assertSet('archiving', null);
         $component->assertDontSee(
-            __('businesses.titles.choose_new_default'),
+            __('businesses.messages.choose_new_default'),
         );
 
         $this->assertNotNull($default->fresh()?->archived_at);
@@ -287,7 +315,7 @@ final class PartyListTest extends TestCase
             'aria-label="' . __('general.actions.edit') . '"',
             false,
         );
-        $component->call('archive', $contact->id);
+        $component->call('askArchive', $contact->id);
         $component->assertForbidden();
 
         $this->assertNull($contact->fresh()?->archived_at);
@@ -302,7 +330,8 @@ final class PartyListTest extends TestCase
         $component = Livewire::test(ContactList::class);
 
         try {
-            $component->call('archive', $contact->id);
+            $component->call('askArchive', $contact->id);
+            $component->call('archive');
             $this->fail('Another user\'s contact was archived');
         } catch (ContactNotFoundException) {
             $this->assertNull($contact->fresh()?->archived_at);

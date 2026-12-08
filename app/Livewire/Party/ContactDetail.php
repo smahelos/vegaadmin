@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Party;
 
-use App\Application\Party\Commands\ArchiveContact;
 use App\Application\Party\Commands\RestoreContact;
 use App\Application\Party\Queries\GetContact;
 use App\Domain\Party\ValueObjects\ContactId;
@@ -17,7 +16,7 @@ use Livewire\Component;
  */
 final class ContactDetail extends Component
 {
-    use ArchivesParties;
+    use ArchivesContacts;
     use ProvidesPartyOptions;
 
     #[Locked]
@@ -29,27 +28,10 @@ final class ContactDetail extends Component
         $this->contactId = $contactId;
     }
 
-    public function archive(): void
-    {
-        $this->requireAllowed(ArchiveContact::class);
-        $this->clearMessages();
-        $this->runUseCase(
-            new ArchiveContact(
-                $this->userId(),
-                $this->currentId(),
-            ),
-        );
-        $this->successMessage = __('contacts.messages.archived');
-    }
-
     public function restore(): void
     {
         $this->requireAllowed(RestoreContact::class);
-        $this->restoreParty(
-            new RestoreContact($this->userId(), $this->currentId()),
-            __('contacts.messages.restored'),
-            fn (int $limit): string => __('contacts.messages.limit_exceeded', ['limit' => $limit]),
-        );
+        $this->restoreContact($this->currentId());
     }
 
     public function render(): View

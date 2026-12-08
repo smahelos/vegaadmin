@@ -12,9 +12,12 @@
         <x-limit-exceeded :message="$limitMessage" />
         <x-party.list :parties="$contacts" show-route="frontend.contacts.show" edit-route="frontend.contacts.edit"
             route-key="contact" :update-use-case="UpdateContact::class" :archive-use-case="ArchiveContact::class"
-            :restore-use-case="RestoreContact::class" :confirm-archive="__('contacts.messages.confirm_archive')"
+            :restore-use-case="RestoreContact::class"
             :search="$search" :archived="$archived" :order-by="$orderBy" :order-asc="$orderAsc"
             :empty-title="$archived ? __('contacts.titles.empty_archived') : __('contacts.titles.empty')"
             :empty-message="$archived ? '' : __('contacts.titles.empty_message')" />
     </x-form.card>
+    @if ($archiving !== null)
+        <x-archive-dialog :label="__('parties.actions.archive')" :message="__('contacts.messages.confirm_archive')" />
+    @endif
 </div>

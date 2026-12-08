@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Party;
 
-use App\Application\Party\Commands\ArchiveBusiness;
 use App\Application\Party\Commands\RestoreBusiness;
 use App\Application\Party\Queries\FindDefaultBusiness;
 use App\Application\Party\Queries\ListBusinesses;
@@ -18,14 +17,6 @@ final class BusinessList extends Component
 {
     use ArchivesBusinesses;
     use ListsParties;
-
-    public function archive(int $id): void
-    {
-        $this->requireAllowed(ArchiveBusiness::class);
-        $this->archiveBusiness(
-            BusinessId::fromInt($id),
-        );
-    }
 
     public function restore(int $id): void
     {
@@ -50,14 +41,16 @@ final class BusinessList extends Component
             ),
         );
 
+        $defaultId = $this->runUseCase(
+            new FindDefaultBusiness($owner),
+        );
+
         return view(
             'livewire.party.business-list',
             [
                 'businesses' => $this->paginator($businesses),
-                'defaultId' => $this->runUseCase(
-                    new FindDefaultBusiness($owner),
-                ),
-                'newDefaultOptions' => $this->newDefaultOptions(),
+                'defaultId' => $defaultId,
+                'newDefaultOptions' => $this->newDefaultOptions($defaultId),
             ],
         );
     }

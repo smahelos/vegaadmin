@@ -35,7 +35,7 @@
                 @endif
                 @allowed(ArchiveBusiness::class)
                     <x-icon-button icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
-                        wire:click="archive" wire:confirm="{{ __('businesses.messages.confirm_archive') }}" />
+                        wire:click="askArchive({{ $business->id->value }})" />
                 @endallowed
             @endif
         </div>
@@ -44,8 +44,8 @@
     <x-status-messages :error="$errorMessage" :success="$successMessage" />
     <x-limit-exceeded :message="$limitMessage" />
 
-    @if ($archivingDefault !== null)
-        <x-party.new-default-dialog :options="$newDefaultOptions" archive="archive" />
+    @if ($archiving !== null)
+        <x-party.archive-business-dialog :new-default-options="$newDefaultOptions" />
     @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">

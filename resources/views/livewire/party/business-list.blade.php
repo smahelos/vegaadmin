@@ -10,14 +10,14 @@
     <x-form.card class="mb-8">
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
         <x-limit-exceeded :message="$limitMessage" />
-        @if ($archivingDefault !== null)
-            <x-party.new-default-dialog :options="$newDefaultOptions" :archive="'archive(' . $archivingDefault . ')'" />
-        @endif
         <x-party.list :parties="$businesses" show-route="frontend.businesses.show" edit-route="frontend.businesses.edit"
             route-key="business" :update-use-case="UpdateBusiness::class" :archive-use-case="ArchiveBusiness::class"
-            :restore-use-case="RestoreBusiness::class" :confirm-archive="__('businesses.messages.confirm_archive')"
+            :restore-use-case="RestoreBusiness::class"
             :search="$search" :archived="$archived" :order-by="$orderBy" :order-asc="$orderAsc" :default-id="$defaultId"
             :empty-title="$archived ? __('businesses.titles.empty_archived') : __('businesses.titles.empty')"
             :empty-message="$archived ? '' : __('businesses.titles.empty_message')" />
     </x-form.card>
+    @if ($archiving !== null)
+        <x-party.archive-business-dialog :new-default-options="$newDefaultOptions" />
+    @endif
 </div>
