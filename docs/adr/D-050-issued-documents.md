@@ -55,7 +55,7 @@ Billex is not in production; no stored invoice has to be converted.
 
 ### Products
 
-20. **A product is archived, never deleted** (decided with the project owner on 2026-12-08), as businesses and contacts are ([D-045](D-045-businesses-and-contacts.md)). `products.archived_at` replaces the `is_active` flag; archiving frees a place in the product capacity and restoring takes one ([D-047](D-047-entity-limits.md)). The unused `is_default` flag is removed. The picker of a draft invoice offers only active products in the draft's currency; a draft keeps a product link it already has when the product is archived later, and refuses a newly picked archived product. A document line keeps its own copy of the product's values, so archiving changes no document.
+20. **A product is archived, never deleted** (decided with the project owner on 2026-12-08), as businesses and contacts are ([D-045](D-045-businesses-and-contacts.md)). `products.archived_at` replaces the `is_active` flag; archiving frees a place in the product capacity and restoring takes one ([D-047](D-047-entity-limits.md)). The unused `is_default` flag is removed. The picker of a draft invoice offers only active products in the draft's currency; a stored draft keeps a product link it already has when the product is archived later, and refuses a link the stored draft does not have to a product archived at saving; a copy to a new draft drops the link of an archived product. A document line keeps its own copy of the product's values, so archiving changes no document.
 
 ## Alternatives
 

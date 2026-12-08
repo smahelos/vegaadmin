@@ -12,8 +12,8 @@ use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 
 /**
- * A draft line links only the owner's products; a product archived after the draft picked it stays, a newly picked
- * archived one is refused (D-050, point 20).
+ * A draft line links only the owner's products; a product archived after the draft stored it stays, an archived one the
+ * stored draft does not have is refused (D-050, point 20).
  */
 final class InvoiceProductSelection
 {
