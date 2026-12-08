@@ -490,7 +490,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
   - Verified in a browser on desktop, tablet and mobile.
 
 ### Invoice lines are lost when saving fails
-- **Where:** `resources/views/frontend/invoices/create.blade.php` and `edit.blade.php` (hidden `invoice-products` input), `resources/js/invoice-item-manager.js` (`loadExistingData()`)
+- **Where:** `resources/views/frontend/invoices/create.blade.php` and `resources/views/frontend/invoices/edit.blade.php` (hidden `invoice-products` input), `resources/js/invoice-item-manager.js` (`loadExistingData()`)
 - **Problem:** a save refused by validation, or by `ProductArchivedException` for a product archived while the form was open, redirects back with the input, but the item editor starts from an empty line (create) or from the stored lines (edit), so the user loses every line edit. Found by the Qodo review of PR #157 (2026-12-08).
 - **Fix:** the editor starts from `old('invoice-products')` when present, the refused line stays visible to be replaced; a browser check of a refused save on create and edit. Goes with the Livewire conversion of the invoice forms above if that comes first.
 
