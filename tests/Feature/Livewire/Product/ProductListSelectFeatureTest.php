@@ -452,6 +452,46 @@ class ProductListSelectFeatureTest extends TestCase
     }
 
     #[Test]
+    public function select_product_refuses_a_product_in_another_currency(): void
+    {
+        $productFactory = Product::factory();
+        $euros = $productFactory->create(['user_id' => $this->user->id, 'currency' => 'EUR']);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductListSelect::class);
+        $component->call(
+            'setSelectedProductIds',
+            [],
+            'CZK',
+        );
+        $component->call('selectProduct', $euros->id);
+
+        $component->assertNotDispatched('product-selected');
+        $component->assertSet(
+            'errorMessage',
+            __('products.validation.other_currency'),
+        );
+    }
+
+    #[Test]
+    public function select_product_refuses_an_archived_product(): void
+    {
+        $productFactory = Product::factory();
+        $archivedFactory = $productFactory->archived();
+        $archived = $archivedFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductListSelect::class);
+        $component->call('selectProduct', $archived->id);
+
+        $component->assertNotDispatched('product-selected');
+        $component->assertSet(
+            'errorMessage',
+            __('products.validation.archived'),
+        );
+    }
+
+    #[Test]
     public function select_product_returns_false_for_invalid_product(): void
     {
         $this->actingAs($this->user);

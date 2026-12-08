@@ -152,6 +152,18 @@ final class ProductListSelect extends Component
 
             return false;
         }
+        // A row rendered before the browser's currency arrived, or before an archiving elsewhere, can still be clicked
+        if ($product->isArchived()) {
+            $this->errorMessage = __('products.validation.archived');
+
+            return false;
+        }
+        $currency = Currency::tryFrom($this->currency);
+        if ($currency !== null && $product->currency !== $currency->value) {
+            $this->errorMessage = __('products.validation.other_currency');
+
+            return false;
+        }
 
         $this->dispatch(
             'product-selected',

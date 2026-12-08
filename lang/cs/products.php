@@ -111,6 +111,7 @@ return [
     ],
     'validation' => [
         'archived' => 'Vybraný produkt je archivovaný, vyberte jiný.',
+        'other_currency' => 'Vybraný produkt je v jiné měně než faktura, vyberte jiný.',
     ],
     'categories' => [
         'entity' => [

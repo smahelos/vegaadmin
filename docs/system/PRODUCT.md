@@ -30,7 +30,7 @@ Commands in `app/Application/Product/Commands/`, queries in `app/Application/Pro
 
 "With owner" is `Access::permissionWithOwner()` (`rules/permissions.md`). `CreateProductHandler` and `RestoreProductHandler` call `EntityLimit::assertCanCreate()` for `LimitedEntity::PRODUCT`; a product is a capacity limit, so archiving one frees a place and restoring takes one (D-047). The `create` rate limiter is registered in `RouteServiceProvider`; `ProductList::restore()` counts against it through `ThrottlesCreation`. No product is deleted: the image of an archived product stays.
 
-The frontend picker `ProductListSelect` lists the owner's active products in the invoice's currency and leaves out those already on the invoice (`ProductSearch::$excluded` and `$currency`); `resources/js/invoice-item-manager.js` sends both through `resources/js/product-selector.js` when the picker opens.
+The frontend picker `ProductListSelect` lists the owner's active products in the invoice's currency and leaves out those already on the invoice (`ProductSearch::$excluded` and `$currency`); `resources/js/invoice-item-manager.js` sends both through `resources/js/product-selector.js` when the picker opens. The picker opens before that filter arrives, so `selectProduct()` refuses an archived product and one in another currency than the one sent.
 
 Product categories have no use cases: `Admin\ProductCategoryCrudController` writes them through the model, with the admin's `product_category.*` permissions; `ProductCategoryRequest` validates them.
 

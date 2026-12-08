@@ -111,6 +111,7 @@ return [
     ],
     'validation' => [
         'archived' => 'Das ausgewählte Produkt ist archiviert, wählen Sie ein anderes.',
+        'other_currency' => 'Das ausgewählte Produkt hat eine andere Währung als die Rechnung, wählen Sie ein anderes.',
     ],
     'categories' => [
         'entity' => [

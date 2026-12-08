@@ -111,6 +111,7 @@ return [
     ],
     'validation' => [
         'archived' => 'The selected product is archived, choose another one.',
+        'other_currency' => 'The selected product is in a different currency than the invoice, choose another one.',
     ],
     'categories' => [
         'entity' => [
