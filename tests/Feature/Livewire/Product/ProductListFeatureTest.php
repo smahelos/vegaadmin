@@ -206,6 +206,25 @@ class ProductListFeatureTest extends TestCase
     }
 
     #[Test]
+    public function archiving_a_product_updates_the_shown_usage(): void
+    {
+        $this->user->givePermissionTo([Permission::PRODUCT_ARCHIVE, Permission::PRODUCT_CREATE]);
+        $this->user->assignRole(
+            $this->roleWithProductLimit(2),
+        );
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->count(2);
+        $products = $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->assertSee('2 / 2');
+        $component->call('archive', $products[0]->id);
+
+        $component->assertSee('1 / 2');
+    }
+
+    #[Test]
     public function restoring_a_product_brings_it_back_within_the_limit(): void
     {
         $this->user->givePermissionTo(Permission::PRODUCT_RESTORE);

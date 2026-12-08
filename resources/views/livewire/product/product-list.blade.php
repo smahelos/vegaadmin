@@ -2,7 +2,13 @@
 @use('App\Application\Product\Commands\CreateProduct')
 @use('App\Application\Product\Commands\RestoreProduct')
 @use('App\Application\Product\Commands\UpdateProduct')
+@use('App\Domain\User\Enums\LimitedEntity')
+{{-- The usage renders with the list, so archiving or restoring a row updates it --}}
 <div>
+<div class="mb-6">
+    <x-entity-usage :entity="LimitedEntity::PRODUCT" />
+</div>
+<x-form.card class="mb-20">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
         <div class="flex gap-2">
             <button type="button" wire:click="showArchived(false)"
@@ -121,4 +127,5 @@
         @endif
     </div>
     @endif
+</x-form.card>
 </div>
