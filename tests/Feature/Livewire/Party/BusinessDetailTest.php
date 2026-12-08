@@ -38,12 +38,12 @@ final class BusinessDetailTest extends TestCase
 
         $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
         $detail->call('archive');
-        $detail->assertSet('choosingNewDefault', true);
+        $detail->assertSet('archivingDefault', $default->id);
         $this->assertNull($default->fresh()?->archived_at);
 
         $detail->set('newDefault', (string) $other->id);
         $detail->call('archive');
-        $detail->assertSet('choosingNewDefault', false);
+        $detail->assertSet('archivingDefault', null);
         $this->assertNotNull($default->fresh()?->archived_at);
         $this->assertSame($other->id, $this->user->fresh()?->default_business_id);
     }
