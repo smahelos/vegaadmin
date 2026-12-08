@@ -24,11 +24,11 @@ Commands in `app/Application/Party/Commands/`, queries in `app/Application/Party
 |---|---|---|---|---|
 | `CreateBusiness` | `BusinessForm` | `BusinessCrudController` | `business.create` with owner | business capacity; `BusinessCreated` |
 | `UpdateBusiness` | `BusinessForm` | `BusinessCrudController` | `business.update` with owner | `BusinessUpdated` |
-| `ArchiveBusiness`, `RestoreBusiness` | `BusinessDetail` | `BusinessCrudController` | `business.archive`, `business.restore` | restore: business capacity; `BusinessArchived`, `BusinessRestored` |
+| `ArchiveBusiness`, `RestoreBusiness` | `BusinessDetail`, `BusinessList` (`ArchivesBusinesses`) | `BusinessCrudController` | `business.archive`, `business.restore` | restore: business capacity; `BusinessArchived`, `BusinessRestored` |
 | `SetDefaultBusiness` | `BusinessDetail` | `BusinessCrudController` | `business.set_default` | `DefaultBusinessChanged` |
 | `CreateContact` | `ContactForm` | `ContactCrudController` | `contact.create` with owner | contact capacity; `ContactCreated` |
 | `UpdateContact` | `ContactForm` | `ContactCrudController` | `contact.update` with owner | `ContactUpdated` |
-| `ArchiveContact`, `RestoreContact` | `ContactDetail` | `ContactCrudController` | `contact.archive`, `contact.restore` | restore: contact capacity; `ContactArchived`, `ContactRestored` |
+| `ArchiveContact`, `RestoreContact` | `ContactDetail`, `ContactList` (`ArchivesParties`) | `ContactCrudController` | `contact.archive`, `contact.restore` | restore: contact capacity; `ContactArchived`, `ContactRestored` |
 | Bank account create, update, archive, restore, set default (`CreateBankAccount`, …) | `BankAccounts` | `BankAccountCrudController` | `bank_account.update` | — |
 | `GetBusiness`, `GetContact`, `…ForEdit` | the detail and form components | — | `*.view`, `*.update` | — |
 | `ListBusinesses`, `ListContacts`, `ListLatestBusinesses`, `ListLatestContacts` | `BusinessList`, `ContactList`, `PartyListLatest` | Backpack's list operation, reading the model | `*.view` | — |
@@ -43,7 +43,7 @@ Not a use case: `CompanyRegistryApplicationService` looks a Czech company up in 
 ## Archiving and limits
 
 - Businesses, contacts and bank accounts are archived (`archived_at`), never deleted. The handler sets the time and publishes the event (bank accounts publish none).
-- Archiving the default business or the default bank account of an owner moves the default first: `ArchiveBusinessHandler` and `ArchiveBankAccountHandler` require an active replacement while other active records remain (`DefaultBusinessRequiredException`, `DefaultBankAccountRequiredException`) and clear the default when none remains; a changed default business also publishes `DefaultBusinessChanged`.
+- Archiving the default business or the default bank account of an owner moves the default first: `ArchiveBusinessHandler` and `ArchiveBankAccountHandler` require an active replacement while other active records remain (`DefaultBusinessRequiredException`, `DefaultBankAccountRequiredException`) and clear the default when none remains; a changed default business also publishes `DefaultBusinessChanged`. The business detail and the business list then ask for the new default in the same dialog (`ArchivesBusinesses`, component `party/new-default-dialog`).
 - Businesses and contacts are capacity limits ([USER.md](USER.md#entity-limits)): `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler` and `RestoreContactHandler` call `EntityLimit::assertCanCreate()`. Archiving frees a place without a check. Bank accounts are not limited.
 - An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Invoice queries, used by `DocumentPartyPicker` and `Admin\DocumentPartyCrudController`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
 
