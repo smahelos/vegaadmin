@@ -37,7 +37,7 @@ final class ContactDetailTest extends TestCase
         $contact = $contactFactory->create(['user_id' => $this->user->id]);
 
         $component = Livewire::test(ContactDetail::class, ['contactId' => $contact->id]);
-        $component->call('askArchive', $contact->id);
+        $component->call('askArchive');
         $component->assertSee(
             __('contacts.messages.confirm_archive'),
         );
@@ -73,10 +73,10 @@ final class ContactDetailTest extends TestCase
         $contact = $contactFactory->create(['user_id' => $this->user->id]);
 
         $component = Livewire::test(ContactDetail::class, ['contactId' => $contact->id]);
-        $component->call('askArchive', $contact->id);
+        $component->call('askArchive');
         $component->call('archive');
         $component->call('restore');
-        $component->call('askArchive', $contact->id);
+        $component->call('askArchive');
         $component->call('archive');
         $component->call('restore');
 

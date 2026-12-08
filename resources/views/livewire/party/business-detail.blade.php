@@ -35,7 +35,7 @@
                 @endif
                 @allowed(ArchiveBusiness::class)
                     <x-icon-button icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
-                        wire:click="askArchive({{ $business->id->value }})" />
+                        wire:click="askArchive" />
                 @endallowed
             @endif
         </div>

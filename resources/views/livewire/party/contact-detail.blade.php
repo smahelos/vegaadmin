@@ -26,7 +26,7 @@
             @else
                 @allowed(ArchiveContact::class)
                     <x-icon-button icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
-                        wire:click="askArchive({{ $contact->id->value }})" />
+                        wire:click="askArchive" />
                 @endallowed
             @endif
         </div>

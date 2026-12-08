@@ -21,7 +21,9 @@ use Livewire\Component;
  */
 final class BusinessDetail extends Component
 {
-    use ArchivesBusinesses;
+    use ArchivesBusinesses {
+        askArchive as private askArchiveOf;
+    }
     use ProvidesPartyOptions;
 
     #[Locked]
@@ -31,6 +33,12 @@ final class BusinessDetail extends Component
     {
         $this->requireAllowed(GetBusiness::class);
         $this->businessId = $businessId;
+    }
+
+    /** The detail archives only the business it shows. */
+    public function askArchive(): void
+    {
+        $this->askArchiveOf($this->businessId);
     }
 
     public function restore(): void

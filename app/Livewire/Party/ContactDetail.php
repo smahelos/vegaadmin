@@ -16,7 +16,9 @@ use Livewire\Component;
  */
 final class ContactDetail extends Component
 {
-    use ArchivesContacts;
+    use ArchivesContacts {
+        askArchive as private askArchiveOf;
+    }
     use ProvidesPartyOptions;
 
     #[Locked]
@@ -26,6 +28,12 @@ final class ContactDetail extends Component
     {
         $this->requireAllowed(GetContact::class);
         $this->contactId = $contactId;
+    }
+
+    /** The detail archives only the contact it shows. */
+    public function askArchive(): void
+    {
+        $this->askArchiveOf($this->contactId);
     }
 
     public function restore(): void
