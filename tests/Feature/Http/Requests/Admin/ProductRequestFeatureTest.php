@@ -74,7 +74,6 @@ class ProductRequestFeatureTest extends TestCase
             'tax_id' => $this->tax->id,
             'category_id' => $this->category->id,
             'description' => 'High-quality wireless headphones with noise cancellation',
-            'is_default' => true,
             'image' => $image,
         ];
 
@@ -399,23 +398,6 @@ class ProductRequestFeatureTest extends TestCase
             'price' => 10.00,
             'currency' => 'CZK',
             'image' => $validImage,
-        ];
-
-        $request = new ProductRequest;
-        $validator = Validator::make($validData, $request->rules());
-
-        $this->assertTrue($validator->passes());
-    }
-
-    #[Test]
-    public function validation_passes_with_boolean_is_default(): void
-    {
-        $validData = [
-            'name' => 'Valid Product',
-            'user_id' => $this->productUser->id,
-            'price' => 10.00,
-            'currency' => 'CZK',
-            'is_default' => false,
         ];
 
         $request = new ProductRequest;
