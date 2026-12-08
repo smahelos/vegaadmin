@@ -132,20 +132,37 @@ final class ProductList extends Component
     {
         $this->requireAllowed(ListProducts::class);
         $owner = $this->userId();
+        $search = new ProductSearch(
+            $this->search,
+            $this->archived,
+            ProductSort::from($this->sortColumn()),
+            $this->orderAsc,
+            [],
+            null,
+        );
         $products = $this->runUseCase(
             new ListProducts(
                 $owner,
-                new ProductSearch(
-                    $this->search,
-                    $this->archived,
-                    ProductSort::from($this->sortColumn()),
-                    $this->orderAsc,
-                    [],
-                    null,
-                ),
+                $search,
                 new PageRequest($this->getPage(), self::PER_PAGE),
             ),
         );
+        // Archiving or restoring the last row of the last page leaves that page empty; show the new last page.
+        if ($products->items() === [] && $this->getPage() > 1) {
+            $this->setPage(
+                max(
+                    1,
+                    (int) ceil($products->total() / self::PER_PAGE),
+                ),
+            );
+            $products = $this->runUseCase(
+                new ListProducts(
+                    $owner,
+                    $search,
+                    new PageRequest($this->getPage(), self::PER_PAGE),
+                ),
+            );
+        }
 
         return view(
             'livewire.product.product-list',

@@ -186,6 +186,26 @@ class ProductListFeatureTest extends TestCase
     }
 
     #[Test]
+    public function archiving_the_only_row_of_the_last_page_shows_the_previous_page(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->count(11);
+        $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('gotoPage', 2);
+        $products = $component->viewData('products');
+        $lastRow = $products->items()[0];
+        $component->call('archive', $lastRow->id);
+
+        $component->assertSet('paginators.page', 1);
+        $products = $component->viewData('products');
+        $this->assertCount(10, $products->items());
+    }
+
+    #[Test]
     public function restoring_a_product_brings_it_back_within_the_limit(): void
     {
         $this->user->givePermissionTo(Permission::PRODUCT_RESTORE);
@@ -472,6 +492,15 @@ class ProductListFeatureTest extends TestCase
     #[Test]
     public function component_preserves_url_state(): void
     {
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->archived();
+        $productFactory = $productFactory->count(11);
+        $productFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'name' => 'test product',
+            ],
+        );
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
