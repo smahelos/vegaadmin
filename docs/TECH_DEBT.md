@@ -443,6 +443,11 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** both selects declare `'entity' => 'paymentStatus'`, copied from another form, next to `model` and `attribute`. The frontend product views read none of these Backpack keys, so nothing breaks today, but a reader or a later reuse of the fields gets a relation the product does not have. Found 2026-11-26.
 - **Fix:** delete the `entity`, `model` and `attribute` keys with the conversion of the trait (`/convert-to-standard`; the trait also lacks strict types and its directory should be Forms/Product).
 
+### Archive status filters are defined in the admin controllers
+- **Where:** `app/Http/Controllers/Admin/ProductCrudController.php` and `app/Http/Controllers/Admin/ConfiguresPartyCrud.php` (`CRUD::filter('status')`)
+- **Problem:** the active/archived filter of the product, business and contact lists is defined in the controllers, with its name, type, label and values, while `.claude/rules/admin.md` keeps filter definitions in `app/Infrastructure/Forms/<Context>/<Entity>FormFields`. Left in place in branch `ls-product-archive` (decided 2026-12-08), because the product fields are still the legacy trait above.
+- **Fix:** with the conversion of the product fields to a class in Forms/Product, move both status filters into the Forms classes and keep only the add call and the clause in the controllers.
+
 ## Step 22: Frontend, API and routes
 
 ### A zero id in the URL ends with a 500
