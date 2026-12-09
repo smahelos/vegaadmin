@@ -43,6 +43,7 @@ trait ArchivesBusinesses
             return;
         }
 
+        $this->resetValidation('newDefault');
         // A value the select never offers counts as no choice; the handler then asks for one while others stay active.
         $newDefaultId = filter_var(
             $this->newDefault,

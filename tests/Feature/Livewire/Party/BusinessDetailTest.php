@@ -61,12 +61,16 @@ final class BusinessDetailTest extends TestCase
 
         $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
         $detail->call('askArchive');
+        $detail->call('archive');
         $detail->set('newDefault', (string) $other->id);
         $other->forceFill(['archived_at' => now()]);
         $other->save();
         $detail->call('archive');
         $detail->assertSee(
             __('businesses.messages.new_default_archived'),
+        );
+        $detail->assertDontSee(
+            __('businesses.messages.default_required'),
         );
         $detail->assertSet('newDefault', '');
         $this->assertNull($default->fresh()?->archived_at);
