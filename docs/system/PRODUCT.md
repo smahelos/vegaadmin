@@ -23,7 +23,7 @@ Commands in `app/Application/Product/Commands/`, queries in `app/Application/Pro
 |---|---|---|---|---|
 | `CreateProduct` | `store` (`allowed`, `throttle:create`) | `store` (`throttle:create`) | `product.create` with owner | products (capacity) |
 | `UpdateProduct` | `update` (`allowed`) | `update` | `product.update` with owner | — |
-| `ArchiveProduct`, `RestoreProduct` | `ProductList` (row actions) | `archive`, `restore` (`admin.products.archive`, `admin.products.restore`) | `product.archive`, `product.restore` | restore: products (capacity), the `create` rate limit |
+| `ArchiveProduct`, `RestoreProduct` | `ProductList` (row actions; archiving is confirmed in a dialog, component `archive-dialog`) | `archive`, `restore` (`admin.products.archive`, `admin.products.restore`) | `product.archive`, `product.restore` | restore: products (capacity), the `create` rate limit |
 | `GetProduct` | `show`, `ProductListSelect::selectProduct()` | — | `product.view` | — |
 | `GetProductForEdit` | `edit` | — | `product.update` | — |
 | `ListProducts` | `ProductList` (the products page, active or archived), `ProductListSelect` (the product picker of the invoice form) | Backpack's list operation, reading the model | `product.view` | — |

@@ -193,41 +193,25 @@
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <a href="{{ route('frontend.invoice.show', ['id' => $invoice->id->value, 'locale' => App::getLocale()]) }}"
-                            title="{{ __('invoices.actions.show') }}" class="text-indigo-500 hover:text-[#490BF4] mr-3">
-                            <i class="fas fa-eye"></i>
-                        </a>
+                        <x-row-action icon="fa-eye" tone="indigo" :label="__('invoices.actions.show')"
+                            :href="route('frontend.invoice.show', ['id' => $invoice->id->value, 'locale' => App::getLocale()])" />
+                        <x-row-action icon="fa-download" tone="fuchsia" :label="__('invoices.actions.download')"
+                            :href="route('frontend.invoice.download', ['id' => $invoice->id->value, 'locale' => App::getLocale()])" />
                         @if($invoice->status === null)
-                        <a href="{{ route('frontend.invoice.edit', ['id' => $invoice->id->value, 'locale' => App::getLocale()]) }}"
-                            title="{{ __('invoices.actions.edit') }}"
-                            class="text-yellow-600 hover:text-yellow-900 mr-3">
-                            <i class="fas fa-pencil-alt"></i>
-                        </a>
-                        @allowed(IssueInvoice::class)
-                        <button type="button" x-data
-                            x-on:click="$dispatch('open-issue-dialog', { id: {{ $invoice->id->value }} })"
-                            title="{{ __('invoices.actions.issue') }}" aria-label="{{ __('invoices.actions.issue') }}"
-                            class="text-emerald-600 hover:text-emerald-800 mr-3 cursor-pointer">
-                            <i class="fas fa-stamp"></i>
-                        </button>
-                        @endallowed
+                            <x-row-action icon="fa-pencil-alt" tone="yellow" :label="__('invoices.actions.edit')"
+                                :href="route('frontend.invoice.edit', ['id' => $invoice->id->value, 'locale' => App::getLocale()])" />
+                            @allowed(IssueInvoice::class)
+                                <x-row-action icon="fa-stamp" tone="emerald" :label="__('invoices.actions.issue')"
+                                    x-data x-on:click="$dispatch('open-issue-dialog', { id: {{ $invoice->id->value }} })" />
+                            @endallowed
                         @endif
-                        <a href="{{ route('frontend.invoice.download', ['id' => $invoice->id->value, 'locale' => App::getLocale()]) }}"
-                            title="{{ __('invoices.actions.download') }}"
-                            class="text-fuchsia-600 hover:text-fuchsia-900">
-                            <i class="fas fa-download"></i>
-                        </a>
-
                         @if($invoice->status === InvoiceStatus::PENDING)
-                        <form method="POST" action="{{ route('frontend.invoices.set-status', ['invoice' => $invoice->id->value, 'status' => InvoiceStatus::PAID->value, 'locale' => App::getLocale()]) }}"
-                            class="inline">
-                            @csrf
-                            @method('PUT')
-                            <button type="submit" class="text-emerald-600 hover:text-emerald-800 pl-2 cursor-pointer"
-                                title="{{ __('invoices.actions.mark_as_paid') }}" aria-label="{{ __('invoices.actions.mark_as_paid') }}">
-                                <i class="fas fa-check-circle"></i>
-                            </button>
-                        </form>
+                            <form method="POST" action="{{ route('frontend.invoices.set-status', ['invoice' => $invoice->id->value, 'status' => InvoiceStatus::PAID->value, 'locale' => App::getLocale()]) }}"
+                                class="inline">
+                                @csrf
+                                @method('PUT')
+                                <x-row-action type="submit" icon="fa-check-circle" tone="emerald" :label="__('invoices.actions.mark_as_paid')" />
+                            </form>
                         @endif
                     </td>
                 </tr>

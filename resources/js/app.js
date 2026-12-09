@@ -4,7 +4,6 @@ import '@fortawesome/fontawesome-free/scss/regular.scss';
 import '@fortawesome/fontawesome-free/scss/solid.scss';
 import '@fortawesome/fontawesome-free/scss/v4-shims.scss';
 import Alpine from 'alpinejs';
-import focus from '@alpinejs/focus';
 import SlugGenerator from './slug-generator';
 import 'flowbite';
 
@@ -12,7 +11,6 @@ import 'flowbite';
 // This is to ensure that Alpine.js is only started when there is no Livewire component on the page
 // This is important because Livewire and Alpine.js can conflict with each other
 if (!window.Livewire) {
-    Alpine.plugin(focus);
     window.Alpine = Alpine;
     document.addEventListener('DOMContentLoaded', () => {
         Alpine.start();

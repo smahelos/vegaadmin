@@ -24,7 +24,6 @@ trait ArchivesBusinesses
     public function askArchive(int $id): void
     {
         $this->requireAllowed(ArchiveBusiness::class);
-        $this->clearMessages();
         $this->resetValidation();
         $this->newDefault = '';
         $this->archiving = $id;

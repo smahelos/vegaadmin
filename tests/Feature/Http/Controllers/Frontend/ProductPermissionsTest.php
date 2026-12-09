@@ -125,7 +125,7 @@ final class ProductPermissionsTest extends TestCase
         $product = $this->productOf($owner);
         $this->actingAs($owner, 'web');
         $editUrl = route('frontend.product.edit', ['locale' => 'cs', 'id' => $product->id]);
-        $archiveAction = 'archive(' . $product->id . ')';
+        $archiveAction = 'askArchive(' . $product->id . ')';
 
         $response = $this->callAction('index', $product);
         $response->assertDontSee($editUrl);

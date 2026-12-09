@@ -195,6 +195,29 @@ final class PartyListTest extends TestCase
     }
 
     #[Test]
+    public function a_message_disappears_when_the_list_changes(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $this->user->id]);
+        $archivedFactory = $contactFactory->archived();
+        $archived = $archivedFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('askArchive', $contact->id);
+        $component->call('archive');
+        $component->call('showArchived', true);
+        $component->assertSet('successMessage', null);
+
+        $component->call('restore', $archived->id);
+        $component->assertSet(
+            'successMessage',
+            __('contacts.messages.restored'),
+        );
+        $component->set('search', 'x');
+        $component->assertSet('successMessage', null);
+    }
+
+    #[Test]
     public function cancelling_the_archive_dialog_keeps_the_contact(): void
     {
         $contactFactory = Contact::factory();

@@ -17,11 +17,13 @@ use App\Livewire\Shared\Paginates;
 use App\Livewire\Shared\Sorts;
 use App\Livewire\Shared\ThrottlesCreation;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * The user's active or archived products with search and sorting; a row archives or restores its product.
+ * The user's active or archived products with search and sorting; a row archives its product after a confirmation
+ * dialog or restores it.
  */
 final class ProductList extends Component
 {
@@ -53,9 +55,20 @@ final class ProductList extends Component
     #[Url(as: 'direction')]
     public bool $orderAsc = false;
 
+    /** The product whose archiving waits in the dialog for the user's confirmation. */
+    #[Locked]
+    public ?int $archiving = null;
+
     public ?string $errorMessage = null;
 
     public ?string $successMessage = null;
+
+    /** A message belongs to the action that set it; the next request (a tab, search, page or sort) starts without. */
+    public function hydrate(): void
+    {
+        $this->errorMessage = null;
+        $this->successMessage = null;
+    }
 
     public function updatingSearch(): void
     {
@@ -74,24 +87,38 @@ final class ProductList extends Component
         $this->resetPage();
     }
 
-    public function archive(int $id): void
+    public function askArchive(int $id): void
     {
         $this->requireAllowed(ArchiveProduct::class);
+        $this->archiving = $id;
+    }
+
+    public function cancelArchive(): void
+    {
+        $this->requireAllowed(ArchiveProduct::class);
+        $this->archiving = null;
+    }
+
+    public function archive(): void
+    {
+        $this->requireAllowed(ArchiveProduct::class);
+        if ($this->archiving === null) {
+            return;
+        }
+
         $this->runUseCase(
             new ArchiveProduct(
                 $this->userId(),
-                ProductId::fromInt($id),
+                ProductId::fromInt($this->archiving),
             ),
         );
-        $this->errorMessage = null;
+        $this->archiving = null;
         $this->successMessage = __('products.messages.archived');
     }
 
     public function restore(int $id): void
     {
         $this->requireAllowed(RestoreProduct::class);
-        $this->successMessage = null;
-
         $this->errorMessage = $this->creationThrottled();
         if ($this->errorMessage !== null) {
             return;

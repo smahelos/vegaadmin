@@ -480,10 +480,20 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** the six sortable headers repeat the markup of `resources/views/components/sort-header.blade.php` by hand, with a clickable `div` instead of a button, so the keyboard cannot reach them. Found 2026-11-27.
 - **Fix:** render them with `x-sort-header`, as `resources/views/components/party/list.blade.php` does.
 
-### Confirmation dialogs
-- **Where:** `resources/views/components/dialog.blade.php`, `resources/views/livewire/product/product-list.blade.php`, `resources/views/livewire/invoice/issue-invoice-dialog.blade.php`, `resources/views/livewire/invoice/issue-corrective-document-dialog.blade.php`
-- **Problem:** `x-dialog` hides the page behind it from screen readers through `x-trap.inert`, which sets `aria-hidden` on its siblings; when the default business dialog stays open after a validation error, the Livewire re-render drops that attribute from the component's own content, so a screen reader can read the list behind the dialog (the keyboard stays trapped). The product list still confirms archiving with `wire:confirm` and copied button classes, and the two issue dialogs keep their own copy of the modal markup without a focus trap. Found by the Qodo review of PR #158 (2026-12-09).
-- **Fix:** `x-dialog` on the native `<dialog>` with `showModal()`, which makes the rest of the page inert in the browser, kept open across Livewire updates; then the product list on `x-archive-dialog` and `x-row-action` and the issue dialogs on `x-dialog` (decided 2026-12-09 for the branch after `ls-party-list-actions`), verified with the keyboard in a browser.
+### Classic forms confirm with the browser's confirm()
+- **Where:** `resources/views/frontend/invoices/show.blade.php` (deleting a draft), `resources/views/frontend/corrective-documents/show.blade.php` (deleting a draft), `resources/views/layouts/frontend.blade.php` (deleting the guest invoice), `resources/views/frontend/subscriptions/my-subscription.blade.php` (cancelling the subscription)
+- **Problem:** these POST forms ask through `onsubmit="return confirm(…)"`, an inline script whose browser dialog looks and behaves differently from the Livewire confirmations in `x-dialog` (`rules/frontend.md`). Found 2026-12-09 in branch `ls-confirmation-dialogs`.
+- **Fix:** decide between an Alpine version of the shared dialog for classic forms and moving these actions into Livewire components with `x-dialog`; then remove the inline `confirm()` calls, verified with the keyboard in a browser.
+
+### Dialogs lose the opener in Safari
+- **Where:** `resources/views/components/dialog.blade.php`
+- **Problem:** `x-dialog` returns the focus to `document.activeElement` of the moment it opened. Safari does not focus a button clicked with the mouse, so the dialog remembers `<body>`; after Cancel or a backdrop click the focus stays on the page, because the status message it falls back to exists only after an action. The keyboard, Chrome and Firefox are not affected. Found by the Qodo review of PR #161 (2026-12-09); the dialogs have never been tried in Safari.
+- **Fix:** verify in Safari first; then take the opener from the control that opened the dialog, not from the focus, and keep the status message as the fallback for a removed row.
+
+### Issue dialogs copy the input class list
+- **Where:** `resources/views/livewire/invoice/issue-invoice-dialog.blade.php`, `resources/views/livewire/invoice/issue-corrective-document-dialog.blade.php`, `resources/views/components/form/input.blade.php`
+- **Problem:** the number and date fields of both dialogs repeat the label, input and error markup with its class list by hand instead of a component (`rules/frontend.md`, Styling). `x-form.input` does not fit as it is: it always binds with `wire:model.blur`, while the dialogs bind with `wire:model` and `wire:model.live`. Found 2026-12-09 in branch `ls-confirmation-dialogs`.
+- **Fix:** let `x-form.input` take the binding modifier and render the dialog fields with it, checked on the forms that already use it.
 
 ### Invoice forms
 - **Where:** `resources/views/frontend/invoices/create.blade.php` (guest and signed-in user) and `resources/views/frontend/invoices/edit.blade.php`; `InvoiceFormFields` (`app/Infrastructure/Forms/Invoice/`), `InvoiceCreateFieldSetFactory`, `FieldDTO`, `FieldSetDTO` and `FieldType` (`app/Application/Shared/Form`, used only by these forms), `InvoiceFormDTO::$fields`, `InvoiceCreateFieldSetFactoryTest`, `InvoiceFormFieldsFeatureTest`
@@ -504,9 +514,9 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Fix:** per `rules/frontend.md`. The business/contact branch uses the shared Livewire party picker and removes the old client/supplier prefill scripts, endpoints, dead selectors and model fallbacks from invoice forms. The invoice forms are the item "Invoice forms". Dashboard scripts still expose globals and initialize from Blade; move them to modules or Alpine and pass translated data through components.
 
 ### Alpine is bundled next to Livewire's own
-- **Where:** `resources/js/app.js`, `package.json` (`alpinejs`, `@alpinejs/focus`), `@livewireScripts` in `resources/views/layouts/app.blade.php` and `resources/views/layouts/frontend.blade.php`
-- **Problem:** both layouts load Livewire's script, which brings its own Alpine, on every page; `resources/js/app.js` bundles a second Alpine with the focus plugin and starts it only when `window.Livewire` is missing, which depends on the order the two scripts run. Every page downloads Alpine twice. Found 2026-10-21, still so on 2026-11-18.
-- **Fix:** `@livewireScriptConfig` in the layouts and Alpine taken from Livewire's ESM build in `resources/js/app.js`, then `alpinejs` and `@alpinejs/focus` removed from `package.json`; check the pages without a Livewire component.
+- **Where:** `resources/js/app.js`, `package.json` (`alpinejs`), `@livewireScripts` in `resources/views/layouts/app.blade.php` and `resources/views/layouts/frontend.blade.php`
+- **Problem:** both layouts load Livewire's script, which brings its own Alpine, on every page; `resources/js/app.js` bundles a second Alpine and starts it only when `window.Livewire` is missing, which depends on the order the two scripts run. Every page downloads Alpine twice. Found 2026-10-21, still so on 2026-11-18.
+- **Fix:** `@livewireScriptConfig` in the layouts and Alpine taken from Livewire's ESM build in `resources/js/app.js`, then `alpinejs` removed from `package.json`; check the pages without a Livewire component.
 
 ### Error pages are Laravel's defaults
 - **Where:** resources/views/errors/ does not exist; Backpack ships its own error views in `vendor/backpack/crud/src/resources/views/ui/errors/`
