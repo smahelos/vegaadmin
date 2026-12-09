@@ -4,8 +4,7 @@
 ])
 
 {{-- Confirms archiving through the component's archive and cancelArchive actions; the slot adds what archiving needs --}}
-<x-dialog :title="$label" close="cancelArchive">
-    <p class="text-sm text-gray-600 dark:text-gray-400 whitespace-normal">{{ $message }}</p>
+<x-dialog :title="$label" :description="$message" close="cancelArchive">
     {{ $slot }}
     <div class="flex justify-end gap-3 pt-2">
         <button type="button" wire:click="cancelArchive"
