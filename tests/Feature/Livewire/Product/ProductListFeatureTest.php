@@ -188,6 +188,27 @@ class ProductListFeatureTest extends TestCase
     }
 
     #[Test]
+    public function a_message_disappears_when_the_list_changes(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $productFactory = Product::factory();
+        $productFactory = $productFactory->count(12);
+        $products = $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('askArchive', $products[0]->id);
+        $component->call('archive');
+        $component->call('gotoPage', 2);
+        $component->assertSet('successMessage', null);
+
+        $component->call('askArchive', $products[1]->id);
+        $component->call('archive');
+        $component->call('showArchived', true);
+        $component->assertSet('successMessage', null);
+    }
+
+    #[Test]
     public function cancelling_the_archive_dialog_keeps_the_product(): void
     {
         $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);

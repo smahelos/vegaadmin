@@ -63,6 +63,13 @@ final class ProductList extends Component
 
     public ?string $successMessage = null;
 
+    /** A message belongs to the action that set it; the next request (a tab, search, page or sort) starts without. */
+    public function hydrate(): void
+    {
+        $this->errorMessage = null;
+        $this->successMessage = null;
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -83,8 +90,6 @@ final class ProductList extends Component
     public function askArchive(int $id): void
     {
         $this->requireAllowed(ArchiveProduct::class);
-        $this->errorMessage = null;
-        $this->successMessage = null;
         $this->archiving = $id;
     }
 
@@ -114,8 +119,6 @@ final class ProductList extends Component
     public function restore(int $id): void
     {
         $this->requireAllowed(RestoreProduct::class);
-        $this->successMessage = null;
-
         $this->errorMessage = $this->creationThrottled();
         if ($this->errorMessage !== null) {
             return;

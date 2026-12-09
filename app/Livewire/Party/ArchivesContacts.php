@@ -18,7 +18,6 @@ trait ArchivesContacts
     public function askArchive(int $id): void
     {
         $this->requireAllowed(ArchiveContact::class);
-        $this->clearMessages();
         $this->archiving = $id;
     }
 

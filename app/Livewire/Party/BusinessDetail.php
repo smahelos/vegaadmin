@@ -50,7 +50,6 @@ final class BusinessDetail extends Component
     public function makeDefault(): void
     {
         $this->requireAllowed(SetDefaultBusiness::class);
-        $this->clearMessages();
 
         try {
             $this->runUseCase(
