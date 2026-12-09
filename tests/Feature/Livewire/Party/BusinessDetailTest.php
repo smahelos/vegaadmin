@@ -77,6 +77,22 @@ final class BusinessDetailTest extends TestCase
     }
 
     #[Test]
+    public function a_new_default_the_select_never_offers_asks_for_a_choice(): void
+    {
+        $default = $this->business();
+        $this->business();
+        $this->makeDefault($default);
+
+        $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive');
+        $detail->set('newDefault', 'abc');
+        $detail->call('archive');
+
+        $detail->assertHasErrors('newDefault');
+        $this->assertNull($default->fresh()?->archived_at);
+    }
+
+    #[Test]
     public function archives_the_shown_business_whatever_id_the_call_names(): void
     {
         $shown = $this->business();

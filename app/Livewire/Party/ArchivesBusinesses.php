@@ -43,7 +43,13 @@ trait ArchivesBusinesses
             return;
         }
 
-        $newDefault = $this->newDefault === '' ? null : BusinessId::fromInt((int) $this->newDefault);
+        // A value the select never offers counts as no choice; the handler then asks for one while others stay active.
+        $newDefaultId = filter_var(
+            $this->newDefault,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]],
+        );
+        $newDefault = $newDefaultId === false ? null : BusinessId::fromInt($newDefaultId);
 
         try {
             $this->runUseCase(
