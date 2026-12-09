@@ -504,9 +504,9 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Fix:** per `rules/frontend.md`. The business/contact branch uses the shared Livewire party picker and removes the old client/supplier prefill scripts, endpoints, dead selectors and model fallbacks from invoice forms. The invoice forms are the item "Invoice forms". Dashboard scripts still expose globals and initialize from Blade; move them to modules or Alpine and pass translated data through components.
 
 ### Alpine is bundled next to Livewire's own
-- **Where:** `resources/js/app.js`, `package.json` (`alpinejs`, `@alpinejs/focus`), `@livewireScripts` in `resources/views/layouts/app.blade.php` and `resources/views/layouts/frontend.blade.php`
-- **Problem:** both layouts load Livewire's script, which brings its own Alpine, on every page; `resources/js/app.js` bundles a second Alpine with the focus plugin and starts it only when `window.Livewire` is missing, which depends on the order the two scripts run. Every page downloads Alpine twice. Found 2026-10-21, still so on 2026-11-18.
-- **Fix:** `@livewireScriptConfig` in the layouts and Alpine taken from Livewire's ESM build in `resources/js/app.js`, then `alpinejs` and `@alpinejs/focus` removed from `package.json`; check the pages without a Livewire component.
+- **Where:** `resources/js/app.js`, `package.json` (`alpinejs`), `@livewireScripts` in `resources/views/layouts/app.blade.php` and `resources/views/layouts/frontend.blade.php`
+- **Problem:** both layouts load Livewire's script, which brings its own Alpine, on every page; `resources/js/app.js` bundles a second Alpine and starts it only when `window.Livewire` is missing, which depends on the order the two scripts run. Every page downloads Alpine twice. Found 2026-10-21, still so on 2026-11-18.
+- **Fix:** `@livewireScriptConfig` in the layouts and Alpine taken from Livewire's ESM build in `resources/js/app.js`, then `alpinejs` removed from `package.json`; check the pages without a Livewire component.
 
 ### Error pages are Laravel's defaults
 - **Where:** resources/views/errors/ does not exist; Backpack ships its own error views in `vendor/backpack/crud/src/resources/views/ui/errors/`
