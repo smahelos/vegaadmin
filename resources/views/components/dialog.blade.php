@@ -5,28 +5,43 @@
 ])
 
 {{-- A modal dialog of a Livewire component, rendered while the component keeps it open; $close is the closing action.
-     The panel holds the focus while open and returns it to the opening button when the component removes the dialog.
-     When the action removed that button too (an archived row), the focus moves to the component's status message --}}
-<div x-data="{
+     showModal() makes the rest of the page inert and holds the focus; wire:ignore.self keeps it open across updates.
+     A button disabled while its request runs drops the focus to the page; the dialog gives it back afterwards.
+     When the component removes the dialog, the focus returns to the opening button, or to the component's status
+     message when the action removed that button too (an archived row) --}}
+<dialog wire:ignore.self x-data="{
         opener: document.activeElement,
         component: $el.closest('[wire\\:id]'),
+        init() {
+            this.$el.showModal();
+            this.unhook = this.$wire.$hook('commit', ({ succeed }) => {
+                const focused = document.activeElement;
+                succeed(() => setTimeout(() => {
+                    if (document.activeElement === document.body && this.$el.contains(focused)) {
+                        focused.focus();
+                    }
+                }));
+            });
+        },
         destroy() {
+            this.unhook();
             setTimeout(() => {
-                if (!this.opener.isConnected) {
+                if (this.opener.isConnected) {
+                    this.opener.focus();
+                } else {
                     this.component?.querySelector('[role=status]')?.focus();
                 }
             });
         },
-    }" x-on:keydown.escape.window="$wire.call(@js($close))" class="fixed inset-0 z-50 overflow-y-auto" role="dialog"
-    aria-modal="true" aria-labelledby="dialog-title" @if ($description !== null) aria-describedby="dialog-description" @endif>
-    <div class="flex items-center justify-center min-h-screen p-4">
-        <div class="fixed inset-0 bg-black/50" wire:click="{{ $close }}" aria-hidden="true"></div>
-        <div x-trap.inert.noscroll="true" class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-lg p-6 space-y-4 text-left">
-            <h3 id="dialog-title" class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
-            @if ($description !== null)
-                <p id="dialog-description" class="text-sm text-gray-600 dark:text-gray-400 whitespace-normal">{{ $description }}</p>
-            @endif
-            {{ $slot }}
-        </div>
+    }" x-id="['dialog-title', 'dialog-description']"
+    x-on:cancel.prevent="$wire.call(@js($close))" x-on:click.self="$wire.call(@js($close))"
+    :aria-labelledby="$id('dialog-title')" @if ($description !== null) :aria-describedby="$id('dialog-description')" @endif
+    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg bg-white dark:bg-gray-800 shadow-xl text-left backdrop:bg-black/50">
+    <div class="p-6 space-y-4">
+        <h3 :id="$id('dialog-title')" class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
+        @if ($description !== null)
+            <p :id="$id('dialog-description')" class="text-sm text-gray-600 dark:text-gray-400 whitespace-normal">{{ $description }}</p>
+        @endif
+        {{ $slot }}
     </div>
-</div>
+</dialog>
