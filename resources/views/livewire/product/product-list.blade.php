@@ -70,32 +70,22 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden md:table-cell">{{ $product->category['name'] ?? '—' }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden lg:table-cell">{{ count($product->invoices) }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <!-- View button -->
-                        <a href="{{ route('frontend.product.show', ['id' => $product->id, 'locale' => App::getLocale()]) }}"
-                            title="{{ __('products.actions.view') }}" class="text-indigo-500 hover:text-[#490BF4] mr-3">
-                            <i class="fas fa-eye"></i>
-                        </a>
-                        <!-- Edit button -->
+                        <x-row-action icon="fa-eye" tone="indigo" :label="__('products.actions.view')"
+                            :href="route('frontend.product.show', ['id' => $product->id, 'locale' => App::getLocale()])" />
                         @allowed(UpdateProduct::class)
-                        <a href="{{ route('frontend.product.edit', ['id' => $product->id, 'locale' => App::getLocale()]) }}"
-                            title="{{ __('products.actions.edit') }}" class="text-yellow-600 hover:text-yellow-900 mr-3">
-                            <i class="fas fa-pencil-alt"></i>
-                        </a>
+                            <x-row-action icon="fa-pencil-alt" tone="yellow" :label="__('products.actions.edit')"
+                                :href="route('frontend.product.edit', ['id' => $product->id, 'locale' => App::getLocale()])" />
                         @endallowed
                         @if ($product->isArchived())
-                        @allowed(RestoreProduct::class)
-                        <button type="button" wire:click="restore({{ $product->id }})" title="{{ __('products.actions.restore') }}" aria-label="{{ __('products.actions.restore') }}"
-                            class="text-emerald-600 hover:text-emerald-900 hover:cursor-pointer">
-                            <i class="fas fa-undo"></i>
-                        </button>
-                        @endallowed
+                            @allowed(RestoreProduct::class)
+                                <x-row-action icon="fa-undo" tone="emerald" :label="__('products.actions.restore')"
+                                    wire:click="restore({{ $product->id }})" />
+                            @endallowed
                         @else
-                        @allowed(ArchiveProduct::class)
-                        <button type="button" wire:click="archive({{ $product->id }})" wire:confirm="{{ __('products.messages.confirm_archive') }}"
-                            title="{{ __('products.actions.archive') }}" aria-label="{{ __('products.actions.archive') }}" class="text-orange-600 hover:text-orange-900 hover:cursor-pointer">
-                            <i class="fas fa-archive"></i>
-                        </button>
-                        @endallowed
+                            @allowed(ArchiveProduct::class)
+                                <x-row-action icon="fa-archive" tone="orange" :label="__('products.actions.archive')"
+                                    wire:click="askArchive({{ $product->id }})" />
+                            @endallowed
                         @endif
                     </td>
                 </tr>
@@ -128,4 +118,7 @@
     </div>
     @endif
 </x-form.card>
+@if ($archiving !== null)
+    <x-archive-dialog :label="__('products.actions.archive')" :message="__('products.messages.confirm_archive')" />
+@endif
 </div>

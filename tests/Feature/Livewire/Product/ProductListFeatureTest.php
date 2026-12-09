@@ -8,6 +8,7 @@ use App\Livewire\Product\ProductList;
 use App\Models\Product;
 use App\Models\RoleLimit;
 use App\Models\User;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
@@ -173,7 +174,8 @@ class ProductListFeatureTest extends TestCase
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
-        $component->call('archive', $product->id);
+        $component->call('askArchive', $product->id);
+        $component->call('archive');
 
         $component->assertSet(
             'successMessage',
@@ -183,6 +185,41 @@ class ProductListFeatureTest extends TestCase
         $this->assertNotNull($product->archived_at);
         $products = $component->viewData('products');
         $this->assertSame(0, $products->total());
+    }
+
+    #[Test]
+    public function cancelling_the_archive_dialog_keeps_the_product(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $productFactory = Product::factory();
+        $product = $productFactory->create(['user_id' => $this->user->id]);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+        $component->call('askArchive', $product->id);
+        $component->assertSee(
+            __('products.messages.confirm_archive'),
+        );
+        $component->call('cancelArchive');
+
+        $component->assertSet('archiving', null);
+        $component->assertDontSee(
+            __('products.messages.confirm_archive'),
+        );
+        $product->refresh();
+        $this->assertNull($product->archived_at);
+    }
+
+    #[Test]
+    public function the_client_cannot_choose_the_product_the_dialog_archives(): void
+    {
+        $this->user->givePermissionTo(Permission::PRODUCT_ARCHIVE);
+        $this->actingAs($this->user);
+
+        $component = Livewire::test(ProductList::class);
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+        $component->set('archiving', 1);
     }
 
     #[Test]
@@ -198,7 +235,8 @@ class ProductListFeatureTest extends TestCase
         $component->call('gotoPage', 2);
         $products = $component->viewData('products');
         $lastRow = $products->items()[0];
-        $component->call('archive', $lastRow->id);
+        $component->call('askArchive', $lastRow->id);
+        $component->call('archive');
 
         $component->assertSet('paginators.page', 1);
         $products = $component->viewData('products');
@@ -219,7 +257,8 @@ class ProductListFeatureTest extends TestCase
 
         $component = Livewire::test(ProductList::class);
         $component->assertSee('2 / 2');
-        $component->call('archive', $products[0]->id);
+        $component->call('askArchive', $products[0]->id);
+        $component->call('archive');
 
         $component->assertSee('1 / 2');
     }
@@ -279,7 +318,7 @@ class ProductListFeatureTest extends TestCase
         $this->actingAs($this->user);
 
         $component = Livewire::test(ProductList::class);
-        $component->call('archive', $product->id);
+        $component->call('askArchive', $product->id);
 
         $component->assertForbidden();
         $product->refresh();
@@ -297,7 +336,8 @@ class ProductListFeatureTest extends TestCase
         $component = Livewire::test(ProductList::class);
 
         try {
-            $component->call('archive', $product->id);
+            $component->call('askArchive', $product->id);
+            $component->call('archive');
             $this->fail('Another user\'s product was archived');
         } catch (ProductNotFoundException) {
             $product->refresh();
