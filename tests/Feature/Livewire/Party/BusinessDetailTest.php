@@ -37,15 +37,77 @@ final class BusinessDetailTest extends TestCase
         $this->makeDefault($default);
 
         $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive');
+        $detail->assertSee(
+            __('businesses.messages.choose_new_default'),
+        );
         $detail->call('archive');
-        $detail->assertSet('choosingNewDefault', true);
+        $detail->assertHasErrors('newDefault');
         $this->assertNull($default->fresh()?->archived_at);
 
         $detail->set('newDefault', (string) $other->id);
         $detail->call('archive');
-        $detail->assertSet('choosingNewDefault', false);
+        $detail->assertSet('archiving', null);
         $this->assertNotNull($default->fresh()?->archived_at);
         $this->assertSame($other->id, $this->user->fresh()?->default_business_id);
+    }
+
+    #[Test]
+    public function a_new_default_archived_meanwhile_is_reported_and_dropped(): void
+    {
+        $default = $this->business();
+        $other = $this->business();
+        $this->makeDefault($default);
+
+        $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive');
+        $detail->call('archive');
+        $detail->set('newDefault', (string) $other->id);
+        $other->forceFill(['archived_at' => now()]);
+        $other->save();
+        $detail->call('archive');
+        $detail->assertSee(
+            __('businesses.messages.new_default_archived'),
+        );
+        $detail->assertDontSee(
+            __('businesses.messages.default_required'),
+        );
+        $detail->assertSet('newDefault', '');
+        $this->assertNull($default->fresh()?->archived_at);
+
+        $detail->call('archive');
+        $this->assertNotNull($default->fresh()?->archived_at);
+        $this->assertNull($this->user->fresh()?->default_business_id);
+    }
+
+    #[Test]
+    public function a_new_default_the_select_never_offers_asks_for_a_choice(): void
+    {
+        $default = $this->business();
+        $this->business();
+        $this->makeDefault($default);
+
+        $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive');
+        $detail->set('newDefault', 'abc');
+        $detail->call('archive');
+
+        $detail->assertHasErrors('newDefault');
+        $this->assertNull($default->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function archives_the_shown_business_whatever_id_the_call_names(): void
+    {
+        $shown = $this->business();
+        $other = $this->business();
+
+        $component = Livewire::test(BusinessDetail::class, ['businessId' => $shown->id]);
+        $component->call('askArchive', $other->id);
+        $component->call('archive');
+
+        $this->assertNotNull($shown->fresh()?->archived_at);
+        $this->assertNull($other->fresh()?->archived_at);
     }
 
     #[Test]
@@ -55,6 +117,10 @@ final class BusinessDetailTest extends TestCase
         $this->makeDefault($only);
 
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $only->id]);
+        $component->call('askArchive');
+        $component->assertDontSee(
+            __('businesses.messages.choose_new_default'),
+        );
         $component->call('archive');
 
         $this->assertNotNull($only->fresh()?->archived_at);
@@ -119,7 +185,7 @@ final class BusinessDetailTest extends TestCase
         $this->user->givePermissionTo(Permission::BUSINESS_VIEW);
 
         $component = Livewire::test(BusinessDetail::class, ['businessId' => $business->id]);
-        $component->call('archive');
+        $component->call('askArchive');
         $component->assertForbidden();
 
         $this->assertNull($business->fresh()?->archived_at);

@@ -1,6 +1,6 @@
 @use('App\Application\Party\Commands\UpdateBankAccount')
 <div>
-    <x-detail.card class="mb-20" :title="__('parties.bank_accounts.entity.plural')">
+    <x-detail.card class="mb-8" :title="__('parties.bank_accounts.entity.plural')">
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
 
         @if ($accounts === [])
@@ -57,7 +57,7 @@
                                     {{ __('parties.actions.archive') }}
                                 </button>
                                 <button type="button" wire:click="cancel"
-                                    class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-sm text-gray-700 dark:text-gray-200 text-sm font-medium">
+                                    class="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-sm text-gray-700 dark:text-gray-200 text-sm font-medium cursor-pointer">
                                     {{ __('general.actions.cancel') }}
                                 </button>
                             </div>
@@ -79,7 +79,7 @@
                             {{ __('general.actions.save') }}
                         </button>
                         <button type="button" wire:click="cancel"
-                            class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-sm text-gray-700 dark:text-gray-200 text-sm font-medium">
+                            class="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-sm text-gray-700 dark:text-gray-200 text-sm font-medium cursor-pointer">
                             {{ __('general.actions.cancel') }}
                         </button>
                     </div>

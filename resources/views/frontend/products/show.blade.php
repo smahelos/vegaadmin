@@ -27,12 +27,12 @@
 </div>
 
 <!-- Main product information -->
-<div class="mb-6">
+<div>
     <div class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 md:gap-8">
             <!-- Left column: Basic information -->
             <div
-                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-20 dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
+                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-8 dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
                 <div class="border-b border-gray-200 dark:border-gray-700 mb-4 pb-2 flex justify-between items-center">
                     <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{
                         __('products.sections.basic_info') }}</h2>
@@ -108,7 +108,7 @@
 
             <!-- Right column: Additional information -->
             <div
-                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-20 dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
+                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-8 dark:shadow-gray-900/30 dark:bg-gray-800 p-6">
                 <div class="border-b border-gray-200 dark:border-gray-700 mb-4 pb-2 flex justify-between items-center">
                     <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{
                         __('products.sections.detail_info') }}</h2>

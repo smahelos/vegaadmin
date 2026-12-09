@@ -39,7 +39,7 @@ These are the principal regression locations for PRD A01–A29. A row identifies
 | A11 account validation and archive | `tests/Unit/Domain/Payment/ValueObjects/BankAccountTest.php` (including checksum-valid malformed local and foreign IBANs), `Livewire/Party/BankAccountsTest`, `Application/Party/BankAccountUseCasesTest` |
 | A12 issued-document roles and print | `Domain/Invoice/Services/InvoicePrintDataBuilderTest`, `Domain/Invoice/Services/InvoicePdfSnapshotTest`, `Domain/Invoice/Services/InvoicePdfServiceFeatureTest` |
 | A13 expense roles, optional own-business address and external account | `Http/Controllers/Admin/ExpenseCrudControllerTest`, `Http/Controllers/Admin/DocumentSupplierLogoTest` |
-| A14 archive, selections and history | `Application/Party/ContactUseCasesTest`, `Http/Controllers/Admin/AdminDocumentSnapshotsTest`, `Infrastructure/Persistence/Eloquent/Analytics/Repositories/CustomerRevenueTest` |
+| A14 archive, selections and history | `Application/Party/ContactUseCasesTest`, `Livewire/Party/PartyListTest`, `Http/Controllers/Admin/AdminDocumentSnapshotsTest`, `Infrastructure/Persistence/Eloquent/Analytics/Repositories/CustomerRevenueTest` |
 | A15 default and last business | `Http/Controllers/Admin/BusinessCrudControllerTest`, `Application/Party/BusinessUseCasesTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
 | A16 capacity, restoration and serialization | `Application/Party/ContactUseCasesTest`, `Domain/Party/Services/CapacityLimitTest`, `Http/Controllers/Api/PartyCapacityTest` |
 | A17 downgrade without erasure | `Application/Party/BusinessUseCasesTest`, `Application/Party/ContactUseCasesTest` |

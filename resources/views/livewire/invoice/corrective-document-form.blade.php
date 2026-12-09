@@ -22,7 +22,7 @@
                 <p class="mt-3 text-sm text-green-600">{{ __('corrective_documents.messages.business_reloaded') }}</p>
                 @else
                 <button type="button" wire:click="reloadBusinessData"
-                    class="mt-3 px-4 py-2 text-sm border border-gray-300 dark:border-gray-500 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                    class="mt-3 px-4 py-2 text-sm border border-gray-300 dark:border-gray-500 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">
                     {{ __('corrective_documents.actions.reload_business') }}
                 </button>
                 <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ __('corrective_documents.hints.reload_business') }}</p>
@@ -156,7 +156,7 @@
                 @endforeach
             </div>
             <button type="button" wire:click="addLine"
-                class="mt-4 px-4 py-2 text-sm border border-gray-300 dark:border-gray-500 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                class="mt-4 px-4 py-2 text-sm border border-gray-300 dark:border-gray-500 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">
                 <i class="fas fa-plus mr-1"></i>{{ __('corrective_documents.actions.add_line') }}
             </button>
 

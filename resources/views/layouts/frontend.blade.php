@@ -33,7 +33,7 @@
 </head>
 
 <body class="font-sans antialiased bg-[#F5F6FF] dark:bg-gray-900">
-    <div class="min-h-screen">
+    <div class="min-h-screen mb-20">
         @include('layouts.navigation')
 
         <!-- Page Content -->

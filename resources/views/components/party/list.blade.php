@@ -1,7 +1,11 @@
 @props([
     'parties',
     'showRoute',
+    'editRoute',
     'routeKey',
+    'updateUseCase',
+    'archiveUseCase',
+    'restoreUseCase',
     'search',
     'archived',
     'orderBy',
@@ -52,6 +56,7 @@
                         <x-sort-header key="company_number" :label="__('parties.fields.company_number')" :order-by="$orderBy" :order-asc="$orderAsc" />
                         <x-sort-header key="email" :label="__('parties.fields.email')" :order-by="$orderBy" :order-asc="$orderAsc" class="hidden md:table-cell" />
                         <x-sort-header key="city" :label="__('parties.fields.city')" :order-by="$orderBy" :order-asc="$orderAsc" class="hidden md:table-cell" />
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-bold text-green-600 uppercase tracking-wider">{{ __('general.actions.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -67,6 +72,25 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ $party->profile->registrationNumber?->number ?? '—' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden md:table-cell">{{ $party->profile->email ?? '—' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden md:table-cell">{{ $party->profile->address?->city ?? '—' }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <x-row-action icon="fa-eye" tone="indigo" :label="__('general.actions.view')"
+                                    :href="route($showRoute, ['locale' => App::getLocale(), $routeKey => $party->id->value])" />
+                                @allowed($updateUseCase)
+                                    <x-row-action icon="fa-pencil-alt" tone="yellow" :label="__('general.actions.edit')"
+                                        :href="route($editRoute, ['locale' => App::getLocale(), $routeKey => $party->id->value])" />
+                                @endallowed
+                                @if ($party->isArchived())
+                                    @allowed($restoreUseCase)
+                                        <x-row-action icon="fa-undo" tone="emerald" :label="__('parties.actions.restore')"
+                                            wire:click="restore({{ $party->id->value }})" />
+                                    @endallowed
+                                @else
+                                    @allowed($archiveUseCase)
+                                        <x-row-action icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
+                                            wire:click="askArchive({{ $party->id->value }})" />
+                                    @endallowed
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

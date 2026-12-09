@@ -26,7 +26,7 @@
             @else
                 @allowed(ArchiveContact::class)
                     <x-icon-button icon="fa-archive" tone="orange" :label="__('parties.actions.archive')"
-                        wire:click="archive" wire:confirm="{{ __('contacts.messages.confirm_archive') }}" />
+                        wire:click="askArchive" />
                 @endallowed
             @endif
         </div>
@@ -46,6 +46,10 @@
             <x-party.billing-profile :profile="$contact->profile" :countries="$countries" />
         </x-detail.card>
     </div>
+
+    @if ($archiving !== null)
+        <x-archive-dialog :label="__('parties.actions.archive')" :message="__('contacts.messages.confirm_archive')" />
+    @endif
 
     @allowed(ListBankAccounts::class)
         <livewire:party.bank-accounts owner-type="contact" :owner-id="$contact->id->value" />

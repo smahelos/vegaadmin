@@ -376,16 +376,16 @@ $sectionEndFields = ['language', 'currency'];
         </div>
     </div>
 
-    <div class="flex flex-wrap justify-between gap-4 mb-20 md:mb-10">
+    <div class="flex flex-wrap justify-between gap-4 mb-8">
         <div class="flex flex-wrap gap-4">
             <a href="{{ route('frontend.invoices', ['locale' => App::getLocale()]) }}"
-                class="inline-flex justify-center px-6 py-4 md:px-12 md:py-6 border border-white dark:border-gray-700 shadow-xl shadow-indigo-600/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white hover:text-gray-200 dark:hover:text-white bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                class="inline-flex justify-center px-6 py-4 md:px-12 md:py-6 border border-white dark:border-gray-700 shadow-xl shadow-indigo-600/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white dark:hover:text-white bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
                 {{ __('invoices.actions.cancel') }}
             </a>
 
             <!-- Template Settings Button -->
             <button type="button"
-                class="template-settings-btn inline-flex items-center px-4 py-4 md:px-6 md:py-6 border border-gray-300 dark:border-gray-600 shadow-xl shadow-gray-400/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white hover:text-gray-600 dark:hover:text-white bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors duration-200 cursor-pointer">
+                class="template-settings-btn inline-flex items-center px-4 py-4 md:px-6 md:py-6 border border-gray-300 dark:border-gray-600 shadow-xl shadow-gray-400/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white dark:hover:text-white bg-white dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors duration-200 cursor-pointer">
                 <i class="fas fa-cog mr-2"></i>
                 <span class="mr-2">{{ __('invoices.labels.template_settings') }}:</span>
                 <span class="template-name">{{ __('invoices.templates.' . $invoice->template->value) }}</span>
@@ -559,11 +559,11 @@ $sectionEndFields = ['language', 'currency'];
 
             <div class="flex justify-end mt-6 space-x-3">
                 <button type="button"
-                    class="template-modal-close px-4 py-2 text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-500 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    class="template-modal-close px-4 py-2 text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-500 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                     {{ __('general.actions.cancel') }}
                 </button>
                 <button type="button" id="confirm-template-selection"
-                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                     disabled>
                     {{ __('general.actions.confirm') }}
                 </button>

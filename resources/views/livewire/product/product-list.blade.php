@@ -8,7 +8,7 @@
 <div class="mb-6">
     <x-entity-usage :entity="LimitedEntity::PRODUCT" />
 </div>
-<x-form.card class="mb-20">
+<x-form.card class="mb-8">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
         <div class="flex gap-2">
             <button type="button" wire:click="showArchived(false)"

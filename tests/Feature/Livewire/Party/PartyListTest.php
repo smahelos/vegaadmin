@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Livewire\Party;
 
+use App\Domain\Party\Exceptions\ContactNotFoundException;
+use App\Domain\User\Enums\LimitedEntity;
+use App\Domain\User\Enums\Permission;
 use App\Livewire\Party\BusinessList;
 use App\Livewire\Party\ContactList;
 use App\Models\Business;
@@ -16,8 +19,8 @@ use Tests\Support\BuildsParties;
 use Tests\TestCase;
 
 /**
- * BusinessList and ContactList share ListsParties: the contact list stands for both, the business list adds the
- * default mark.
+ * BusinessList and ContactList share ListsParties and ArchivesParties: the contact list stands for both, the business
+ * list adds the default mark and the choice of a new default.
  */
 final class PartyListTest extends TestCase
 {
@@ -156,5 +159,182 @@ final class PartyListTest extends TestCase
             'contacts',
             fn ($contacts): bool => $contacts->currentPage() === 1 && $contacts->total() === 1,
         );
+    }
+
+    #[Test]
+    public function archiving_a_row_moves_the_contact_to_the_archive_and_updates_the_usage(): void
+    {
+        $this->limitFrontendUser(LimitedEntity::CONTACT, 2);
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $this->user->id, 'name' => 'Leaving Soon']);
+        $contactFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->assertSee('2 / 2');
+        $component->assertSee(
+            'aria-label="' . __('parties.actions.archive') . '"',
+            false,
+        );
+        $component->call('askArchive', $contact->id);
+        $component->assertSee(
+            __('contacts.messages.confirm_archive'),
+        );
+        $this->assertNull($contact->fresh()?->archived_at);
+        $component->call('archive');
+        $component->assertDontSee(
+            __('contacts.messages.confirm_archive'),
+        );
+        $component->assertSet(
+            'successMessage',
+            __('contacts.messages.archived'),
+        );
+        $component->assertSee('1 / 2');
+        $component->assertDontSee('Leaving Soon');
+
+        $this->assertNotNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function cancelling_the_archive_dialog_keeps_the_contact(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('askArchive', $contact->id);
+        $component->call('cancelArchive');
+        $component->assertSet('archiving', null);
+        $component->assertDontSee(
+            __('contacts.messages.confirm_archive'),
+        );
+        $component->call('archive');
+
+        $this->assertNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function restoring_a_row_brings_the_contact_back_within_the_limit(): void
+    {
+        $this->limitFrontendUser(LimitedEntity::CONTACT, 1);
+        $contactFactory = Contact::factory();
+        $archivedFactory = $contactFactory->archived();
+        $contact = $archivedFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('showArchived', true);
+        $component->call('restore', $contact->id);
+        $component->assertSet(
+            'successMessage',
+            __('contacts.messages.restored'),
+        );
+
+        $this->assertNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function restoring_a_row_over_the_limit_is_refused(): void
+    {
+        $this->limitFrontendUser(LimitedEntity::CONTACT, 1);
+        $contactFactory = Contact::factory();
+        $contactFactory->create(['user_id' => $this->user->id]);
+        $archivedFactory = $contactFactory->archived();
+        $contact = $archivedFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('restore', $contact->id);
+        $component->assertSet(
+            'limitMessage',
+            __('contacts.messages.limit_exceeded', ['limit' => 1]),
+        );
+
+        $this->assertNotNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function archiving_the_only_row_of_the_last_page_shows_the_previous_page(): void
+    {
+        $contactFactory = Contact::factory();
+        $contactFactory = $contactFactory->count(11);
+        $contactFactory->create(['user_id' => $this->user->id]);
+
+        $component = Livewire::test(ContactList::class);
+        $component->call('gotoPage', 2);
+        $contacts = $component->viewData('contacts');
+        $lastRow = $contacts->items()[0];
+        $component->call('askArchive', $lastRow->id->value);
+        $component->call('archive');
+
+        $component->assertSet('paginators.page', 1);
+        $contacts = $component->viewData('contacts');
+        $this->assertCount(10, $contacts->items());
+    }
+
+    #[Test]
+    public function archiving_the_default_business_from_its_row_asks_for_a_new_default(): void
+    {
+        $businessFactory = Business::factory();
+        $default = $businessFactory->create(['user_id' => $this->user->id]);
+        $other = $businessFactory->create(['user_id' => $this->user->id, 'name' => 'Next Default']);
+        $this->user->forceFill(['default_business_id' => $default->id]);
+        $this->user->save();
+
+        $component = Livewire::test(BusinessList::class);
+        $component->call('askArchive', $default->id);
+        $component->assertSee(
+            __('businesses.messages.choose_new_default'),
+        );
+        $component->call('archive');
+        $component->assertHasErrors('newDefault');
+        $this->assertNull($default->fresh()?->archived_at);
+
+        $component->set('newDefault', (string) $other->id);
+        $component->call('archive');
+        $component->assertSet('archiving', null);
+        $component->assertDontSee(
+            __('businesses.messages.choose_new_default'),
+        );
+
+        $this->assertNotNull($default->fresh()?->archived_at);
+        $this->assertSame($other->id, $this->user->fresh()?->default_business_id);
+    }
+
+    #[Test]
+    public function row_actions_need_their_permissions(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $this->user->id]);
+        $this->user->removeRole('frontend_user');
+        $this->user->givePermissionTo(Permission::CONTACT_VIEW);
+
+        $component = Livewire::test(ContactList::class);
+        $component->assertDontSee(
+            'aria-label="' . __('parties.actions.archive') . '"',
+            false,
+        );
+        $component->assertDontSee(
+            'aria-label="' . __('general.actions.edit') . '"',
+            false,
+        );
+        $component->call('askArchive', $contact->id);
+        $component->assertForbidden();
+
+        $this->assertNull($contact->fresh()?->archived_at);
+    }
+
+    #[Test]
+    public function archiving_does_not_reach_the_contact_of_another_user(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create();
+
+        $component = Livewire::test(ContactList::class);
+
+        try {
+            $component->call('askArchive', $contact->id);
+            $component->call('archive');
+            $this->fail('Another user\'s contact was archived');
+        } catch (ContactNotFoundException) {
+            $this->assertNull($contact->fresh()?->archived_at);
+        }
     }
 }

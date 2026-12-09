@@ -9,7 +9,7 @@
     </div>
 @endif
 @if ($success)
-    <div class="mb-4 rounded-sm border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-200" role="status">
+    <div class="mb-4 rounded-sm border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-200" role="status" tabindex="-1">
         {{ $success }}
     </div>
 @endif
