@@ -11,14 +11,14 @@
      message when the action removed that button too (an archived row) --}}
 <dialog wire:ignore.self x-data="{
         opener: document.activeElement,
+        focused: null,
         component: $el.closest('[wire\\:id]'),
         init() {
             this.$el.showModal();
             this.unhook = this.$wire.$hook('commit', ({ succeed }) => {
-                const focused = document.activeElement;
                 succeed(() => setTimeout(() => {
-                    if (document.activeElement === document.body && this.$el.contains(focused)) {
-                        focused.focus();
+                    if (document.activeElement === document.body) {
+                        this.focused?.focus();
                     }
                 }));
             });
@@ -34,7 +34,7 @@
             });
         },
     }" x-id="['dialog-title', 'dialog-description']"
-    x-on:cancel.prevent="$wire.call(@js($close))" x-on:click.self="$wire.call(@js($close))"
+    x-on:focusin="focused = $event.target" x-on:cancel.prevent="$wire.call(@js($close))" x-on:click.self="$wire.call(@js($close))"
     :aria-labelledby="$id('dialog-title')" @if ($description !== null) :aria-describedby="$id('dialog-description')" @endif
     class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg bg-white dark:bg-gray-800 shadow-xl text-left backdrop:bg-black/50">
     <div class="p-6 space-y-4">
