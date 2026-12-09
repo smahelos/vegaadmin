@@ -485,6 +485,11 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** these POST forms ask through `onsubmit="return confirm(…)"`, an inline script whose browser dialog looks and behaves differently from the Livewire confirmations in `x-dialog` (`rules/frontend.md`). Found 2026-12-09 in branch `ls-confirmation-dialogs`.
 - **Fix:** decide between an Alpine version of the shared dialog for classic forms and moving these actions into Livewire components with `x-dialog`; then remove the inline `confirm()` calls, verified with the keyboard in a browser.
 
+### Dialogs lose the opener in Safari
+- **Where:** `resources/views/components/dialog.blade.php`
+- **Problem:** `x-dialog` returns the focus to `document.activeElement` of the moment it opened. Safari does not focus a button clicked with the mouse, so the dialog remembers `<body>`; after Cancel or a backdrop click the focus stays on the page, because the status message it falls back to exists only after an action. The keyboard, Chrome and Firefox are not affected. Found by the Qodo review of PR #161 (2026-12-09); the dialogs have never been tried in Safari.
+- **Fix:** verify in Safari first; then take the opener from the control that opened the dialog, not from the focus, and keep the status message as the fallback for a removed row.
+
 ### Issue dialogs copy the input class list
 - **Where:** `resources/views/livewire/invoice/issue-invoice-dialog.blade.php`, `resources/views/livewire/invoice/issue-corrective-document-dialog.blade.php`, `resources/views/components/form/input.blade.php`
 - **Problem:** the number and date fields of both dialogs repeat the label, input and error markup with its class list by hand instead of a component (`rules/frontend.md`, Styling). `x-form.input` does not fit as it is: it always binds with `wire:model.blur`, while the dialogs bind with `wire:model` and `wire:model.live`. Found 2026-12-09 in branch `ls-confirmation-dialogs`.
