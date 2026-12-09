@@ -61,6 +61,8 @@ trait ArchivesBusinesses
 
             return;
         } catch (BusinessArchivedException) {
+            // The choice is no longer offered; the next confirmation starts from an empty one.
+            $this->newDefault = '';
             $this->addError(
                 'newDefault',
                 __('businesses.messages.new_default_archived'),

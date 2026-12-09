@@ -53,6 +53,30 @@ final class BusinessDetailTest extends TestCase
     }
 
     #[Test]
+    public function a_new_default_archived_meanwhile_is_reported_and_dropped(): void
+    {
+        $default = $this->business();
+        $other = $this->business();
+        $this->makeDefault($default);
+
+        $detail = Livewire::test(BusinessDetail::class, ['businessId' => $default->id]);
+        $detail->call('askArchive');
+        $detail->set('newDefault', (string) $other->id);
+        $other->forceFill(['archived_at' => now()]);
+        $other->save();
+        $detail->call('archive');
+        $detail->assertSee(
+            __('businesses.messages.new_default_archived'),
+        );
+        $detail->assertSet('newDefault', '');
+        $this->assertNull($default->fresh()?->archived_at);
+
+        $detail->call('archive');
+        $this->assertNotNull($default->fresh()?->archived_at);
+        $this->assertNull($this->user->fresh()?->default_business_id);
+    }
+
+    #[Test]
     public function archives_the_shown_business_whatever_id_the_call_names(): void
     {
         $shown = $this->business();
