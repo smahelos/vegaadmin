@@ -376,7 +376,7 @@ $sectionEndFields = ['language', 'currency'];
         </div>
     </div>
 
-    <div class="flex flex-wrap justify-between gap-4 mb-20 md:mb-10">
+    <div class="flex flex-wrap justify-between gap-4 mb-8">
         <div class="flex flex-wrap gap-4">
             <a href="{{ route('frontend.invoices', ['locale' => App::getLocale()]) }}"
                 class="inline-flex justify-center px-6 py-4 md:px-12 md:py-6 border border-white dark:border-gray-700 shadow-xl shadow-indigo-600/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white hover:text-gray-200 dark:hover:text-white bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">

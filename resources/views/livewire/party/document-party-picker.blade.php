@@ -1,6 +1,6 @@
 @use('App\Application\Party\Commands\CreateContact')
 {{-- The account is only asked for a bank transfer, chosen in the payment method field of the surrounding invoice form --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6"
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8"
     x-data="{
         bankTransferMethodId: @js($bankTransferMethodId === null ? null : (string) $bankTransferMethodId),
         paymentMethodId: document.getElementById('payment_method_id')?.value ?? null,

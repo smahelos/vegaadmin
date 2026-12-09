@@ -29,7 +29,7 @@
 <!-- Main product information -->
 <div>
     <div class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 md:gap-8">
             <!-- Left column: Basic information -->
             <div
                 class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-8 dark:shadow-gray-900/30 dark:bg-gray-800 p-6">

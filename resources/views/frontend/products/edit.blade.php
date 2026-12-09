@@ -22,9 +22,9 @@
     @csrf
     @method('PUT')
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 md:gap-8">
         <div
-            class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-20 dark:shadow-gray-900/30 dark:bg-gray-800">
+            class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-8 dark:shadow-gray-900/30 dark:bg-gray-800">
             <div class="p-6">
                 <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">{{
                     __('products.sections.basic_info') }}</h2>
@@ -108,7 +108,7 @@
 
             <!-- Section 2: Product details -->
             <div
-                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-20 dark:shadow-gray-900/30 dark:bg-gray-800">
+                class="bg-white overflow-hidden shadow-2xl dark:shadow-md shadow-indigo-600/30 rounded-md mb-8 dark:shadow-gray-900/30 dark:bg-gray-800">
                 <div class="p-6">
                     <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">{{
                         __('products.sections.detail_info') }}</h2>
@@ -187,7 +187,7 @@
         </div>
 
         <!-- Form submit button -->
-        <div class="flex justify-between mb-20 md:mb-10">
+        <div class="flex justify-between mb-8">
             <a href="{{ route('frontend.products', ['locale' => App::getLocale()]) }}"
                 class="inline-flex justify-center py-6 px-12 border border-white dark:border-gray-700 shadow-xl shadow-indigo-600/30 dark:shadow-gray-900/30 dark:shadow-md text-lg font-semibold rounded-sm text-gray-700 dark:text-white hover:text-gray-200 dark:hover:text-white bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
                 {{ __('products.actions.cancel') }}
@@ -200,6 +200,7 @@
 
         <!-- set Locale -->
         <input type="hidden" name="lang" value="{{ App::getLocale() }}">
+    </div>
 </form>
 
 @endsection

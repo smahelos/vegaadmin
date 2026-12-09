@@ -479,7 +479,7 @@ $formAction = route($storeRoute, ['locale' => App::getLocale()]);
                 0.00</div>
         </div>
     </div>
-    <div class="flex flex-wrap justify-between gap-4 mb-20 md:mb-10">
+    <div class="flex flex-wrap justify-between gap-4 mb-8">
         <div class="flex flex-wrap gap-4">
             @if($userLoggedIn)
             <a href="{{ route('frontend.invoices', ['locale' => App::getLocale()]) }}"

@@ -5,7 +5,7 @@
     <x-party.duplicates :blocking="$blockingDuplicate" :warnings="$duplicateWarnings" />
 
     <form wire:submit="save">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
             <x-form.card :title="__('parties.sections.basic')">
                 <x-party.basic-fields />
 
