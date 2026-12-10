@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Expense\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class ExpenseId
 {
     private function __construct(public int $value)
     {
         if ($value <= 0) {
-            throw new InvalidArgumentException('Expense ID must be positive');
+            throw new InvalidIdException('expense', $value);
         }
     }
 

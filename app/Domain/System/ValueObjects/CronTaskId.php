@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\System\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class CronTaskId
 {
@@ -13,12 +13,12 @@ final readonly class CronTaskId
     ) {}
 
     /**
-     * @throws InvalidArgumentException when the id is not positive
+     * @throws InvalidIdException when the id is not positive
      */
     public static function fromInt(int $value): self
     {
         if ($value <= 0) {
-            throw new InvalidArgumentException("A cron task id must be positive, got: {$value}");
+            throw new InvalidIdException('cron task', $value);
         }
 
         return new self($value);

@@ -29,6 +29,7 @@ use App\Domain\Payment\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Payment\Exceptions\SubscriptionPlanNotFoundException;
 use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 use App\Domain\System\Exceptions\CronTaskNotFoundException;
 use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Exceptions\CommonPasswordException;
@@ -91,7 +92,8 @@ class ExceptionHandling
             },
         );
 
-        // Another user's record is answered like a missing one; a cron task has no owner and is only missing
+        // Another user's record is answered like a missing one; a cron task has no owner and is only missing. An id
+        // that is not positive (a URL or a Livewire action sent 0) identifies no record either
         foreach (
             [
                 InvoiceNotFoundException::class,
@@ -105,6 +107,7 @@ class ExceptionHandling
                 SubscriptionNotFoundException::class,
                 SubscriptionPlanNotFoundException::class,
                 CronTaskNotFoundException::class,
+                InvalidIdException::class,
             ] as $notFound
         ) {
             $exceptions->map(

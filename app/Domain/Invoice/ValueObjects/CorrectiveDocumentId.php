@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Invoice\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class CorrectiveDocumentId
 {
@@ -12,7 +12,7 @@ final readonly class CorrectiveDocumentId
         public int $value,
     ) {
         if ($value <= 0) {
-            throw new InvalidArgumentException('Corrective document ID must be a positive integer.');
+            throw new InvalidIdException('corrective document', $value);
         }
     }
 

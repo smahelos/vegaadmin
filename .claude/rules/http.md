@@ -13,7 +13,7 @@ Controllers are delivery: allowed dependencies in `architecture.md`, Backpack CR
 
 - A controller action does three things: take validated input from its form request, run one use case through the gate, turn the result into a response (view, redirect, JSON). No queries, no business decisions, no loops over domain data.
 - Dependencies by constructor property promotion; the gate is `private readonly AuthorizingUseCaseRunnerInterface $useCases` and the current user goes to it as `Actor` (`permissions.md`).
-- Error handling: the context's not-found exception becomes a 404, `PermissionDeniedException` a 403 and a domain exception a translated flash message or validation error, mapped once in `app/Exceptions/ExceptionHandling.php`. A controller or Livewire action catches only specific exceptions it answers differently; a broad catch around a use case is not allowed, because it would turn a 403 or 404 into a generic error.
+- Error handling: the context's not-found exception and `InvalidIdException` (an id that is not positive) become a 404, `PermissionDeniedException` a 403 and a domain exception a translated flash message or validation error, mapped once in `app/Exceptions/ExceptionHandling.php`. A controller or Livewire action catches only specific exceptions it answers differently; a broad catch around a use case is not allowed, because it would turn a 403 or 404 into a generic error.
 - An action never authorizes apart from its effect: no `authorize…()` call followed by the action. A page showing a form runs its own Query, which declares the same permission as the write.
 - Business and contact controllers, requests and views share one implementation where their behaviour is the same (`architecture.md`, Bounded contexts).
 

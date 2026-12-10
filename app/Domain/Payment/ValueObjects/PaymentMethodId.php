@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Payment\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class PaymentMethodId
 {
@@ -12,7 +12,7 @@ final readonly class PaymentMethodId
         public int $value,
     ) {
         if ($value <= 0) {
-            throw new InvalidArgumentException('PaymentMethod ID must be positive integer');
+            throw new InvalidIdException('payment method', $value);
         }
     }
 

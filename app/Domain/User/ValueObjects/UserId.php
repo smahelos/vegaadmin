@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\User\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class UserId
 {
@@ -12,7 +12,7 @@ final readonly class UserId
         public int $value,
     ) {
         if ($value <= 0) {
-            throw new InvalidArgumentException('User ID must be positive integer');
+            throw new InvalidIdException('user', $value);
         }
     }
 
