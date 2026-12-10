@@ -450,11 +450,6 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 
 ## Step 22: Frontend, API and routes
 
-### A zero id in the URL ends with a 500
-- **Where:** routes with `whereNumber` whose controller builds an id value object (`ProductId::fromInt`, `InvoiceId`, `BusinessId`, `ContactId`, `SubscriptionId`, `SubscriptionPlanId`, …) in `routes/web.php` and `app/Http/Controllers/Frontend`
-- **Problem:** `whereNumber` accepts `0`, the value object throws `InvalidArgumentException` for it, and `ExceptionHandling` does not map it, so `/…/0` answers 500 instead of 404. Found 2026-11-14 in the review of phase 6a of step 11.
-- **Fix:** one rule for every id parameter (a positive-number route pattern, or a specific exception of the id value objects mapped to 404), with a test per route group.
-
 ### Page search reads its query unvalidated
 - **Where:** `Frontend\PageController::search()`, route `frontend.pages.search`
 - **Problem:** the action reads `q` straight from the request, so `?q[]=x` passes an array to `strlen()` and answers 500 instead of a validation error. Found 2026-11-18 in the review of phase 7 of step 11.

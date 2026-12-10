@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Party\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class BankAccountId
 {
@@ -13,12 +13,12 @@ final readonly class BankAccountId
     ) {}
 
     /**
-     * @throws InvalidArgumentException when the id is not positive
+     * @throws InvalidIdException when the id is not positive
      */
     public static function fromInt(int $value): self
     {
         if ($value <= 0) {
-            throw new InvalidArgumentException("A bank account id must be positive, got: {$value}");
+            throw new InvalidIdException('bank account', $value);
         }
 
         return new self($value);

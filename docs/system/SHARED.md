@@ -40,6 +40,7 @@ The `Locale` port of the User context is implemented here too (`LaravelLocaleAda
 | Units | `Unit`, stored on products and invoice items, labelled by `invoices.units.<value>` | `rules/translations.md` |
 | Countries | `Country` (ISO 3166-1 alpha-2 from ICU) | — |
 | Pagination | `PageRequest`, `PaginatedResult`; Livewire lists render them through the `Paginates` trait | `rules/frontend.md` |
+| Record ids | the `<Entity>Id` value objects of each context refuse an id that is not positive with `InvalidIdException`, which `ExceptionHandling` answers with a 404 like a missing record | `rules/http.md` |
 | Notification recipient | `Recipient` | — |
 | Form fields | `FieldDTO`, `FieldSetDTO`, `FieldType` (`app/Application/Shared/Form/`), used by `InvoiceCreateFieldSetFactory` | — |
 

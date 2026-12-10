@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Product\ValueObjects;
 
-use InvalidArgumentException;
+use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 
 final readonly class ProductId
 {
@@ -12,7 +12,7 @@ final readonly class ProductId
         public int $value,
     ) {
         if ($value <= 0) {
-            throw new InvalidArgumentException('Product ID must be a positive integer.');
+            throw new InvalidIdException('product', $value);
         }
     }
 
