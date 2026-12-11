@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace Tests\Feature\Application\ReceivedDocument;
 
 use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
+use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
+use App\Application\Shared\UseCase\Actor;
+use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Party\DTO\DocumentPartyDTO;
 use App\Domain\Party\Exceptions\ContactNotFoundException;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\User\Enums\Permission;
 use App\Models\Contact;
+use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
 use App\Models\User;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsBackendUsers;
 use Tests\Support\BuildsInvoiceInput;
 use Tests\Support\BuildsParties;
 use Tests\Support\RunsUseCases;
@@ -27,6 +35,7 @@ use Tests\TestCase;
  */
 final class ReceivedDocumentUseCasesTest extends TestCase
 {
+    use BuildsBackendUsers;
     use BuildsInvoiceInput;
     use BuildsParties;
     use RunsUseCases;
@@ -76,5 +85,30 @@ final class ReceivedDocumentUseCasesTest extends TestCase
                 $data,
             ),
         );
+    }
+
+    #[Test]
+    public function deleting_another_owners_received_document_is_not_found_and_keeps_it(): void
+    {
+        $admin = $this->backendUser(Permission::RECEIVED_DOCUMENT_DELETE);
+        $owner = $this->frontendUser();
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create();
+        $useCases = $this->app->make(AuthorizingUseCaseRunnerInterface::class);
+
+        try {
+            $useCases->run(
+                Actor::admin(
+                    $this->idOf($admin),
+                ),
+                new DeleteReceivedDocument(
+                    $this->idOf($owner),
+                    ReceivedDocumentId::fromInt($receivedDocument->id),
+                ),
+            );
+            $this->fail('The received document of another owner was deleted');
+        } catch (ReceivedDocumentNotFoundException) {
+            $this->assertModelExists($receivedDocument);
+        }
     }
 }

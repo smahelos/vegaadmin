@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
+use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
 use App\Application\ReceivedDocument\Commands\UpdateReceivedDocument;
 use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
 use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\User\Enums\Permission;
+use App\Domain\User\ValueObjects\UserId;
 use App\Http\Requests\Admin\ReceivedDocumentRequest;
 use App\Http\Requests\Party\AdminDocumentPartyInput;
 use App\Infrastructure\Forms\Party\PartyFormFields;
@@ -260,6 +262,21 @@ final class ReceivedDocumentCrudController extends CrudController
         );
 
         return $this->saved('received_documents.messages.updated', $receivedDocument->id->value);
+    }
+
+    public function destroy(int|string $id): string
+    {
+        $this->crud->hasAccessOrFail('delete');
+        $entry = $this->currentEntry(ReceivedDocument::class);
+        $this->useCases->run(
+            $this->admin(),
+            new DeleteReceivedDocument(
+                UserId::fromInt($entry->user_id),
+                ReceivedDocumentId::fromInt($entry->id),
+            ),
+        );
+
+        return '1';
     }
 
     private function saved(string $message, int $id): RedirectResponse

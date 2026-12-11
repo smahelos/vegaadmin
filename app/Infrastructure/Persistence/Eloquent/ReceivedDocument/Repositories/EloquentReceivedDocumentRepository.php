@@ -27,6 +27,17 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         return $receivedDocument === null ? null : EloquentReceivedDocumentMapper::toDTO($receivedDocument);
     }
 
+    public function findByIdForUpdate(ReceivedDocumentId $id, WriteScope $scope): ?ReceivedDocumentDTO
+    {
+        $query = ReceivedDocument::query();
+        $query->whereKey($id->value);
+        $query->where('user_id', $scope->owner->value);
+        $query->lockForUpdate();
+        $receivedDocument = $query->first();
+
+        return $receivedDocument === null ? null : EloquentReceivedDocumentMapper::toDTO($receivedDocument);
+    }
+
     public function create(
         WriteScope $scope,
         ReceivedDocumentWriteData $data,
@@ -55,6 +66,8 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         $query = ReceivedDocument::query();
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
+        // A delete committed meanwhile leaves no row, so the update fails and its new files are discarded
+        $query->lockForUpdate();
         $receivedDocument = $query->firstOrFail();
         $receivedDocument->fill(
             EloquentReceivedDocumentMapper::toAttributes(
@@ -67,5 +80,13 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         $receivedDocument->save();
 
         return EloquentReceivedDocumentMapper::toDTO($receivedDocument);
+    }
+
+    public function delete(ReceivedDocumentId $id, WriteScope $scope): void
+    {
+        $query = ReceivedDocument::query();
+        $query->whereKey($id->value);
+        $query->where('user_id', $scope->owner->value);
+        $query->delete();
     }
 }
