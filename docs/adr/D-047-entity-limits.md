@@ -32,7 +32,7 @@ The analysis of 2026-11-06 (TECH_DEBT step 8) found:
 7. **The limit belongs to the record's owner**, also when an admin creates the record for them. No permission bypasses a limit: `can_create_<entity>_unlimited` is removed. Admin reference data have no limits; their `can_create_*` permission is the only check.
 8. **One check.** A domain service checks both kinds of limit, called by every use case that creates or restores a limited entity (including registration's first business), inside its transaction: it locks the owner's `users` row (`SELECT … FOR UPDATE`), reads the role's limit, counts the rows and lets the insert or restore run. Form requests, Livewire and Blade do not check limits; Blade only shows usage, rendered on the server. Amended by [D-049](D-049-grants.md): the role's limit comes from the request's grants, read once per request and not under the lock; the rows are still counted under it.
 9. **Rate limits** on creation endpoints are the same for all users, per user, and per IP for the guest invoice, which is never stored and has no plan limit. Their values live in `config/billex.php`, the file for Billex settings that do not change at runtime.
-10. **Plans point to roles** (`subscription_plans.role_id`, step 19). Activating a subscription assigns the plan's role; the end of the subscription returns the user to `frontend_user`. Several plans (monthly, yearly) may share a role. The limit lines a plan shows are generated from `role_limits`; the manual plan features hold only text the role cannot express and never a limit value.
+10. **Plans point to roles** (`subscription_plans.role_id`, step 20). Activating a subscription assigns the plan's role; the end of the subscription returns the user to `frontend_user`. Several plans (monthly, yearly) may share a role. The limit lines a plan shows are generated from `role_limits`; the manual plan features hold only text the role cannot express and never a limit value.
 11. **Removed:** `entity_limits`, `entity_limit_usage`, the `limit_*` permissions, the usage recording handlers, UniversalLimitService, PermissionLimitResolver, the UELS cache and its permission change listener, the UELS API, uels-manager.js and the `uels-*` components, the `EntityLimit` and `EntityUsage` CRUD screens and the UELS dashboard. CapacityLimit is replaced by the service of point 8.
 
 ## Alternatives Considered
@@ -54,7 +54,7 @@ The analysis of 2026-11-06 (TECH_DEBT step 8) found:
 
 - Every limited entity needs an index that serves its count (`user_id` with `created_at` or `archived_at`).
 - Changing a plan role resets the quota window. An admin's manual role change does too, as a deliberate action.
-- Cancelling a subscription must not end it before the paid period (step 18); an immediate end would hand out a fresh free quota mid-month.
+- Cancelling a subscription must not end it before the paid period (step 19); an immediate end would hand out a fresh free quota mid-month.
 - Adding a limited entity needs a migration column, its count and a case of the limited entity enum.
 - Until step 12 the invoice quota counts by creation time and deleting an invoice returns its place.
-- The numeric values of each role are decided with the plans in step 19.
+- The numeric values of each role are decided with the plans in step 20.

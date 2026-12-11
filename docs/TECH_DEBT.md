@@ -4,7 +4,7 @@ Known gaps between the code and the intended architecture (see `AGENTS.md`, `doc
 
 ## Order of work
 
-Decided 2026-11-06, replacing the priority order of 2026-10-23: the steps follow their dependencies, not their importance. A step that others build on goes before them, and work that touches the same files is done in the same step. The steps keep their numbers, which other documents refer to; steps 1–10 are done, the open ones are numbered in their order from 11.
+Decided 2026-11-06, replacing the priority order of 2026-10-23: the steps follow their dependencies, not their importance. A step that others build on goes before them, and work that touches the same files is done in the same step. The steps keep their numbers, which other documents refer to; steps 1–10 are done, the open ones are numbered in their order from 11. On 2026-12-11 the payments step was inserted as step 14 and the later steps were renumbered, together with their references in the documents and the code.
 
 Each open step has a section below with its items. An item without a **Status** line has not been started; an item that is partly done says what is left. A resolved item is removed, and a step is struck through once its section is empty. An item found later goes into the step that touches its code.
 
@@ -21,29 +21,30 @@ Each open step has a section below with its items. An item without a **Status** 
 9. ~~Permission naming: "Permission naming".~~ Done 2026-11-08 (branch `ls-permission-naming`): one per-operation scheme with literal names, including the subscription, plan, plan feature and user screens; the PermissionManager role and permission screens gated by their own permissions; frontend products checked by permission; `<guard>.api.<entity>` removed.
 10. ~~Entity limit conversion: "Entity limits do not follow D-047".~~ Done 2026-11-07 (branch `ls-entity-limit-conversion`): `role_limits` with its admin CRUD screen, the plan role assignment time on `users`, the `EntityLimit` domain service in every use case that creates or restores a limited entity, usage on the dashboard, the create and list pages and the admin user detail, rate limits in `config/billex.php`; the old system with its tables, `limit_*` and `can_create_<entity>_unlimited` permissions, API, dashboard and CRUD screens is deleted.
 11. ~~Foundations for the rewrites: reliable tests and CI and the developer documentation of the contexts, which every later step uses.~~ Done 2026-11-24 (last branch `ls-shared-docs`): the permission gate with the whole permission conversion, the grants, the controller rule, `Money` formatting, the value object accessors, the currency of `Money`, the currency lists, the documentation reference test, the `ddd:guard` tests in parallel runs, the picomatch audit exception, the admin browser scripts (run by `pre-pr-check`, invoices in `DevelopmentDataSeeder`) and the system overview with the page of every context; `ProductPrice` left to "Product prices are not `Money` on the write path", the currency of the DTOs to "Data class names and properties".
-12. ~~Issued invoices: "Issued invoices can be changed and deleted" and "Products cannot be archived", as `docs/adr/D-050-issued-documents.md` and `docs/prd/PRD_ISSUED_DOCUMENTS.md` decide (2026-11-25).~~ Done 2026-12-08 (last branch `ls-product-archive`): drafts and issuing with numbering at issue, the lock and the stored PDF with its hash, VAT by rate, the common document table, corrective documents and the amount owed, the invoicing settings and defaults of the business, products archived instead of deleted; the branches are in PRD section 11. The proposed template, PDF page break and supplier logo items moved to steps 14 and 21.
+12. ~~Issued invoices: "Issued invoices can be changed and deleted" and "Products cannot be archived", as `docs/adr/D-050-issued-documents.md` and `docs/prd/PRD_ISSUED_DOCUMENTS.md` decide (2026-11-25).~~ Done 2026-12-08 (last branch `ls-product-archive`): drafts and issuing with numbering at issue, the lock and the stored PDF with its hash, VAT by rate, the common document table, corrective documents and the amount owed, the invoicing settings and defaults of the business, products archived instead of deleted; the branches are in PRD section 11. The proposed template, PDF page break and supplier logo items moved to steps 15 and 22.
 
 **Open**
 
-13. [Expenses as received documents](#step-13-expenses-as-received-documents) — not started; shares the document tables and VAT lines of step 12 (`docs/adr/D-044-document-tables.md`).
-14. [Sending invoices](#step-14-sending-invoices) — not started; sends the PDF that step 12 stores, so the PDF template of the business and the page break of the payment block come with it.
-15. [Exchange rates](#step-15-exchange-rates) — not started; the rate is stored with the document of step 12.
-16. [Statistics by currency](#step-16-statistics-by-currency) — not started; chooses between one series per currency and the ČNB rates of step 15.
-17. [Test speed](#step-17-test-speed) — not started; measured once the migrations of steps 12 and 13 are in.
-18. [Payments](#step-18-payments) — not started.
-19. [Subscription plans](#step-19-subscription-plans) — not started; the plans grant the permissions of step 9 and the limits of step 10 and are paid through step 18; the homepage pricing then reads the plans.
-20. [System admin screens](#step-20-system-admin-screens) — not started: screens of no bounded context (cron tasks, maintenance, admin users).
-21. [Conversion to the standard](#step-21-conversion-to-the-standard) — in progress (PHP readability done): one context at a time, in the order of their dependencies.
-22. [Frontend, API and routes](#step-22-frontend-api-and-routes) — not started: "Invoice forms" and "Frontend", then "API responses" (the Livewire forms remove endpoints), then "Route names and URLs" (fewest references left).
-23. [After the conversion](#step-23-after-the-conversion) — not started: Larastan up to `max`, architecture tests instead of the guards.
-24. [Before production](#step-24-before-production) — not started: the PRO licence decision, error monitoring before the first deploy, erasing a user account before the first real user (needs the retention rules of step 12), refunds when they are needed.
+13. [Received documents](#step-13-received-documents) — not started: expenses become received documents with types, a VAT summary, lines and the user's categories, entered in the frontend, as `docs/adr/D-051-received-documents.md` and `docs/prd/PRD_RECEIVED_DOCUMENTS.md` decide (2026-12-10); the branches are in PRD section 11.
+14. [Payments](#step-14-payments) — not started: payments on bank accounts and in cash registers, cash vouchers, matching with invoices and received documents and the payment state derived from it, as `docs/adr/D-052-payments.md` and `docs/prd/PRD_PAYMENTS.md` decide (2026-12-11); needs the received documents of step 13; the branches are in PRD section 11.
+15. [Sending invoices](#step-15-sending-invoices) — not started; sends the PDF that step 12 stores, so the PDF template of the business and the page break of the payment block come with it.
+16. [Exchange rates](#step-16-exchange-rates) — not started; the rate is stored with the document of step 12.
+17. [Statistics by currency](#step-17-statistics-by-currency) — not started; chooses between one series per currency and the ČNB rates of step 16.
+18. [Test speed](#step-18-test-speed) — not started; measured once the migrations of steps 12–14 are in.
+19. [Subscription payments](#step-19-subscription-payments) — not started: the GoPay payments of subscriptions and the payment method reference data.
+20. [Subscription plans](#step-20-subscription-plans) — not started; the plans grant the permissions of step 9 and the limits of step 10 and are paid through step 19; the homepage pricing then reads the plans.
+21. [System admin screens](#step-21-system-admin-screens) — not started: screens of no bounded context (cron tasks, maintenance, admin users).
+22. [Conversion to the standard](#step-22-conversion-to-the-standard) — in progress (PHP readability done): one context at a time, in the order of their dependencies.
+23. [Frontend, API and routes](#step-23-frontend-api-and-routes) — not started: "Invoice forms" and "Frontend", then "API responses" (the Livewire forms remove endpoints), then "Route names and URLs" (fewest references left).
+24. [After the conversion](#step-24-after-the-conversion) — not started: Larastan up to `max`, architecture tests instead of the guards.
+25. [Before production](#step-25-before-production) — not started: the PRO licence decision, error monitoring before the first deploy, erasing a user account before the first real user (needs the retention rules of step 12), refunds when they are needed.
 
-## Step 13: Expenses as received documents
+## Step 13: Received documents
 
 ### Expenses are not modelled as received documents
 - **Where:** `expenses` (`database/migrations/2026_10_25_000009_create_expense_tables.php`), `App\Models\Expense`, `Admin\ExpenseRequest`, `Admin\ExpenseCrudController`, expense statuses in `ReferenceDataSeeder`
 - **Problem:** Billex is for VAT payers and non-payers alike, but an expense is one amount with an optional `tax_amount` and a `tax_included` flag. It has no document type, no VAT breakdown by rate, no taxable supply date (DUZP) or date of receipt (which decides the VAT deduction), no supplier's document number and no due date; its statuses (draft, in review, approved, rejected…) are an approval process for companies, not the payment state a sole trader needs. A document the user claims a VAT deduction from is kept for 10 years (§ 35 ZDPH).
-- **Fix (decided 2026-10-25, after "Issued invoices can be changed and deleted"):** an expense is a received document, stored as `docs/adr/D-044-document-tables.md` describes: a document type enum (received invoice and simplified tax document / receipt first; corrective document, advance invoice and the tax document for a received payment later as new cases), a VAT regime enum (standard first; reverse charge and acquisition from the EU later), VAT lines by rate shared with issued documents (a non-payer enters only the total), supplier's document number, issue date, DUZP, date of receipt, due date, attachment; a payment state (unpaid, paid) instead of the approval statuses; a VAT payer flag on Business (location decided 2026-10-26 in the party PRD, not on the login account). The user still deletes an expense: it is their record of someone else's document. Every table or column only one document type needs is decided by the user (criteria in the ADR). Minimal current-expense party adaptation in step 7 is approved in `docs/prd/PRD_BUSINESSES_AND_CONTACTS.md`: own business plus contact or one-off supplier, stored party/account data and matching forms/filters. Existing statuses and calculations stay until this full document model is delivered.
+- **Fix (decided 2026-12-10, `docs/adr/D-051-received-documents.md`, `docs/prd/PRD_RECEIVED_DOCUMENTS.md`):** expenses become received documents (received invoice, receipt, other expense) in the table `received_documents`, with the VAT summary as the document states it, lines by the user's categories with a small-asset flag, the VAT payer flags of both parties, private attachments, entered and deleted by the owner in the frontend and only read in the admin; the code says "received document" instead of "expense". The payment state comes from step 14. Replaces the decision of 2026-10-25 (a payment state set by hand, a VAT regime enum with one case). Delivered in the branches of PRD section 11.
 
 ### Expenses in the revenue chart include VAT
 - **Where:** `EloquentApiStatisticsRepository::expenses()`, the revenue-and-expenses chart (`GetRevenueExpenses`)
@@ -80,7 +81,54 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the attachments are received tax documents with the user's and the supplier's data, yet anyone who has a file's URL downloads it without signing in; only the random file name protects it. Uploaded documents belong outside the public root. Found 2026-11-24 while writing `docs/system/EXPENSE.md`.
 - **Fix:** store the attachments on a private disk and serve them through an admin route that checks `expense.view`, moving the existing files in a migration; together with "Expense detail has no attachment links", which needs the same download route.
 
-## Step 14: Sending invoices
+### Expense categories share the expense permissions
+- **Where:** `Admin\ExpenseCategoryCrudController` (`expense.*` in `allowHeldOperations()`), `PermissionCatalog`
+- **Problem:** expense categories are reference data shared by all users, but an admin who may edit expenses may also create, rename and delete their categories; the other reference data have their own permissions (`payment_method.*`, `bank.*`, `product_category.*` since `ls-product-archive`), as `docs/prd/PRD_PERMISSIONS.md` requires for each admin operation. Expense categories added 2026-11-24.
+- **Fix (decided 2026-12-10, `docs/adr/D-051-received-documents.md`, point 14):** categories belong to the user and are edited in the frontend with their own permissions; the shared reference data and the admin screen of categories go away (`ls-received-document-categories`).
+
+### Received documents have only the standard VAT regime
+- **Where:** the received document model of step 13 (`docs/adr/D-051-received-documents.md`, Alternatives)
+- **Problem:** a received document is either with VAT at Czech rates or without VAT; reverse charge (§ 92a ZDPH) and the acquisition of goods from another EU state, where the customer declares the VAT, cannot be recorded. Decided 2026-12-10 to leave the VAT regime out of the first version.
+- **Fix:** a VAT regime enum on the received document with the first regime other than the standard one, decided with an accountant.
+
+### Received corrective documents and advance invoices are not modelled
+- **Where:** the received document types of step 13
+- **Problem:** a supplier's corrective document, an advance invoice and the tax document for a paid advance are entered only as an other expense or a received invoice, without a reference to the document they correct or settle.
+- **Fix:** new received types with their type-specific tables (`docs/adr/D-044-document-tables.md`, criteria; `docs/adr/D-051-received-documents.md`, point 2), each decided by the project owner.
+
+### Small assets have no register
+- **Where:** the small-asset flag of received document lines (step 13)
+- **Problem:** the flag only marks a line; nothing lists the small assets of a business, their use or their disposal.
+- **Fix:** an asset register built from the flagged lines, when the project owner decides its scope.
+
+## Step 14: Payments
+
+### Invoices have no payment records
+- **Where:** `issued_documents.payment_status`, `SetInvoiceStatus`; everything that shows what is still owed: the payment reminders (`SendInvoiceReminders`), the QR payment, the overdue count in `EloquentApiStatisticsRepository`, the overdue mark in `InvoiceListPresenter` (through `InvoiceStatus::isUnpaid()`)
+- **Problem:** an invoice is only pending or paid; nothing records how much was paid or when (the `payments` table belongs to subscriptions). A partial payment cannot be entered, and the amount still owed cannot be shown, reminded or put into a QR payment. `ls-invoice-status-column` removed the partially paid status, which had no amount (D-050).
+- **Fix (decided 2026-12-11, `docs/adr/D-052-payments.md`, `docs/prd/PRD_PAYMENTS.md`):** payments on bank accounts and in cash registers matched with invoices and received documents; `payment_status` (`pending`, `partially_paid`, `paid`, `overpaid`) derived from the matches and stored in the same transaction; `SetInvoiceStatus` removed. Replaces the fix of 2026-11-24 (payment records of invoices only). Delivered in the branches of PRD section 11.
+
+### Queued reminders carry the amount owed of their dispatch
+- **Where:** `InvoiceReminderSender` puts `InvoiceReminderDTO` with the amount owed into the queued notifications `InvoiceDueReminder`, `InvoiceOverdueReminder` and `InvoiceUpcomingDueReminder`; the worker renders the mail from it (`InvoiceReminderMailFactory`)
+- **Problem:** a corrective document issued, or the invoice marked paid, between the dispatch and the worker's run does not reach the mail: the reminder states the old amount owed, or reminds of a case that no longer owes anything. Usually seconds apart, hours when the queue worker is down (seen in the review of PR #155, 2026-12-07).
+- **Fix:** the queued work carries the invoice id and the reminder type; the worker reads the current business case right before sending, skips a case that is no longer unpaid with an amount owed and states the current amount. The operator's test command (`invoices:test-reminder`) keeps sending without the check. Decide together with "Dependencies taken from the container", whose fix gives the notification prepared data from `LaravelInvoiceReminderNotifier`.
+
+### Bank statements are imported only in the ABO format
+- **Where:** the statement import of step 14 (`docs/prd/PRD_PAYMENTS.md`, section 3.3)
+- **Problem:** the first import reads ABO (GPC) with Moneta's ABO1 and ABO2; a bank that offers only camt.053 (ISO 20022) cannot be imported.
+- **Fix:** camt.053 as a second statement format.
+
+### Only Moneta's bank API is connected
+- **Where:** the bank connection of step 14 (`docs/adr/D-052-payments.md`, point 4)
+- **Problem:** other banks offer their own client token APIs (Fio); their accounts can only import statements or take manual payments.
+- **Fix:** the Fio API next, through the same bank connection.
+
+### Cash sales and cash advances have no tax document
+- **Where:** the issued document types (`docs/adr/D-050-issued-documents.md`), the cash vouchers of step 14 (`docs/adr/D-052-payments.md`, point 9)
+- **Problem:** a cash voucher carries no VAT; a cash sale without an invoice needs an issued simplified tax document, and a received cash advance a tax document for a received payment. Neither type exists.
+- **Fix:** both as new issued document types, each created together with its PPD from one form.
+
+## Step 15: Sending invoices
 
 ### Invoices cannot be sent by email
 - **Where:** frontend invoice detail; only `app/Console/Commands/CheckInvoicePaymentStatus.php` sends invoice email (payment reminders)
@@ -99,7 +147,7 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Fix (proposed, not decided):** keep the payment block, and the totals and VAT recapitulation, on one page, in its own branch; the PDF snapshots change with it and are regenerated (`rules/testing.md`).
 
 
-## Step 15: Exchange rates
+## Step 16: Exchange rates
 
 ### Currency conversion of invoice items happens in the browser
 - **Where:** `resources/js/currency-manager.js` (`getExchangeRate()`, `convertAmount()`), `resources/js/invoice-item-manager.js`, `app/Domain/Shared/Money/Services/CurrencyExchangeService.php`, `InvoiceRequestAssembler`, `/api/currencies/{exchange-rate,convert}`
@@ -116,7 +164,12 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** exchange rates and countries go through `HttpClientService` without timeouts. ARES has its own gateway with a timeout (`AresCompanyRegistry`).
 - **Fix:** timeouts and a circuit breaker in `Shared` around `HttpClientService`.
 
-## Step 16: Statistics by currency
+### Payments are matched only in the same currency
+- **Where:** the matching of step 14 (`docs/adr/D-052-payments.md`, point 11)
+- **Problem:** a payment in CZK cannot settle an invoice in EUR, although a customer may pay a foreign-currency invoice from a CZK account.
+- **Fix:** a match across currencies with the rate of the payment day, once the rates of this step are stored.
+
+## Step 17: Statistics by currency
 
 ### Dashboard statistics sum amounts across currencies
 - **Where:** `app/Infrastructure/Persistence/Eloquent/Analytics/Repositories/EloquentApiStatisticsRepository.php`, `app/Application/Analytics/Contracts/ApiStatisticsRepository.php`, the chart Queries in `app/Application/Analytics/Queries`, `app/Http/Controllers/Api/StatisticsController.php`, `resources/js/dashboard-statistics.js`; the dashboard total and customer totals in `EloquentAnalyticsRepository::getUserStats()`, `RevenueQuery`, `CustomerRevenueQuery` and `EloquentAnalyticsMapper::customer()`
@@ -128,24 +181,19 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the admin dashboard shows counts, revenue per currency and user activity only as numbers; the user dashboard has charts, the admin one has none. An idea, not a defect (2026-11-18).
 - **Fix (proposed, low priority):** take it up only together with another change of the admin dashboard or of the charts in this step: charts of the same statistics over time, built on the per-currency statistics DTOs of "Dashboard statistics sum amounts across currencies".
 
-## Step 17: Test speed
+### Statistics count only by the tax point date
+- **Where:** the revenue-and-expenses chart (`GetRevenueExpenses`, `EloquentApiStatisticsRepository`)
+- **Problem:** revenue and expenses count in the period of their DUZP (`docs/adr/D-051-received-documents.md`, point 15); a sole trader keeping tax records (daňová evidence) counts income and expenses when they are paid.
+- **Fix:** a view by payment date from the matched payments of step 14, beside the view by DUZP.
+
+## Step 18: Test speed
 
 ### Test runs and CI are slower than they need to be
 - **Where:** `tests/TestCase.php` (`Illuminate\Foundation\Testing\RefreshDatabase`), `phpunit.xml`
 - **Problem:** every parallel process migrates and seeds before its first test: 12–14 s each with 12 processes, about 170 s of the 663 s the 2986 tests take together (2026-10-25, branch `ls-unit-tests`); the run takes 0:57. Migrating is about 6 s of it, seeding the rest.
-- **Fix:** `php artisan schema:dump` would save the migrating part (about 6 s of the run) but needs the `mysql` client in `app.dockerfile` and in CI and a new dump after every migration; decided 2026-10-25 to measure again after steps 12 and 13, when the invoice and document migrations are in.
+- **Fix:** `php artisan schema:dump` would save the migrating part (about 6 s of the run) but needs the `mysql` client in `app.dockerfile` and in CI and a new dump after every migration; decided 2026-10-25 to measure again after steps 12 and 13, when the invoice and document migrations are in, and on 2026-12-11 extended to step 14, which adds the payment tables.
 
-## Step 18: Payments
-
-### Invoices have no payment records
-- **Where:** `issued_documents.payment_status`, `SetInvoiceStatus`; everything that shows what is still owed: the payment reminders (`SendInvoiceReminders`), the QR payment, the overdue count in `EloquentApiStatisticsRepository`, the overdue mark in `InvoiceListPresenter` (through `InvoiceStatus::isUnpaid()`)
-- **Problem:** an invoice is only pending or paid; nothing records how much was paid or when (the `payments` table belongs to subscriptions). A partial payment cannot be entered, and the amount still owed cannot be shown, reminded or put into a QR payment. `ls-invoice-status-column` removed the partially paid status, which had no amount (D-050).
-- **Fix (decided 2026-11-24, D-050):** invoice payment records (amount as `Money`, date, method) with the paid status recomputed from their sum against the amount owed (the invoice and its corrective documents) and stored in `payment_status` in the same transaction; with bank matching, before production (PRD_ISSUED_DOCUMENTS, section 5).
-
-### Queued reminders carry the amount owed of their dispatch
-- **Where:** `InvoiceReminderSender` puts `InvoiceReminderDTO` with the amount owed into the queued notifications `InvoiceDueReminder`, `InvoiceOverdueReminder` and `InvoiceUpcomingDueReminder`; the worker renders the mail from it (`InvoiceReminderMailFactory`)
-- **Problem:** a corrective document issued, or the invoice marked paid, between the dispatch and the worker's run does not reach the mail: the reminder states the old amount owed, or reminds of a case that no longer owes anything. Usually seconds apart, hours when the queue worker is down (seen in the review of PR #155, 2026-12-07).
-- **Fix:** the queued work carries the invoice id and the reminder type; the worker reads the current business case right before sending, skips a case that is no longer unpaid with an amount owed and states the current amount. The operator's test command (`invoices:test-reminder`) keeps sending without the check. Decide together with "Dependencies taken from the container", whose fix gives the notification prepared data from `LaravelInvoiceReminderNotifier`.
+## Step 19: Subscription payments
 
 ### Plan currencies are not checked against the gateway
 - **Where:** `SubscriptionRequest`, `SubscriptionPlanRequest` (`Rule::enum(Currency::class)` limited to CZK, EUR and USD), the currency options of `SubscriptionCrudController` and `SubscriptionPlanCrudController`, `GoPayGateway::getSupportedCurrencies()` (CZK and EUR)
@@ -180,7 +228,7 @@ Each open step has a section below with its items. An item without a **Status** 
 ### The admin sets a subscription's status by hand
 - **Where:** `app/Http/Controllers/Admin/SubscriptionCrudController.php` (status field), `CreateSubscription`, `UpdateSubscription`, `EloquentSubscriptionDtoWriteRepository::fill()`
 - **Problem:** the admin form writes any status, active included, without the plan role and without checking for another active subscription. `rules/payments.md` allows only the domain operation to activate, renew or expire a subscription and to set the plan role with it. The user can end up with two active subscriptions (`findActive()` then picks either) and with a plan role that does not match the subscription.
-- **Fix:** the admin form shows the status read-only; activating, cancelling and expiring are admin actions that run the domain operation (with step 19, which builds the plan roles).
+- **Fix:** the admin form shows the status read-only; activating, cancelling and expiring are admin actions that run the domain operation (with step 20, which builds the plan roles).
 
 ### Payment DTOs do not match the model casts
 - **Where:** `app/Domain/Payment/DTO/PaymentDTO.php`, `app/Domain/Payment/DTO/PaymentWriteData.php`, `app/Models/Payment.php`
@@ -197,7 +245,7 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the request validates `description` and `is_active`, which the table does not have, and leaves `country`, `currency` and `icon` unvalidated although the admin form edits them.
 - **Fix:** validate the columns the form sends (`country` as an ISO code, `currency` through the `Currency` enum) and drop the rules for missing columns.
 
-## Step 19: Subscription plans
+## Step 20: Subscription plans
 
 ### Plan roles are not built
 - **Where:** roles `frontend_user` and `frontend_user_plus`, `ReferenceDataSeeder::ROLE_LIMITS`, `DevelopmentDataSeeder`
@@ -229,7 +277,7 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the pricing section is HTML typed into a CMS page: its prices ("Zdarma", "Profesionální 490 Kč/měsíc") are not the plans a customer pays for (`subscription_plans`: 50 and 100 CZK in the development database on 2026-11-24) and nothing keeps them in step. Its Tailwind classes have no dark variants, so the plans are hardly readable in the dark theme. Found 2026-11-24 while checking the homepage in the browser.
 - **Fix (decided 2026-11-24, after "Subscription screens with placeholder content" and "Plan and feature names are in one language"):** the homepage shows the most popular plan and the free plan through the same Payment Query and Blade component as the plan list, with prices from the plans formatted by `MoneyFormatterInterface`; the `cenik` page, `PRICE_PAGE_SLUG` and `$pricePage` are deleted. There is no free plan yet. To decide: how the most popular plan is marked, and how the free plan is stored (a plan nobody pays for, or the plan-less role `frontend_user` of "Plan roles are not built").
 
-## Step 20: System admin screens
+## Step 21: System admin screens
 
 ### Cron task schedule computed in the model
 - **Where:** `app/Models/CronTask.php` (`getCronExpression()`, `getNextRunDate()`), `app/Console/Commands/TestCronExpression.php`, `routes/console.php`
@@ -281,9 +329,9 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the admin offers Slovak, but Backpack itself ships no Slovak texts, so buttons, pagination, filters and messages of every admin screen stay English in `sk`. Only the role and permission screens are covered, by `lang/vendor/backpack/sk/permissionmanager.php`.
 - **Fix:** add `lang/vendor/backpack/sk/{base,crud}.php` with the keys of the package's `en` files, checked against the package after each Backpack upgrade; or drop Slovak from the admin locales.
 
-## Step 21: Conversion to the standard
+## Step 22: Conversion to the standard
 
-The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item below is a gap between that standard and the code; convert one bounded context at a time with `/convert-to-standard`, in the order of their dependencies: Shared, User, Party, Product, Invoice, Expense, Payment, Analytics, Content. A context conversion takes every item of this section that applies to it and the context's own items here, and raises the Larastan level as far as the converted code allows (step 23). The application layer was converted to use cases in step 11 (the permission gate, finished 2026-11-18 in branch `ls-system-gate`).
+The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item below is a gap between that standard and the code; convert one bounded context at a time with `/convert-to-standard`, in the order of their dependencies: Shared, User, Party, Product, Invoice, Expense, Payment, Analytics, Content. A context conversion takes every item of this section that applies to it and the context's own items here, and raises the Larastan level as far as the converted code allows (step 24). The application layer was converted to use cases in step 11 (the permission gate, finished 2026-11-18 in branch `ls-system-gate`).
 
 ### PHP syntax and readability rollout
 - **Where:** project PHP, maintained PHP examples and authored PHP expressions in Blade; enforcement in `phpcs.xml`, `pint.json` and `phpcs/Billex/`.
@@ -397,7 +445,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 
 ### Tests that pin structure instead of behaviour
 - **Where:** `tests/Feature` only (`tests/Unit` was cleaned up 2026-10-25, branch `ls-unit-tests`): 27 `class_exists`/`method_exists` calls, 23 files using reflection, 24 `$fillable`/`$casts` references (e.g. `tests/Feature/Models/*`)
-- **Fix:** delete structural tests and convert the rest with each context (step 21), use `PermissionCatalog` and migrations (`rules/testing.md`). The business/contact branch removes the obsolete Party interface-presence test and permission-schema fallbacks; both shared HTTP fixtures now use the catalog.
+- **Fix:** delete structural tests and convert the rest with each context (step 22), use `PermissionCatalog` and migrations (`rules/testing.md`). The business/contact branch removes the obsolete Party interface-presence test and permission-schema fallbacks; both shared HTTP fixtures now use the catalog.
 
 ### Translations
 - **Where:** 44 `trans()` calls in `app/` and `resources/views`; 9 form requests with `messages()`; `lang/*/admin.php` sections `dashboard`, `user_activity`, `user`, `auth`, `general`; `lang/*/emails.php` calls `config()` and `date()`
@@ -433,11 +481,6 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** the column exists without a foreign key, and no model, form or query uses it.
 - **Fix:** delete the column from the migration (Billex is not in production).
 
-### Expense categories share the expense permissions
-- **Where:** `Admin\ExpenseCategoryCrudController` (`expense.*` in `allowHeldOperations()`), `PermissionCatalog`
-- **Problem:** expense categories are reference data shared by all users, but an admin who may edit expenses may also create, rename and delete their categories; the other reference data have their own permissions (`payment_method.*`, `bank.*`, `product_category.*` since `ls-product-archive`), as `docs/prd/PRD_PERMISSIONS.md` requires for each admin operation. Expense categories added 2026-11-24.
-- **Fix:** `expense_category.*` (`view`, `create`, `update`, `delete`) in the admin guard through the `add-permission` skill, granted to the roles that manage reference data.
-
 ### Product form fields carry copied Backpack keys
 - **Where:** `app/Infrastructure/Forms/Products/ProductFormFields.php` (`category_id` and `tax_id`), used by `Frontend\ProductController`
 - **Problem:** both selects declare `'entity' => 'paymentStatus'`, copied from another form, next to `model` and `attribute`. The frontend product views read none of these Backpack keys, so nothing breaks today, but a reader or a later reuse of the fields gets a relation the product does not have. Found 2026-11-26.
@@ -448,7 +491,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** the active/archived filter of the product, business and contact lists is defined in the controllers, with its name, type, label and values, while `.claude/rules/admin.md` keeps filter definitions in `app/Infrastructure/Forms/<Context>/<Entity>FormFields`. Left in place in branch `ls-product-archive` (decided 2026-12-08), because the product fields are still the legacy trait above.
 - **Fix:** with the conversion of the product fields to a class in Forms/Product, move both status filters into the Forms classes and keep only the add call and the clause in the controllers.
 
-## Step 22: Frontend, API and routes
+## Step 23: Frontend, API and routes
 
 ### Page search reads its query unvalidated
 - **Where:** `Frontend\PageController::search()`, route `frontend.pages.search`
@@ -468,7 +511,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 ### Public country and conversion API without a caller
 - **Where:** `/api/countries`, `/api/countries/{code}` (`CountryController`, `CountryApplicationService`, `CountryServiceInterface`, `CountryService`), `/api/currencies/convert` (`CurrencyController::convertCurrency()`, `CurrencyApplicationService::convert()`), their tests
 - **Problem:** only the tests call them. `CountryService` reads country names from restcountries.com, while every country select uses `CountryOptionsPresenter` (ICU); the conversion is done in the browser from `/api/currencies/exchange-rate` ("Currency conversion of invoice items happens in the browser"). Found 2026-11-24 while writing [the Shared kernel page](system/SHARED.md).
-- **Fix:** delete the routes, the code behind them and their tests, and refresh the provider snapshot; the exchange rate endpoint stays until step 15 replaces it.
+- **Fix:** delete the routes, the code behind them and their tests, and refresh the provider snapshot; the exchange rate endpoint stays until step 16 replaces it.
 
 ### Invoice list sorts through hand-written headers
 - **Where:** `resources/views/livewire/invoice/invoice-list.blade.php`
@@ -489,6 +532,11 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Where:** `resources/views/livewire/invoice/issue-invoice-dialog.blade.php`, `resources/views/livewire/invoice/issue-corrective-document-dialog.blade.php`, `resources/views/components/form/input.blade.php`
 - **Problem:** the number and date fields of both dialogs repeat the label, input and error markup with its class list by hand instead of a component (`rules/frontend.md`, Styling). `x-form.input` does not fit as it is: it always binds with `wire:model.blur`, while the dialogs bind with `wire:model` and `wire:model.live`. Found 2026-12-09 in branch `ls-confirmation-dialogs`.
 - **Fix:** let `x-form.input` take the binding modifier and render the dialog fields with it, checked on the forms that already use it.
+
+### The invoice list has no action for a corrective document
+- **Where:** `app/Livewire/Invoice/InvoiceList.php` and its view, `resources/views/frontend/invoices/show.blade.php`
+- **Problem:** a corrective document is created only from the detail of an issued invoice; the list offers no shortcut, although correcting an invoice is a common task. Asked by the project owner on 2026-12-11; a corrective document stays created only from its invoice ([D-050](adr/D-050-issued-documents.md), point 13).
+- **Fix:** a "Create corrective document" action in the row of every issued invoice of the list, leading to the same form as the detail.
 
 ### Invoice forms
 - **Where:** `resources/views/frontend/invoices/create.blade.php` (guest and signed-in user) and `resources/views/frontend/invoices/edit.blade.php`; `InvoiceFormFields` (`app/Infrastructure/Forms/Invoice/`), `InvoiceCreateFieldSetFactory`, `FieldDTO`, `FieldSetDTO` and `FieldType` (`app/Application/Shared/Form`, used only by these forms), `InvoiceFormDTO::$fields`, `InvoiceCreateFieldSetFactoryTest`, `InvoiceFormFieldsFeatureTest`
@@ -534,18 +582,18 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** index routes are plural without an action, the others singular (`frontend.clients` vs `frontend.client.create`); API names follow no pattern (`api.client`, `api.client.default`); URLs are singular (`/client`, `/invoice/{id}/edit`); custom actions vary (`set-template`, `save-to-contacts`, `status/{status}`).
 - **Fix (decided 2026-10-20):** plural URLs and `<area>.<resource plural>.<action>` names through `Route::resource()` / `apiResource()`, custom actions as kebab-case verbs (`rules/http.md`, Routes); update all references.
 
-## Step 23: After the conversion
+## Step 24: After the conversion
 
 ### Larastan level
 - **Where:** `phpstan.neon`
 - **Problem:** Larastan runs at level 2 (2026-11-11, branch `ls-larastan-level`: generic relation types on the models, stubs for Backpack's fluent column and field API and the Spatie permission relations in `phpstan/stubs/`, columns written out in the migrations). Level 3 reports 43 more errors, level 6 978 (2026-11-11). One level applies to the whole codebase. Array value types are not checked yet: `phpcs.xml` leaves out `SlevomatCodingStandard.TypeHints.*.MissingTraversableTypeHintSpecification` (about 1150 signatures without `list<…>` / `array<string, …>`), which Larastan reports from level 6.
-- **Fix:** raise the level once the whole codebase passes the next one: levels 2–6 while the contexts are converted (step 21), 7–10 (`max`) after that, one level per branch. No baseline file and no ignore comments.
+- **Fix:** raise the level once the whole codebase passes the next one: levels 2–6 while the contexts are converted (step 22), 7–10 (`max`) after that, one level per branch. No baseline file and no ignore comments.
 
 ### Architecture guards are migration scaffolding
 - **Where:** `config/ddd_guard.php` (allowlist for the deleted app/Services, scan path app/Policies, Bitbucket detection), `ddd:legacy-report`, `architecture/baselines/legacy_report_latest.json` and `architecture/baselines/provider_snapshot.json` (README still describes a throwaway container)
 - **Fix:** after the conversion, replace with Larastan and architecture tests of the dependency table in `rules/architecture.md`; delete the baselines and their commands.
 
-## Step 24: Before production
+## Step 25: Before production
 
 ### Entity limit counts can deadlock across owners
 - **Where:** `EloquentLimitedEntityCounter::countActiveForUpdate` and `countCreatedSinceForUpdate`, `EloquentTransactionBoundary`

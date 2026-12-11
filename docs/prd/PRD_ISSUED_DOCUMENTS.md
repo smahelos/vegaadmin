@@ -23,7 +23,7 @@ The goal is that:
 - **Corrective document**: a document that corrects one issued invoice by stating differences. A VAT payer's is a "corrective tax document" (opravný daňový doklad), a non-payer's a "corrective document" (opravný doklad).
 - **Business case**: an invoice together with all its issued corrective documents.
 - **Current state of an invoice**: its lines plus the difference lines of all its issued corrective documents.
-- **Amount owed**: the invoice total plus the totals of all its corrective documents, minus payments recorded in step 18.
+- **Amount owed**: the invoice total plus the totals of all its corrective documents, minus payments recorded in step 14.
 - **Fully corrected invoice**: an invoice with at least one issued corrective document whose business case totals zero; an invoice of zero that was never corrected is not fully corrected.
 
 ## 3. Life cycle
@@ -115,7 +115,7 @@ Decided with the project owner on 2026-12-08.
 ## 5. Payment, reminders and statistics
 
 - Only an invoice has a payment status, `pending` or `paid`; it stands for the whole business case. A corrective document has none.
-- The payment status "cancelled" and "partially paid" no longer exist. Recording partial payments comes with step 18, which must be delivered before production.
+- The payment status "cancelled" and "partially paid" no longer exist. Recording partial payments comes with step 14, which must be delivered before production.
 - The amount owed is shown on the detail of an unpaid invoice; a paid one shows none, because its status stands for the whole business case. Reminders go to issued, unpaid invoices past their due date (and on the days before it that the reminder task sets) with an amount owed above zero; the reminder states the amount owed and has no QR payment. The amount owed is the exact sum, so a remainder of VAT rounding (section 9) is reminded of. A fully corrected invoice gets no reminder.
 - The overdue count follows the same rule as the reminders.
 - Revenue in the statistics is the tax base (a non-payer's total) of issued invoices and corrective documents, each in the period of its tax point date or day of correction. A corrective document lowering the price lowers the revenue of its own period; the corrected invoice stays in its own period. Drafts never count.
@@ -142,22 +142,22 @@ A non-payer's document states no VAT and states "Not a VAT payer".
 - The admin shows invoices and corrective documents read-only: the list, the detail and the stored PDF. It cannot create, edit, issue or delete them.
 - The monthly invoice quota counts invoices issued in the quota window and is checked at issue ([PRD: Entity limits](PRD_ENTITY_LIMITS.md), section 3). Drafts and corrective documents do not count; creating drafts is limited only by the rate limit.
 - Issued documents and their PDFs are kept in the main tables for 10 years while the account exists. There is no automatic archiving of documents: `db:archive`, its archive policies and the invoice archive table are removed.
-- Exporting all documents and PDFs before an account is erased is step 24, not this document.
+- Exporting all documents and PDFs before an account is erased is step 25, not this document.
 
 ## 8. Exclusions
 
-- Recording payments, partial payments and refunds, bank matching (step 18).
-- Exchange rates stored with the document (step 15).
-- Sending documents by e-mail (step 14).
+- Recording payments, partial payments and refunds, bank matching (step 14).
+- Exchange rates stored with the document (step 16).
+- Sending documents by e-mail (step 15).
 - Advance invoices and other document types.
 - Changing the template or the language of an issued document, and editing an issued document with an audit log.
 - Corrective documents of corrective documents, and corrections of a draft.
 - Editing the price of a loaded line directly on the corrective form (done as cancel and add).
-- The export of documents before an account is erased (step 24).
+- The export of documents before an account is erased (step 25).
 
 ## 9. Legal points to confirm with an accountant
 
-To be confirmed before production (step 24), not before delivering this document:
+To be confirmed before production (step 25), not before delivering this document:
 
 - one series for invoices and corrective documents, without prefixes;
 - a corrective document without lines as the correction of a formal error;

@@ -152,7 +152,7 @@ final class SubscriptionController extends Controller
             );
         }
 
-        // shortcut: the page reads the model with its plan and payments, TECH_DEBT step 19 "Subscription screens with placeholder content"
+        // shortcut: the page reads the model with its plan and payments, TECH_DEBT step 20 "Subscription screens with placeholder content"
         $subscriptionQuery = Subscription::with(['subscriptionPlan', 'payments']);
         $subscription = $subscriptionQuery->findOrFail($active->id);
 

@@ -1,6 +1,6 @@
 # Expense context
 
-Status: maintained map of the code on `main`, last checked 2026-11-24. Start with [the system overview](OVERVIEW.md). The parties an expense stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The planned model of a received document (document type, VAT lines, payment state instead of the approval statuses) is step 13 of [TECH_DEBT](../TECH_DEBT.md#step-13-expenses-as-received-documents); until then an expense is one amount with an optional tax amount.
+Status: maintained map of the code on `main`, last checked 2026-11-24. Start with [the system overview](OVERVIEW.md). The parties an expense stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The planned model of a received document (document type, VAT lines, payment state instead of the approval statuses) is step 13 of [TECH_DEBT](../TECH_DEBT.md#step-13-received-documents); until then an expense is one amount with an optional tax amount.
 
 The documents the user receives and pays: supplier, own business, date, amount, category, status and attachments. Expenses are entered only in the admin; the frontend shows them only in the dashboard chart (Analytics). Composition root: `ExpenseServiceProvider`.
 

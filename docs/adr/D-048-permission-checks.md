@@ -48,4 +48,4 @@ Permissions were checked in several places: `authorize()` of form requests, `req
 - `authorize()` is removed only in the commit that adds the check replacing it.
 - A broad `catch` around a use case would turn a 403 or 404 into a generic error, so such catches are narrowed with the conversion.
 - A Command that calls outside the database declares it with `CallsOutsideDatabaseInterface`, and its handler opens the transaction only around its writes.
-- The system admin screens need use cases and ports before their requests lose `authorize()`. They form the `System` context. `DatabaseDashboardController` follows in TECH_DEBT step 20 and keeps its form request until then.
+- The system admin screens need use cases and ports before their requests lose `authorize()`. They form the `System` context. `DatabaseDashboardController` follows in TECH_DEBT step 21 and keeps its form request until then.

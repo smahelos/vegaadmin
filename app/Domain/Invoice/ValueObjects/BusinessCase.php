@@ -43,7 +43,7 @@ final readonly class BusinessCase
         );
     }
 
-    /** The invoice total plus its corrections; recorded payments come with step 18 of TECH_DEBT */
+    /** The invoice total plus its corrections; recorded payments come with step 14 of TECH_DEBT */
     public function amountOwed(): Money
     {
         return $this->invoiceTotal->add($this->correctionsTotal);

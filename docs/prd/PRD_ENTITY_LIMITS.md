@@ -3,7 +3,7 @@
 Date: 2026-11-06. Version: 1.0. Status: approved product specification (project owner, 2026-11-06).
 Decision: [D-047](../adr/D-047-entity-limits.md). Related: [PRD: Businesses and contacts](PRD_BUSINESSES_AND_CONTACTS.md) (capacity, archiving, downgrade).
 
-The product decisions were agreed with the project owner on 2026-11-06. Numeric limit values of the plans are not part of this document; they are decided with the plans (TECH_DEBT step 19).
+The product decisions were agreed with the project owner on 2026-11-06. Numeric limit values of the plans are not part of this document; they are decided with the plans (TECH_DEBT step 20).
 
 ## 1. Problem and goal
 
@@ -81,12 +81,12 @@ No other entity is limited. Admin reference data (taxes, banks, payment methods,
 
 ## 5. Exclusions
 
-- Numeric limit values of the plans (step 19).
+- Numeric limit values of the plans (step 20).
 - Warnings before reaching a limit (for example at 80 %) and limit e-mails.
 - Per-user limit exceptions, add-on packages and combining several roles.
 - Daily, weekly or yearly limits; limits on amounts or file sizes.
 - Limits for guests and for admin reference data.
-- Payments, proration and the moment a cancelled subscription ends (step 18).
+- Payments, proration and the moment a cancelled subscription ends (step 19).
 
 ## 6. Acceptance criteria
 
@@ -106,11 +106,11 @@ No other entity is limited. Admin reference data (taxes, banks, payment methods,
 | A12 | The refusal message is translated in all four locales and links to the plans. |
 | A13 | The dashboard and the create form show usage and limit per entity; unlimited is shown as such. |
 | A14 | An admin can set number, unlimited or not allowed per entity for a `web` role, and sees a user's usage on their detail. |
-| A15 | Activating a subscription assigns the plan's role; its end assigns `frontend_user` (step 19). |
-| A16 | The plan pages show limit values taken from the plan role (step 19). |
+| A15 | Activating a subscription assigns the plan's role; its end assigns `frontend_user` (step 20). |
+| A16 | The plan pages show limit values taken from the plan role (step 20). |
 | A17 | Creating faster than the configured rate limit is refused with HTTP 429, for users and for guest invoices. |
 
 ## 7. Delivery
 
 - **Step 10 (entity limit conversion):** sections 3, 4.1–4.5 and 4.7; A01–A14 and A17. A04 and the issued-invoice part of section 3 follow step 12.
-- **Step 19 (subscription plans):** section 4.6; A15–A16 and the numeric values.
+- **Step 20 (subscription plans):** section 4.6; A15–A16 and the numeric values.
