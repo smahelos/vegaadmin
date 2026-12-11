@@ -37,7 +37,7 @@ The goal is that:
 
 ### 3.3 When a change applies
 
-- A role assigned or replaced through the application (registration, the admin user form, `user:assign-role`, and the plan change of step 19) applies to the rest of the same request and to every later one. Registration relies on this: the new account's first business is created under the role assigned a moment before.
+- A role assigned or replaced through the application (registration, the admin user form, `user:assign-role`, and the plan change of step 20) applies to the rest of the same request and to every later one. Registration relies on this: the new account's first business is created under the role assigned a moment before.
 - A change of a role's permissions in the admin role screen, and a change of a role's limits in the role limits screen, applies from the next request of each affected person, without signing in again. A request already running finishes with what it read.
 - This keeps [PRD: Permissions](PRD_PERMISSIONS.md) 4.6 (a change applies from the person's next action) and [PRD: Entity limits](PRD_ENTITY_LIMITS.md) 4.3 (a new plan role applies immediately).
 

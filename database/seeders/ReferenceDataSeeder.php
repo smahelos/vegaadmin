@@ -171,7 +171,7 @@ final class ReferenceDataSeeder extends Seeder
 
     /**
      * Limits of the plan roles (D-047): null unlimited, 0 not allowed. The values are decided with the plans in
-     * TECH_DEBT step 19.
+     * TECH_DEBT step 20.
      *
      * @var array<string, array{invoices: ?int, expenses: ?int, businesses: ?int, contacts: ?int, products: ?int}>
      */

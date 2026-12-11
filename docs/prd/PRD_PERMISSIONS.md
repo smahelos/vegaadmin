@@ -94,10 +94,10 @@ An action that fails stores nothing. The exception is an action that calls outsi
 
 ## 5. Exclusions
 
-- Which frontend roles exist and which plan grants what (step 19); entity limits themselves ([D-047](../adr/D-047-entity-limits.md)).
+- Which frontend roles exist and which plan grants what (step 20); entity limits themselves ([D-047](../adr/D-047-entity-limits.md)).
 - Automation for bank connections: the actor is defined here and built with its first use.
-- The checks of the database dashboard stay on its form request until step 20; it still requires `system.configure`.
-- Permissions that no code checks yet (step 22).
+- The checks of the database dashboard stay on its form request until step 21; it still requires `system.configure`.
+- Permissions that no code checks yet (step 23).
 
 ## 6. Acceptance criteria
 
@@ -134,4 +134,4 @@ All in TECH_DEBT step 11, one PR per phase, in the phases listed there:
 
 - **Phase 1 (names):** section 3; A01, A02, A22.
 - **Phases 2–7 (the gate, context by context: Product, Party, User, Invoice, Payment and Analytics, Content and Shared):** sections 4.1–4.7 and 4.9; each phase covers A03–A15, A18, A19, A21, A23 and A24 for its context. Bank accounts (section 4.8, A20) come with Party.
-- **Phase 8 (admin):** the admin part of section 4.5; A16 and A17. The database dashboard joins in step 20.
+- **Phase 8 (admin):** the admin part of section 4.5; A16 and A17. The database dashboard joins in step 21.

@@ -152,7 +152,7 @@ The company number has a hint that a foreign company enters the number from its 
 
 ## 6. Seeders and factories (Q37, Q38)
 
-- `ReferenceDataSeeder`: the two capacity limits assigned to `frontend_user` and `frontend_user_plus`; the `clients` / `suppliers` archive policies are deleted and none is added for businesses or contacts (they are erased only with the account, step 24).
+- `ReferenceDataSeeder`: the two capacity limits assigned to `frontend_user` and `frontend_user_plus`; the `clients` / `suppliers` archive policies are deleted and none is added for businesses or contacts (they are erased only with the account, step 25).
 - `DevelopmentDataSeeder`, per frontend account: two active businesses (the default with a Czech account and a second EUR IBAN account) and one archived; today's six contacts (one Austrian), one without a company number, one archived, two expense suppliers with an account; invoices mostly with a contact and two with a one-off customer; expenses with a contact supplier and one-off. Everything within the 10 / 16 limits.
 - Factories `BusinessFactory`, `ContactFactory`, `AddressFactory`, `BankAccountFactory` replace the old pairs; ClientFactory and SupplierFactory are deleted. Business and Contact factories expose `archived()`; bank-account fixtures set `archived_at` through factory state. Addresses have no archive state in this version.
 

@@ -11,7 +11,7 @@ use App\Domain\User\ValueObjects\UserId;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Guards the database dashboard until its actions become use cases (docs/TECH_DEBT.md, step 20).
+ * Guards the database dashboard until its actions become use cases (docs/TECH_DEBT.md, step 21).
  */
 final class DatabaseDashboardRequest extends FormRequest
 {

@@ -2,7 +2,7 @@
 
 Status: maintained map of the code on `main`, last checked 2026-11-25. Start with [the system overview](OVERVIEW.md). Permissions are in `rules/permissions.md`; the payment reminders a cron task runs are in [INVOICE.md](INVOICE.md).
 
-The admin screens that run the application rather than the business: cron tasks and the scheduler, clearing the application caches, and database maintenance. Composition root: `SystemServiceProvider`. Cron tasks and caches follow the standard; database maintenance predates it and works through models, `DB::` and Artisan calls in the controller and the console commands ("Step 20: System admin screens" in [TECH_DEBT](../TECH_DEBT.md)).
+The admin screens that run the application rather than the business: cron tasks and the scheduler, clearing the application caches, and database maintenance. Composition root: `SystemServiceProvider`. Cron tasks and caches follow the standard; database maintenance predates it and works through models, `DB::` and Artisan calls in the controller and the console commands ("Step 21: System admin screens" in [TECH_DEBT](../TECH_DEBT.md)).
 
 ## Entities
 
@@ -57,7 +57,7 @@ Every screen needs `system.configure`: the menu, the CRUD screens (`DatabaseMain
 | `db:health-check` (`DatabaseHealthCheckCommand`) | connection, cache and buffer pool status into `database_health_metrics`, alerts into `database_health_alerts` |
 | `db:clean-metrics` (`CleanPerformanceMetrics`) | deletes old and duplicate rows of `performance_metrics` |
 
-Known faults of these screens are in "Step 20: System admin screens" and the conversion notes of "Step 21: Conversion to the standard" in [TECH_DEBT](../TECH_DEBT.md): invented sample metrics, Chart.js without a pinned version, hand-built list columns.
+Known faults of these screens are in "Step 21: System admin screens" and the conversion notes of "Step 22: Conversion to the standard" in [TECH_DEBT](../TECH_DEBT.md): invented sample metrics, Chart.js without a pinned version, hand-built list columns.
 
 ## Events
 

@@ -1,6 +1,6 @@
 # D-050: Issued Documents Are Frozen at Issue and Corrected Only by Corrective Documents
 
-Status: Accepted 2026-11-25
+Status: Accepted 2026-11-25, point 18 amended by [D-052](D-052-payments.md) on 2026-12-11
 Product specification: [PRD: Issued documents](../prd/PRD_ISSUED_DOCUMENTS.md).
 Related: [D-044](D-044-document-tables.md) (document tables, accepted with this decision), [D-046](D-046-money-amounts.md) (point 1 and 2 amended by this decision), [D-047](D-047-entity-limits.md) (the invoice quota counts issued invoices), [D-045](D-045-businesses-and-contacts.md) (parties stored on documents), step 12 of [TECH_DEBT](../TECH_DEBT.md#order-of-work).
 
@@ -47,11 +47,11 @@ Billex is not in production; no stored invoice has to be converted.
 ### Money and payment
 
 17. **`Money` may be negative** ([D-046](D-046-money-amounts.md) amended). Line totals, VAT lines, document totals, statistics and the amount owed can be negative; non-negativity is checked where it is a rule of the value: unit prices, a QR payment amount, subscription amounts.
-18. **The invoice carries the payment of the whole business case.** `payment_status` (`pending`, `paid`) exists only on invoices; `CANCELLED` leaves `InvoiceStatus`. The amount owed is the invoice total plus the totals of all its corrective documents (minus recorded payments from step 18). A positive corrective document prints a due date and a QR payment of its difference with the invoice's variable symbol; a negative one prints no QR payment. In step 18 the payment status stays a stored column, recomputed in the transaction that records a payment.
+18. **The invoice carries the payment of the whole business case.** `payment_status` (`pending`, `paid`) exists only on invoices; `CANCELLED` leaves `InvoiceStatus`. The amount owed is the invoice total plus the totals of all its corrective documents (minus recorded payments from step 14). A positive corrective document prints a due date and a QR payment of its difference with the invoice's variable symbol; a negative one prints no QR payment. In step 14 the payment status stays a stored column, recomputed in the transaction that records a payment. Amended by [D-052](D-052-payments.md): `payment_status` is `pending`, `partially_paid`, `paid` or `overpaid`, derived from the payments matched with the document and also kept on received documents; nobody sets it by hand.
 
 ### Retention
 
-19. **Issued documents and their PDFs stay in the main tables for 10 years while the account exists.** `db:archive`, `archive_policies` and `invoices_archive` are deleted. Exporting the documents before an account is erased belongs to step 24.
+19. **Issued documents and their PDFs stay in the main tables for 10 years while the account exists.** `db:archive`, `archive_policies` and `invoices_archive` are deleted. Exporting the documents before an account is erased belongs to step 25.
 
 ### Products
 
@@ -80,6 +80,6 @@ Billex is not in production; no stored invoice has to be converted.
 - The admin shows documents read-only, with the stored PDF; its create, update and delete operations of invoices are removed (`ls-invoice-issue`; the PDF comes with the stored file in `ls-invoice-stored-pdf`). Only the owner issues a document.
 - The monthly invoice quota ([D-047](D-047-entity-limits.md)) is checked at issue and counts issued invoices; drafts and corrective documents do not count.
 - Statistics count the tax base of issued documents, corrective documents included, in the period of their tax point date or correction day; drafts do not count. Reminders go to issued unpaid invoices past their due date with the amount owed.
-- Exchange rates (step 15) add their columns to the document later; no issued document predates them.
-- The decisions that depend on the law are to be confirmed by an accountant before production (step 24): one series without prefixes, a corrective document without lines as the correction of a formal error, the non-payer's corrective document, the register entry text, the VAT summary by rate (§ 29 odst. 2 ZDPH) and the start of the 10-year period. Points 369 and later of amendment 461/2024 Sb. and the guidance of the Finanční správa were not checked.
+- Exchange rates (step 16) add their columns to the document later; no issued document predates them.
+- The decisions that depend on the law are to be confirmed by an accountant before production (step 25): one series without prefixes, a corrective document without lines as the correction of a formal error, the non-payer's corrective document, the register entry text, the VAT summary by rate (§ 29 odst. 2 ZDPH) and the start of the 10-year period. Points 369 and later of amendment 461/2024 Sb. and the guidance of the Finanční správa were not checked.
 - Revisit when an accountant's review contradicts one of these points, or when a document type needs to be issued without a number of the shared series.

@@ -1,6 +1,6 @@
 # Payment context
 
-Status: maintained map of the code on `main`, last checked 2026-11-23. Start with [the system overview](OVERVIEW.md). How gateways, callbacks, subscriptions and QR codes must work is in `rules/payments.md`; the code does not meet it everywhere yet, the gaps are steps 18 and 19 of [TECH_DEBT](../TECH_DEBT.md#step-18-payments). The user's bank accounts belong to Party ([PARTY.md](PARTY.md#entities)); the plan roles and their limits to User ([USER.md](USER.md#entity-limits)).
+Status: maintained map of the code on `main`, last checked 2026-11-23. Start with [the system overview](OVERVIEW.md). How gateways, callbacks, subscriptions and QR codes must work is in `rules/payments.md`; the code does not meet it everywhere yet, the gaps are steps 19 and 20 of [TECH_DEBT](../TECH_DEBT.md#step-19-subscription-payments). The user's bank accounts belong to Party ([PARTY.md](PARTY.md#entities)); the plan roles and their limits to User ([USER.md](USER.md#entity-limits)).
 
 Subscriptions to a plan paid by card through GoPay, the QR payment code on invoices, and the reference data of banks and payment methods. Composition root: `PaymentServiceProvider`.
 
@@ -51,7 +51,7 @@ Reference data without use cases, written by Backpack through the model: plans (
 
 `GoPayGateway` is the only gateway (`app/Infrastructure/Providers/Payment/GoPayGateway.php`, credentials in `config/services.php`); `SubscriptionPaymentService` registers it in the registry under `gopay`. Tests replace it with the fakes in `tests/Support/Fakes/Payment/` and `tests/Support/Fakes/GoPay/`.
 
-What is not built: activation does not assign the plan's role, so a subscription changes no permissions or limits ("Plan roles are not built", [TECH_DEBT](../TECH_DEBT.md#step-19-subscription-plans)); nothing renews or expires a subscription and `findActive()` ignores `ends_at` ("Subscriptions never renew or expire"); a failed payment is only logged; there are no refunds ("Build refunds"). The known defects of this flow (GoPay called inside the transaction, several pending subscriptions, a cancelled subscription activated by its payment, an inactive plan, the admin setting any status) are the items of step 18.
+What is not built: activation does not assign the plan's role, so a subscription changes no permissions or limits ("Plan roles are not built", [TECH_DEBT](../TECH_DEBT.md#step-20-subscription-plans)); nothing renews or expires a subscription and `findActive()` ignores `ends_at` ("Subscriptions never renew or expire"); a failed payment is only logged; there are no refunds ("Build refunds"). The known defects of this flow (GoPay called inside the transaction, several pending subscriptions, a cancelled subscription activated by its payment, an inactive plan, the admin setting any status) are the items of step 19.
 
 `CancelSubscriptionHandler` sets `CANCELLED` and then cancels the pending payments at the gateway (`cancelSubscriptionPayment()`).
 

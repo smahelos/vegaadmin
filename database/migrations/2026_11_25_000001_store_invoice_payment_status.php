@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * The payment status of an invoice is an enum stored in its own column (D-050), not a row of the admin-managed
- * statuses table. Partially paid invoices become pending: partial payments come with payment records in step 18.
+ * statuses table. Partially paid invoices become pending: partial payments come with payment records in step 14.
  */
 return new class extends Migration
 {
