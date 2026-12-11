@@ -15,9 +15,9 @@ use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMappe
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\CorrectiveDocument;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
+use App\Models\ReceivedDocument;
 use App\Models\User;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -60,7 +60,7 @@ final class DevelopmentDataSeederTest extends TestCase
     }
 
     #[Test]
-    public function gives_every_frontend_account_businesses_contacts_and_expenses_within_its_limits(): void
+    public function gives_every_frontend_account_businesses_contacts_and_received_documents_within_its_limits(): void
     {
         $this->seed(DevelopmentDataSeeder::class);
 
@@ -71,10 +71,10 @@ final class DevelopmentDataSeederTest extends TestCase
 
             if ($account['guard'] === PermissionCatalog::BACKPACK) {
                 $this->assertFalse($businesses->exists(), $email);
-                $expenseQuery = Expense::where('user_id', $user->id);
+                $receivedDocumentQuery = ReceivedDocument::where('user_id', $user->id);
                 $this->assertSame(
                     0,
-                    $expenseQuery->count(),
+                    $receivedDocumentQuery->count(),
                     $email,
                 );
 
@@ -111,28 +111,30 @@ final class DevelopmentDataSeederTest extends TestCase
                 $email,
             );
 
-            $expenseQuery = Expense::where('user_id', $user->id);
-            $expenses = $expenseQuery->get();
+            $receivedDocumentQuery = ReceivedDocument::where('user_id', $user->id);
+            $receivedDocuments = $receivedDocumentQuery->get();
             $this->assertTrue(
-                $expenses->every(
-                    fn (Expense $expense): bool => $expense->business_id === $default->id,
+                $receivedDocuments->every(
+                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->business_id === $default->id,
                 ),
                 $email,
             );
             $this->assertTrue(
-                $expenses->contains(
-                    fn (Expense $expense): bool => $expense->contact_id !== null && $expense->bank_account_id !== null,
+                $receivedDocuments->contains(
+                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->contact_id !== null && $receivedDocument->bank_account_id !== null,
                 ),
                 $email,
             );
             $this->assertTrue(
-                $expenses->contains(fn (Expense $expense): bool => $expense->contact_id === null),
+                $receivedDocuments->contains(
+                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->contact_id === null,
+                ),
                 $email,
             );
-            // Dated when paid, so the seeded expenses leave the current month's quota free
+            // Dated when paid, so the seeded received documents leave the current month's quota free
             $this->assertFalse(
-                $expenses->contains(
-                    fn (Expense $expense): bool => $expense->created_at->greaterThan($expense->expense_date->endOfDay()),
+                $receivedDocuments->contains(
+                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->created_at->greaterThan($receivedDocument->date->endOfDay()),
                 ),
                 $email,
             );
@@ -326,10 +328,10 @@ final class DevelopmentDataSeederTest extends TestCase
         $contactQuery = Contact::whereIn('user_id', $userIds);
         $contactQuery->orderBy('name');
         $contactValues = $contactQuery->pluck('name');
-        $expenseQuery = Expense::whereIn('user_id', $userIds);
-        $expenseQuery->orderBy('expense_date');
-        $expenseQuery->orderBy('amount');
-        $expenseValues = $expenseQuery->pluck('amount');
+        $receivedDocumentQuery = ReceivedDocument::whereIn('user_id', $userIds);
+        $receivedDocumentQuery->orderBy('date');
+        $receivedDocumentQuery->orderBy('amount');
+        $receivedDocumentValues = $receivedDocumentQuery->pluck('amount');
         $invoiceQuery = IssuedDocument::whereIn('user_id', $userIds);
         $invoiceQuery->orderBy('user_id');
         $invoiceQuery->orderBy('number');
@@ -338,7 +340,7 @@ final class DevelopmentDataSeederTest extends TestCase
         return [
             'businesses' => $businessValues->all(),
             'contacts' => $contactValues->all(),
-            'expenses' => $expenseValues->all(),
+            'received_documents' => $receivedDocumentValues->all(),
             'invoices' => $invoiceValues->all(),
         ];
     }

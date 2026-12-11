@@ -30,8 +30,6 @@ use App\Http\Controllers\Admin\DatabaseDashboardController;
 use App\Http\Controllers\Admin\DatabaseMaintenanceLogCrudController;
 use App\Http\Controllers\Admin\DocumentPartyCrudController;
 use App\Http\Controllers\Admin\EntityUsageController;
-use App\Http\Controllers\Admin\ExpenseCategoryCrudController;
-use App\Http\Controllers\Admin\ExpenseCrudController;
 use App\Http\Controllers\Admin\InvoiceCrudController;
 use App\Http\Controllers\Admin\MysqlOptimizationLogCrudController;
 use App\Http\Controllers\Admin\PageCategoryCrudController;
@@ -40,6 +38,8 @@ use App\Http\Controllers\Admin\PaymentMethodCrudController;
 use App\Http\Controllers\Admin\PerformanceMetricCrudController;
 use App\Http\Controllers\Admin\ProductCategoryCrudController;
 use App\Http\Controllers\Admin\ProductCrudController;
+use App\Http\Controllers\Admin\ReceivedDocumentCategoryCrudController;
+use App\Http\Controllers\Admin\ReceivedDocumentCrudController;
 use App\Http\Controllers\Admin\RoleLimitCrudController;
 use App\Http\Controllers\Admin\StatusCategoryCrudController;
 use App\Http\Controllers\Admin\StatusCrudController;
@@ -145,8 +145,8 @@ Route::group(
         $route->middleware('allowed:' . RestoreProduct::class);
         $route->middleware('throttle:create');
         Route::crud('product-category', ProductCategoryCrudController::class);
-        Route::crud('expense', ExpenseCrudController::class);
-        Route::crud('expense-category', ExpenseCategoryCrudController::class);
+        Route::crud('received-document', ReceivedDocumentCrudController::class);
+        Route::crud('received-document-category', ReceivedDocumentCategoryCrudController::class);
 
         // Database Management Routes
         $route = Route::get('database-dashboard', [DatabaseDashboardController::class, 'index']);

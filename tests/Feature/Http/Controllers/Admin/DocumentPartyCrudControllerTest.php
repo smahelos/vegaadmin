@@ -139,7 +139,7 @@ final class DocumentPartyCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function expense_accounts_come_only_from_the_selected_contact(): void
+    public function received_document_accounts_come_only_from_the_selected_contact(): void
     {
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $this->regularUser->id]);

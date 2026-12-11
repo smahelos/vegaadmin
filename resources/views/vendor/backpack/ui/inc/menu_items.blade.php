@@ -73,14 +73,14 @@
 @endholds
 
 {{-- 3. Financial Management --}}
-@holds(Permission::EXPENSE_VIEW, Permission::TAX_VIEW, Permission::BANK_VIEW, Permission::PAYMENT_METHOD_VIEW)
+@holds(Permission::RECEIVED_DOCUMENT_VIEW, Permission::TAX_VIEW, Permission::BANK_VIEW, Permission::PAYMENT_METHOD_VIEW)
 <x-backpack::menu-dropdown title="{{ __('admin.finance.title') }}" icon="la la-coins text-warning">
-    @holds(Permission::EXPENSE_VIEW)
+    @holds(Permission::RECEIVED_DOCUMENT_VIEW)
     <x-backpack::menu-dropdown-header title="{{ __('admin.finance.expenses') }}" />
-    <x-backpack::menu-dropdown-item title="{{ __('expenses.entity.plural') }}" icon="la la-receipt"
-        :link="backpack_url('expense')" />
-    <x-backpack::menu-dropdown-item title="{{ __('expenses.categories.entity.plural') }}" icon="la la-tags"
-        :link="backpack_url('expense-category')" />
+    <x-backpack::menu-dropdown-item title="{{ __('received_documents.entity.plural') }}" icon="la la-receipt"
+        :link="backpack_url('received-document')" />
+    <x-backpack::menu-dropdown-item title="{{ __('received_documents.categories.entity.plural') }}" icon="la la-tags"
+        :link="backpack_url('received-document-category')" />
     @endholds
 
     @holds(Permission::TAX_VIEW, Permission::BANK_VIEW, Permission::PAYMENT_METHOD_VIEW)

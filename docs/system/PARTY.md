@@ -2,7 +2,7 @@
 
 Status: maintained map of the code on `main`, last checked 2026-11-23. Start with [the system overview](OVERVIEW.md). The schema and the reasons are in [the design](../design/DESIGN_BUSINESSES_AND_CONTACTS.md), the behaviour in `docs/prd/PRD_BUSINESSES_AND_CONTACTS.md`, the tests of each acceptance criterion in [the verification map](../prd/VERIFICATION_BUSINESSES_AND_CONTACTS.md), the decision in `docs/adr/D-045-businesses-and-contacts.md`.
 
-The user's businesses (their own identity on documents) and contacts (anyone they do business with), with their addresses and bank accounts, and the copies of both that invoices and expenses store. Supplier and customer are roles on a document, not entities. Composition root: `PartyServiceProvider`.
+The user's businesses (their own identity on documents) and contacts (anyone they do business with), with their addresses and bank accounts, and the copies of both that invoices and received documents store. Supplier and customer are roles on a document, not entities. Composition root: `PartyServiceProvider`.
 
 ## Entities
 
@@ -12,7 +12,7 @@ The user's businesses (their own identity on documents) and contacts (anyone the
 | Contact | `contacts` | `App\Models\Contact`, `ContactDTO`, `ContactId`, ports `ContactReadRepositoryInterface` and `ContactWriteRepositoryInterface` (`EloquentContactRepository`) |
 | Address | `addresses`, one per business or contact | `Address`, inside `PartyProfile` |
 | Bank account | `bank_accounts`, owned by a business or a contact (`AccountOwner`) | `BankAccountDTO`, `BankAccountId`, ports `BankAccountReadRepositoryInterface` and `BankAccountWriteRepositoryInterface` (`EloquentBankAccountRepository`); the account number itself is Payment's `BankAccount` |
-| Document party | `supplier_*`, `customer_*` and `account_*` columns of `issued_documents` and `expenses` | `DocumentParties`, `DocumentPartyDTO`, `DocumentAccountDTO`, `EloquentDocumentPartiesMapper` |
+| Document party | `supplier_*`, `customer_*` and `account_*` columns of `issued_documents` and `received_documents` | `DocumentParties`, `DocumentPartyDTO`, `DocumentAccountDTO`, `EloquentDocumentPartiesMapper` |
 
 Businesses and contacts share the profile (`PartyProfile`, mapped once by `EloquentPartyProfileMapper`), the address, the bank accounts, the duplicate check (`DuplicateFinder`, `PartyRecords`), archiving instead of deleting, and the capacity limit. The user's default business is `users.default_business_id`; each business and contact has a default bank account.
 
@@ -70,10 +70,10 @@ A document stores its own copy of both parties and the payment account; a later 
 | The invoice form's party fields (frontend, guest) | `DocumentPartyPicker`, Blade components in `resources/views/components/party/` |
 | The admin document form | `AdminDocumentFormFields`, the lookups of `Admin\DocumentPartyCrudController` |
 | Validation of the document party fields | `DocumentPartyInput` (rules shared with `PartyInput`) |
-| Copying a business or contact into the document | `DocumentBusinessAssembler`, `DocumentCounterpartyAssembler`, called by `InvoicePartiesAssembler` and `ExpensePartiesAssembler` |
+| Copying a business or contact into the document | `DocumentBusinessAssembler`, `DocumentCounterpartyAssembler`, called by `InvoicePartiesAssembler` and `ReceivedDocumentPartiesAssembler` |
 | When the copy is refreshed | the business: on create, when the business changes and when the user reloads it; the customer: stored as entered (`InvoicePartiesAssembler`) |
 | Storage | `EloquentDocumentPartiesMapper` (`supplier_*`, `customer_*`, `account_*`) |
-| The supplier logo | `DocumentLogoService` copies the file for the document (invoice and expense create and update handlers) |
+| The supplier logo | `DocumentLogoService` copies the file for the document (invoice and received document create and update handlers) |
 | Printing | `PartyPrintDTO`, built by `InvoicePrintDataBuilder`, printed by `resources/views/pdfs/templates/{default,minimal,modern}.blade.php` |
 
 Short name, note and contact person are internal and never copied to a document.
@@ -88,7 +88,7 @@ The profile is written once for both entities, so a new field goes through every
 
 When documents should carry it too:
 
-- the `supplier_*` and `customer_*` columns of `issued_documents` and `expenses` (a migration), `App\Models\Expense`, `EloquentDocumentPartiesMapper`, `DocumentPartyDTO`;
+- the `supplier_*` and `customer_*` columns of `issued_documents` and `received_documents` (a migration), `App\Models\ReceivedDocument`, `EloquentDocumentPartiesMapper`, `DocumentPartyDTO`;
 - `DocumentPartyInput`, `AdminDocumentFormFields`, `DocumentPartyOptionResource`, the components `resources/views/components/party/document-contact-fields.blade.php` and `resources/views/components/party/document-profile.blade.php`, `resources/views/livewire/party/document-party-picker.blade.php`;
 - `database/factories/DocumentParties.php`;
 - printed: `PartyPrintDTO` and the three PDF templates, whose output is pinned by snapshot tests.

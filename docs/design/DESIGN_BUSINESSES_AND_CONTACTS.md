@@ -139,7 +139,7 @@ Customer revenue groups by `contact_id` (name from the contact, archived ones in
 
 - `lang/*/parties.php`: the shared profile, address and bank account fields (`parties.fields.*`, `parties.bank_accounts.*`), hints, placeholders and validation.
 - `lang/cs/businesses.php` and `lang/cs/contacts.php`: `entity`, `titles`, `actions`, `messages`, `filters` and their own fields (logo, contact person, default).
-- `lang/cs/invoices.php` and `lang/cs/expenses.php`: only the role headings (supplier, customer) and document messages. clients.php and suppliers.php go away.
+- `lang/cs/invoices.php` and lang/cs/expenses.php: only the role headings (supplier, customer) and document messages. clients.php and suppliers.php go away.
 
 | Key | cs | sk | de | en |
 |---|---|---|---|---|

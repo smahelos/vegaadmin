@@ -31,8 +31,8 @@ final readonly class GetDocumentContact extends OwnedUseCase implements QueryInt
         return Access::anyOf(
             Permission::INVOICE_CREATE,
             Permission::INVOICE_UPDATE,
-            Permission::EXPENSE_CREATE,
-            Permission::EXPENSE_UPDATE,
+            Permission::RECEIVED_DOCUMENT_CREATE,
+            Permission::RECEIVED_DOCUMENT_UPDATE,
         );
     }
 }

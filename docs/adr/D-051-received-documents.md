@@ -72,7 +72,7 @@ Billex is not in production; no stored expense has to be converted.
 
 ## Consequences
 
-- Step 13 delivers in the branches of [PRD section 11](../prd/PRD_RECEIVED_DOCUMENTS.md#11-delivery). The rename branch also renames `docs/system/EXPENSE.md`, the bounded context in `AGENTS.md` and [the system overview](../system/OVERVIEW.md).
+- Step 13 delivers in the branches of [PRD section 11](../prd/PRD_RECEIVED_DOCUMENTS.md#11-delivery). The rename branch also renames docs/system/EXPENSE.md, the bounded context in `AGENTS.md` and [the system overview](../system/OVERVIEW.md).
 - Contacts get a VAT payer flag ([PRD: Businesses and contacts](../prd/PRD_BUSINESSES_AND_CONTACTS.md) is extended in the branch that adds it).
 - Step 14, payments ([D-052](D-052-payments.md)), adds the payment state of received documents derived from matched payments, and the rule that a matched document is unmatched before deleting.
 - The small-asset flag is stored for a later asset register, which is not part of this step (a TECH_DEBT item).

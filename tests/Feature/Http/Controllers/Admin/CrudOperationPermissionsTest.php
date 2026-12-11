@@ -11,14 +11,14 @@ use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
 use App\Models\CronTask;
-use App\Models\Expense;
-use App\Models\ExpenseCategory;
 use App\Models\Page;
 use App\Models\PageCategory;
 use App\Models\PaymentMethod;
 use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ReceivedDocument;
+use App\Models\ReceivedDocumentCategory;
 use App\Models\RoleLimit;
 use App\Models\Status;
 use App\Models\StatusCategory;
@@ -54,8 +54,8 @@ final class CrudOperationPermissionsTest extends TestCase
             'corrective document' => ['corrective-document', Permission::INVOICE_VIEW],
             'cron task' => ['cron-task', Permission::CRON_TASK_VIEW],
             'database maintenance log' => ['database-maintenance-log', Permission::SYSTEM_CONFIGURE],
-            'expense' => ['expense', Permission::EXPENSE_VIEW],
-            'expense category' => ['expense-category', Permission::EXPENSE_VIEW],
+            'received document' => ['received-document', Permission::RECEIVED_DOCUMENT_VIEW],
+            'received document category' => ['received-document-category', Permission::RECEIVED_DOCUMENT_VIEW],
             'invoice' => ['invoice', Permission::INVOICE_VIEW],
             'mysql optimization log' => ['mysql-optimization-log', Permission::SYSTEM_CONFIGURE],
             'page' => ['page', Permission::PAGE_VIEW],
@@ -95,15 +95,15 @@ final class CrudOperationPermissionsTest extends TestCase
                 Permission::CRON_TASK_VIEW,
                 CronTask::class,
             ],
-            'expense' => [
-                'expense',
-                Permission::EXPENSE_VIEW,
-                Expense::class,
+            'received document' => [
+                'received-document',
+                Permission::RECEIVED_DOCUMENT_VIEW,
+                ReceivedDocument::class,
             ],
-            'expense category' => [
-                'expense-category',
-                Permission::EXPENSE_VIEW,
-                ExpenseCategory::class,
+            'received document category' => [
+                'received-document-category',
+                Permission::RECEIVED_DOCUMENT_VIEW,
+                ReceivedDocumentCategory::class,
             ],
             'page' => [
                 'page',

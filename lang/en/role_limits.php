@@ -8,7 +8,7 @@ return [
     'fields' => [
         'role' => 'Role',
         'invoices' => 'Invoices per month',
-        'expenses' => 'Expenses per month',
+        'received_documents' => 'Expenses per month',
         'businesses' => 'Businesses',
         'contacts' => 'Contacts',
         'products' => 'Products',
@@ -26,7 +26,7 @@ return [
     'usage' => [
         'title' => 'Plan usage',
         'invoices' => 'Invoices this month',
-        'expenses' => 'Expenses this month',
+        'received_documents' => 'Expenses this month',
         'businesses' => 'Active businesses',
         'contacts' => 'Active contacts',
         'products' => 'Products',

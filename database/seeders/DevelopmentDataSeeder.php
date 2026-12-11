@@ -30,10 +30,10 @@ use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMappe
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\Product;
+use App\Models\ReceivedDocument;
 use App\Models\User;
 use Database\Factories\CzechCompanyNumbers;
 use DateTimeImmutable;
@@ -47,7 +47,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * Development accounts and their data: an admin, a backend user and two users of each frontend
- * role. Every frontend user gets businesses, contacts, products, invoices and expenses over the last
+ * role. Every frontend user gets businesses, contacts, products, invoices and received documents over the last
  * fourteen months, so that every list and dashboard chart has something to show. Running it again
  * deletes the accounts' data and creates it anew; the data is the same on every run, dated
  * relative to today. Every account signs in with the password "backpack". Local and testing
@@ -166,7 +166,7 @@ final class DevelopmentDataSeeder extends Seeder
 
         $business = $this->createBusinesses($user);
         $customers = $this->createContacts($user);
-        $suppliers = $this->createExpenseSuppliers($user);
+        $suppliers = $this->createReceivedDocumentSuppliers($user);
         $catalog = $this->createProducts($user);
         $this->createInvoices(
             $user,
@@ -174,7 +174,7 @@ final class DevelopmentDataSeeder extends Seeder
             $customers,
             $catalog,
         );
-        $this->createExpenses(
+        $this->createReceivedDocuments(
             $user,
             $business,
             $suppliers,
@@ -213,7 +213,7 @@ final class DevelopmentDataSeeder extends Seeder
             $this->pdfs->delete($path);
         }
 
-        $query = DB::table('expenses');
+        $query = DB::table('received_documents');
         $query->where('user_id', $user->id);
         $query->delete();
 
@@ -459,11 +459,11 @@ final class DevelopmentDataSeeder extends Seeder
     }
 
     /**
-     * Two contacts the expenses are paid to, each with an account.
+     * Two contacts the received documents are paid to, each with an account.
      *
      * @return list<Contact>
      */
-    private function createExpenseSuppliers(User $user): array
+    private function createReceivedDocumentSuppliers(User $user): array
     {
         $office = $this->createParty(
             Contact::class,
@@ -936,18 +936,18 @@ final class DevelopmentDataSeeder extends Seeder
     }
 
     /**
-     * Two to four expenses a month, paid to one of the supplier contacts from its account or to a one-off
+     * Two to four received documents a month, paid to one of the supplier contacts from its account or to a one-off
      * supplier that is not in the contacts.
      *
      * @param  list<Contact>  $suppliers
      */
-    private function createExpenses(
+    private function createReceivedDocuments(
         User $user,
         Business $business,
         array $suppliers,
     ): void {
         $today = new DateTimeImmutable('today');
-        $categories = $this->referenceIds('expense_categories');
+        $categories = $this->referenceIds('received_document_categories');
         $paidStatus = $this->statusId('expense-statuses', 'paid-expense');
         $customer = $this->documentParty('customer', $business);
         $descriptions = [
@@ -1023,9 +1023,9 @@ final class DevelopmentDataSeeder extends Seeder
                 }
 
                 $amount = $this->random->getInt(800, 18000);
-                $expenseQuery = Expense::query();
-                // Created on its date, so the seeded expenses do not use up the current month's quota
-                $expenseQuery->create(
+                $receivedDocumentQuery = ReceivedDocument::query();
+                // Created on its date, so the seeded received documents do not use up the current month's quota
+                $receivedDocumentQuery->create(
                     [
                         'user_id' => $user->id,
                         'business_id' => $business->id,
@@ -1035,7 +1035,7 @@ final class DevelopmentDataSeeder extends Seeder
                             0,
                             count($categories) - 1,
                         )],
-                        'expense_date' => $date->format('Y-m-d'),
+                        'date' => $date->format('Y-m-d'),
                         'amount' => $amount . '.00',
                         'currency' => Currency::CZK->value,
                         'tax_amount' => number_format(

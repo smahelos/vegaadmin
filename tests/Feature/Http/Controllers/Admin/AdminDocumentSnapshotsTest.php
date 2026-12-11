@@ -7,17 +7,17 @@ namespace Tests\Feature\Http\Controllers\Admin;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
+use App\Models\ReceivedDocument;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\BuildsExpenseInput;
 use Tests\Support\BuildsInvoiceInput;
+use Tests\Support\BuildsReceivedDocumentInput;
 use Tests\TestCase;
 use Tests\Traits\CreatesAdminTestEnvironment;
 
 final class AdminDocumentSnapshotsTest extends TestCase
 {
-    use BuildsExpenseInput;
     use BuildsInvoiceInput;
+    use BuildsReceivedDocumentInput;
     use CreatesAdminTestEnvironment;
 
     protected function setUp(): void
@@ -39,7 +39,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
                 'company_number' => 'HRB 123',
             ],
         );
-        $modelFactory = Expense::factory();
+        $modelFactory = ReceivedDocument::factory();
         $document = $modelFactory->create(
             [
                 'user_id' => $this->adminUser->id,
@@ -49,13 +49,13 @@ final class AdminDocumentSnapshotsTest extends TestCase
                 'supplier_company_number' => 'HRB 123',
             ],
         );
-        $data = $this->expenseInput($business);
+        $data = $this->receivedDocumentInput($business);
         $data['user_id'] = $this->adminUser->id;
         $data['contact_id'] = $contact->id;
         $data['supplier_registration_country'] = 'DE';
         $data['supplier_company_number'] = 'HRB 999';
 
-        $httpResponse = $this->put('/admin/expense/' . $document->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $document->id, $data);
         $httpResponse->assertSessionHasErrors('supplier_company_number');
         $freshDocument = $document->fresh();
         $this->assertSame(
@@ -65,7 +65,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
         $this->assertSame($contact->id, $freshDocument->contact_id);
 
         $data['contact_id'] = null;
-        $httpResponse = $this->put('/admin/expense/' . $document->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $document->id, $data);
         $httpResponse->assertSessionHasNoErrors();
         $freshDocument = $document->fresh();
         $this->assertSame(
@@ -88,7 +88,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
                 'archived_at' => now(),
             ],
         );
-        $modelFactory = Expense::factory();
+        $modelFactory = ReceivedDocument::factory();
         $document = $modelFactory->create(
             [
                 'user_id' => $this->adminUser->id,
@@ -98,14 +98,14 @@ final class AdminDocumentSnapshotsTest extends TestCase
                 'supplier_company_number' => 'HRB 123',
             ],
         );
-        $data = $this->expenseInput($business);
+        $data = $this->receivedDocumentInput($business);
         $data['user_id'] = $this->adminUser->id;
         $data['contact_id'] = $contact->id;
         $data['supplier_registration_country'] = 'DE';
         $data['supplier_company_number'] = 'HRB 123';
         $data['supplier_name'] = 'Document-only correction';
 
-        $httpResponse = $this->put('/admin/expense/' . $document->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $document->id, $data);
         $httpResponse->assertSessionHasNoErrors();
 
         $freshDocument = $document->fresh();
@@ -137,7 +137,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
         $account = $bankAccountFactory->create(['archived_at' => now()]);
         $business->update(['archived_at' => now()]);
         $contact->update(['archived_at' => now()]);
-        $modelFactory = Expense::factory();
+        $modelFactory = ReceivedDocument::factory();
         $document = $modelFactory->create(
             [
                 'user_id' => $this->adminUser->id,
@@ -152,7 +152,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
             ],
         );
 
-        $httpResponse = $this->get('/admin/expense/' . $document->id . '/edit');
+        $httpResponse = $this->get('/admin/received-document/' . $document->id . '/edit');
         $httpResponse = $httpResponse->assertOk();
         $httpResponse = $httpResponse->assertSee('value="Saved counterparty correction"', false);
         $httpResponse = $httpResponse->assertSee('value="Saved street 12"', false);
@@ -179,7 +179,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
                 'name' => "O'Conner & Sons <Trading>",
             ],
         );
-        $modelFactory = Expense::factory();
+        $modelFactory = ReceivedDocument::factory();
         $document = $modelFactory->create(
             ['user_id' => $this->adminUser->id, 'contact_id' => $contact->id],
         );
@@ -187,7 +187,7 @@ final class AdminDocumentSnapshotsTest extends TestCase
         $httpClient = $this->withSession(
             ['_old_input' => ['contact_id' => $changed->id, 'supplier_name' => 'Typed before validation']],
         );
-        $httpResponse = $httpClient->get('/admin/expense/' . $document->id . '/edit');
+        $httpResponse = $httpClient->get('/admin/received-document/' . $document->id . '/edit');
         $httpResponse = $httpResponse->assertOk();
         $httpResponse = $httpResponse->assertSee('value="Typed before validation"', false);
         $httpResponse = $httpResponse->assertSee(

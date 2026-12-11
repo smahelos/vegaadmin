@@ -14,7 +14,7 @@ final readonly class RoleLimitDTO
     public function __construct(
         public string $role,
         public ?int $invoices,
-        public ?int $expenses,
+        public ?int $receivedDocuments,
         public ?int $businesses,
         public ?int $contacts,
         public ?int $products,
@@ -24,7 +24,7 @@ final readonly class RoleLimitDTO
     {
         return match ($entity) {
             LimitedEntity::INVOICE => $this->invoices,
-            LimitedEntity::EXPENSE => $this->expenses,
+            LimitedEntity::RECEIVED_DOCUMENT => $this->receivedDocuments,
             LimitedEntity::BUSINESS => $this->businesses,
             LimitedEntity::CONTACT => $this->contacts,
             LimitedEntity::PRODUCT => $this->products,

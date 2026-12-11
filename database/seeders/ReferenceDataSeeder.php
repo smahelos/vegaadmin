@@ -120,7 +120,7 @@ final class ReferenceDataSeeder extends Seeder
     ];
 
     /** @var array<string, array{string, string, string}> */
-    private const EXPENSE_CATEGORIES = [
+    private const RECEIVED_DOCUMENT_CATEGORIES = [
         'operating-expenses' => [
             'Operating expenses',
             "Rent and Leases\nUtilities (Electricity, Gas, Water)\nInternet and Telecommunications\nInsurance",
@@ -173,19 +173,19 @@ final class ReferenceDataSeeder extends Seeder
      * Limits of the plan roles (D-047): null unlimited, 0 not allowed. The values are decided with the plans in
      * TECH_DEBT step 20.
      *
-     * @var array<string, array{invoices: ?int, expenses: ?int, businesses: ?int, contacts: ?int, products: ?int}>
+     * @var array<string, array{invoices: ?int, received_documents: ?int, businesses: ?int, contacts: ?int, products: ?int}>
      */
     private const PLAN_ROLE_LIMITS = [
         'frontend_user' => [
             'invoices' => 10,
-            'expenses' => 10,
+            'received_documents' => 10,
             'businesses' => 10,
             'contacts' => 16,
             'products' => 5,
         ],
         'frontend_user_plus' => [
             'invoices' => null,
-            'expenses' => 10,
+            'received_documents' => 10,
             'businesses' => 10,
             'contacts' => 16,
             'products' => 5,
@@ -200,7 +200,7 @@ final class ReferenceDataSeeder extends Seeder
                 $this->seedTaxes();
                 $this->seedPaymentMethods();
                 $this->seedBanks();
-                $this->seedExpenseCategories();
+                $this->seedReceivedDocumentCategories();
                 $this->seedProductCategories();
                 $this->seedRoleLimits();
             },
@@ -276,17 +276,17 @@ final class ReferenceDataSeeder extends Seeder
         }
     }
 
-    private function seedExpenseCategories(): void
+    private function seedReceivedDocumentCategories(): void
     {
         foreach (
-            self::EXPENSE_CATEGORIES as $slug => [
+            self::RECEIVED_DOCUMENT_CATEGORIES as $slug => [
                 $name,
                 $description,
                 $color,
             ]
         ) {
             $this->upsert(
-                'expense_categories',
+                'received_document_categories',
                 ['slug' => $slug],
                 [
                     'name' => $name,

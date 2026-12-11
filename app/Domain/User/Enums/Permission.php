@@ -34,10 +34,6 @@ enum Permission: string
     case CRON_TASK_RUN = 'cron_task.run';
     case CRON_TASK_UPDATE = 'cron_task.update';
     case CRON_TASK_VIEW = 'cron_task.view';
-    case EXPENSE_CREATE = 'expense.create';
-    case EXPENSE_DELETE = 'expense.delete';
-    case EXPENSE_UPDATE = 'expense.update';
-    case EXPENSE_VIEW = 'expense.view';
     case INVOICE_CREATE = 'invoice.create';
     case INVOICE_DELETE = 'invoice.delete';
     case INVOICE_UPDATE = 'invoice.update';
@@ -64,6 +60,10 @@ enum Permission: string
     case PRODUCT_CATEGORY_UPDATE = 'product_category.update';
     case PRODUCT_CATEGORY_VIEW = 'product_category.view';
     case PROFILE_UPDATE = 'profile.update';
+    case RECEIVED_DOCUMENT_CREATE = 'received_document.create';
+    case RECEIVED_DOCUMENT_DELETE = 'received_document.delete';
+    case RECEIVED_DOCUMENT_UPDATE = 'received_document.update';
+    case RECEIVED_DOCUMENT_VIEW = 'received_document.view';
     case ROLE_CREATE = 'role.create';
     case ROLE_DELETE = 'role.delete';
     case ROLE_UPDATE = 'role.update';

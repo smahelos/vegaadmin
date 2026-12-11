@@ -18,9 +18,9 @@ use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
+use App\Models\ReceivedDocument;
 use App\Models\User;
 use App\Models\VatLine;
 use DateTimeImmutable;
@@ -472,29 +472,29 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     #[Test]
     public function expenses_sum_the_users_expenses_in_the_range_by_month(): void
     {
-        $expenseFactory = Expense::factory();
-        $expenseFactory->create(
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocumentFactory->create(
             [
                 'user_id' => $this->owner->value,
-                'expense_date' => '2026-01-03',
+                'date' => '2026-01-03',
                 'amount' => 120,
             ],
         );
-        $expenseFactory->create(
+        $receivedDocumentFactory->create(
             [
                 'user_id' => $this->owner->value,
-                'expense_date' => '2026-01-28',
+                'date' => '2026-01-28',
                 'amount' => 80,
             ],
         );
-        $expenseFactory->create(
+        $receivedDocumentFactory->create(
             [
                 'user_id' => $this->owner->value,
-                'expense_date' => '2026-03-01',
+                'date' => '2026-03-01',
                 'amount' => 50,
             ],
         );
-        $expenseFactory->create(['expense_date' => '2026-01-10', 'amount' => 999]);
+        $receivedDocumentFactory->create(['date' => '2026-01-10', 'amount' => 999]);
 
         $rows = $this->statistics(
             new GetRevenueExpenses(

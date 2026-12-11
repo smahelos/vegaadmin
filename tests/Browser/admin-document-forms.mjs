@@ -76,7 +76,7 @@ try {
  };
  let fixtures;
  // Invoices are issued on the frontend; the admin only lists and shows them (D-050)
- for(const [documentType,role] of [['expense','supplier']]) {
+ for(const [documentType,role] of [['received-document','supplier']]) {
    console.log('Checking',documentType);await go(`/admin/${documentType}/create`);await ready();
    if(!fixtures) {
      fixtures=await evaluate(`(async()=>{
@@ -91,7 +91,7 @@ try {
    await select('business_id',fixtures.businesses[0]);
    await select('contact_id',fixtures.contacts[0]);
    await compareProfile(role,fixtures.contacts[0].profile);
-   if(documentType==='expense') assert(await evaluate('!document.querySelector("[name=supplier_logo]").disabled'), 'A contact-backed expense must allow its own supplier logo upload');
+   if(documentType==='received-document') assert(await evaluate('!document.querySelector("[name=supplier_logo]").disabled'), 'A contact-backed received document must allow its own supplier logo upload');
    await select('contact_id',fixtures.contacts[1]);
    await compareProfile(role,fixtures.contacts[1].profile);
    // A programmatic selection (e.g. a validation redirect) must also fetch the complete profile by ID.
@@ -109,12 +109,12 @@ try {
        const result=await response.json();
        return {enctype:form.enctype,required:document.querySelector('[name="attachments[]"]').required,status:response.status,errors:result.errors};
      })()`);
-     assert(uploadCheck.enctype==='multipart/form-data','Expense form must use multipart encoding');
-     assert(!uploadCheck.required,'Expense attachment must be optional');
+     assert(uploadCheck.enctype==='multipart/form-data','Received document form must use multipart encoding');
+     assert(!uploadCheck.required,'Received document attachment must be optional');
      assert(uploadCheck.status===422 && !!uploadCheck.errors.amount,'Browser validation probe must not save a document');
      assert(!Object.keys(uploadCheck.errors).some(name=>name.startsWith('attachments')),'An empty upload must not fail attachment validation');
      await evaluate(`jQuery('[name=contact_id]').val(null).trigger('change');jQuery('[name=account_number]').val('2001234561');true`);
-     assert(await evaluate('!document.querySelector("[name=supplier_logo]").disabled'), 'A one-off expense must allow its supplier logo upload');
+     assert(await evaluate('!document.querySelector("[name=supplier_logo]").disabled'), 'A one-off received document must allow its supplier logo upload');
      assert(await evaluate('!document.querySelector("[name=supplier_name]").disabled && !document.querySelector("[name=account_number]").disabled'),'One-off supplier/account must remain editable');
      const accountFixture=await evaluate(`(async()=>{
        for(const contact of ${JSON.stringify(fixtures.contacts)}) {
@@ -125,8 +125,8 @@ try {
      })()`);
      await select('contact_id',accountFixture.contact);
      await select('bank_account_id',accountFixture.account);
-     assert(await evaluate('document.querySelector("[name=account_number]").disabled'),'Selected expense account must be locked');
-     assert(await evaluate(`document.querySelector('[name=account_number]').value===${JSON.stringify(accountFixture.account.account.number)}`),'Selected expense account must show actual details');
+     assert(await evaluate('document.querySelector("[name=account_number]").disabled'),'Selected received document account must be locked');
+     assert(await evaluate(`document.querySelector('[name=account_number]').value===${JSON.stringify(accountFixture.account.account.number)}`),'Selected received document account must show actual details');
      await evaluate('jQuery("[name=bank_account_id]").val(null).trigger("change");true');
      assert(await evaluate('document.querySelector("[name=account_number]").value==="2001234561" && !document.querySelector("[name=account_number]").disabled'),'Clearing selected account must restore one-off input');
      await select('bank_account_id',accountFixture.account);

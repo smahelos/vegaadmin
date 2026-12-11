@@ -12,7 +12,7 @@
 | [Invoice context](system/INVOICE.md) | Invoices and their lines, numbering, the guest invoice, PDFs, payment reminders |
 | [Payment context](system/PAYMENT.md) | Subscriptions and the GoPay callback, QR payments, banks and payment methods |
 | [Product context](system/PRODUCT.md) | Products, product categories and how a product becomes an invoice line |
-| [Expense context](system/EXPENSE.md) | Expenses (received documents) in the admin: parties, attachments, categories and statuses |
+| [ReceivedDocument context](system/RECEIVED_DOCUMENT.md) | Received documents ("Výdaje" in the interface) in the admin: parties, attachments, categories and statuses |
 | [Analytics context](system/ANALYTICS.md) | The user's dashboard and its charts, the admin dashboard statistics, the dashboard cache |
 | [Content context](system/CONTENT.md) | The public CMS pages and their categories: the admin screens, the homepage, page lookup by slug and search |
 | [System context](system/SYSTEM.md) | Cron tasks and the scheduler, clearing the application caches, the database maintenance screens and commands |

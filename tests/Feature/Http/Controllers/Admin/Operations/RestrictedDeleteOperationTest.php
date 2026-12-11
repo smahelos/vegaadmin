@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Admin\Operations;
 
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\Product;
+use App\Models\ReceivedDocument;
 use App\Models\Status;
 use App\Models\Subscription;
 use Closure;
@@ -35,14 +35,14 @@ final class RestrictedDeleteOperationTest extends TestCase
     public static function referencedEntryProvider(): array
     {
         return [
-            'expense category' => [
-                'expense-category',
-                'expense_categories',
+            'received document category' => [
+                'received-document-category',
+                'received_document_categories',
                 static function (): int {
-                    $expenseFactory = Expense::factory();
-                    $expense = $expenseFactory->create();
+                    $receivedDocumentFactory = ReceivedDocument::factory();
+                    $receivedDocument = $receivedDocumentFactory->create();
 
-                    return $expense->category_id;
+                    return $receivedDocument->category_id;
                 },
             ],
             'payment method' => [
@@ -72,10 +72,10 @@ final class RestrictedDeleteOperationTest extends TestCase
                     $statusFactory = Status::factory();
                     $status = $statusFactory->create();
 
-                    $expenseFactory = Expense::factory();
-                    $expense = $expenseFactory->create(['status_id' => $status->id]);
+                    $receivedDocumentFactory = ReceivedDocument::factory();
+                    $receivedDocument = $receivedDocumentFactory->create(['status_id' => $status->id]);
 
-                    return $expense->status_id;
+                    return $receivedDocument->status_id;
                 },
             ],
             'subscription plan' => [

@@ -32,9 +32,9 @@ final class InvoiceCrudControllerTest extends TestCase
     public function the_status_filter_offers_only_the_invoice_statuses(): void
     {
         $statusFactory = Status::factory();
-        $expenseCategory = StatusCategory::where('slug', 'expense-statuses');
-        $expenseStatus = $statusFactory->create(
-            ['category_id' => $expenseCategory->value('id')],
+        $receivedDocumentCategory = StatusCategory::where('slug', 'expense-statuses');
+        $receivedDocumentStatus = $statusFactory->create(
+            ['category_id' => $receivedDocumentCategory->value('id')],
         );
 
         $response = $this->get('/admin/invoice');
@@ -45,7 +45,7 @@ final class InvoiceCrudControllerTest extends TestCase
                 __('invoices.statuses.' . $status->value),
             );
         }
-        $response->assertDontSee($expenseStatus->name);
+        $response->assertDontSee($receivedDocumentStatus->name);
     }
 
     #[Test]

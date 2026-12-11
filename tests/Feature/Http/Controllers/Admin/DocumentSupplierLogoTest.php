@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Admin;
 
-use App\Domain\Expense\Contracts\ExpenseWriteRepositoryInterface;
-use App\Domain\Expense\DTO\ExpenseDTO;
-use App\Domain\Expense\DTO\ExpenseWriteData;
-use App\Domain\Expense\ValueObjects\ExpenseId;
 use App\Domain\Party\DTO\DocumentParties;
+use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Models\Address;
 use App\Models\Contact;
-use App\Models\Expense;
+use App\Models\ReceivedDocument;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Spatie\Permission\Models\Role;
-use Tests\Support\BuildsExpenseInput;
 use Tests\Support\BuildsInvoiceInput;
+use Tests\Support\BuildsReceivedDocumentInput;
 use Tests\TestCase;
 use Tests\Traits\CreatesAdminTestEnvironment;
 
 final class DocumentSupplierLogoTest extends TestCase
 {
-    use BuildsExpenseInput;
     use BuildsInvoiceInput;
+    use BuildsReceivedDocumentInput;
     use CreatesAdminTestEnvironment;
 
     protected function setUp(): void
@@ -39,21 +39,23 @@ final class DocumentSupplierLogoTest extends TestCase
     }
 
     #[Test]
-    public function an_expense_uses_the_external_contact_logo_and_keeps_it_when_its_business_changes(): void
+    public function a_received_document_uses_the_external_contact_logo_and_keeps_it_when_its_business_changes(): void
     {
         [$business] = $this->issuerOf($this->adminUser);
         $business->update(
             ['logo' => $this->sourceLogo('own-company.png')],
         );
         $contact = $this->supplierContact('external.png');
-        $data = $this->expenseInput($business, ['contact_id' => $contact->id]);
-        $httpResponse = $this->post('/admin/expense', $data);
+        $data = $this->receivedDocumentInput($business, ['contact_id' => $contact->id]);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
-        $expenseQuery = Expense::where('reference_number', $data['reference_number']);
-        $expense = $expenseQuery->sole();
-        $copy = $expense->supplier_logo;
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $copy = $receivedDocument->supplier_logo;
         $this->assertOwnCopy($contact->logo, $copy);
-        $httpResponse = $this->get('/admin/expense/' . $expense->id . '/show');
+        $httpResponse = $this->get(
+            '/admin/received-document/' . $receivedDocument->id . '/show',
+        );
         $httpResponse = $httpResponse->assertOk();
         $httpResponse->assertSee($copy);
         $disk = Storage::disk('public');
@@ -66,76 +68,76 @@ final class DocumentSupplierLogoTest extends TestCase
         [$secondBusiness] = $this->issuerOf($this->adminUser);
         $data['business_id'] = $secondBusiness->id;
         // Editing the saved form submits its copied supplier identity.
-        $data['supplier_company_number'] = $expense->supplier_company_number;
-        $data['supplier_registration_country'] = $expense->supplier_registration_country;
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $data['supplier_company_number'] = $receivedDocument->supplier_company_number;
+        $data['supplier_registration_country'] = $receivedDocument->supplier_registration_country;
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $freshExpense = $expense->fresh();
-        $this->assertSame($copy, $freshExpense->supplier_logo);
-        $this->assertSame($contact->company_number, $freshExpense->supplier_company_number);
+        $freshReceivedDocument = $receivedDocument->fresh();
+        $this->assertSame($copy, $freshReceivedDocument->supplier_logo);
+        $this->assertSame($contact->company_number, $freshReceivedDocument->supplier_company_number);
         $disk->assertExists($copy);
     }
 
     #[Test]
-    public function changing_an_expense_contact_copies_the_new_logo_and_removing_the_contact_clears_it(): void
+    public function changing_a_received_document_contact_copies_the_new_logo_and_removing_the_contact_clears_it(): void
     {
         [$business] = $this->issuerOf($this->adminUser);
         $first = $this->supplierContact('first.png');
         $second = $this->supplierContact('second.png');
-        $data = $this->expenseInput($business, ['contact_id' => $first->id]);
-        $httpResponse = $this->post('/admin/expense', $data);
+        $data = $this->receivedDocumentInput($business, ['contact_id' => $first->id]);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
-        $expenseQuery = Expense::where('reference_number', $data['reference_number']);
-        $expense = $expenseQuery->sole();
-        $old = $expense->supplier_logo;
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $old = $receivedDocument->supplier_logo;
         $data['contact_id'] = $second->id;
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $copy = $expense->fresh()->supplier_logo;
+        $copy = $receivedDocument->fresh()->supplier_logo;
         $this->assertOwnCopy($second->logo, $copy);
         $disk = Storage::disk('public');
         $disk->assertMissing($old);
         $data['contact_id'] = null;
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $this->assertNull($expense->fresh()->supplier_logo);
+        $this->assertNull($receivedDocument->fresh()->supplier_logo);
         $disk->assertMissing($copy);
     }
 
     #[Test]
-    public function a_one_off_expense_logo_belongs_only_to_that_document(): void
+    public function a_one_off_received_document_logo_belongs_only_to_that_document(): void
     {
         [$business] = $this->issuerOf($this->adminUser);
         $business->update(
             ['logo' => $this->sourceLogo('own.png')],
         );
         $fileFactory = UploadedFile::fake();
-        $data = $this->expenseInput(
+        $data = $this->receivedDocumentInput(
             $business,
             ['supplier_logo' => $fileFactory->image('external.png')],
         );
-        $httpResponse = $this->post('/admin/expense', $data);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
-        $expenseQuery = Expense::where('reference_number', $data['reference_number']);
-        $expense = $expenseQuery->sole();
-        $copy = $expense->supplier_logo;
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $copy = $receivedDocument->supplier_logo;
         $this->assertNotNull($copy);
         $this->assertNotSame($business->logo, $copy);
         unset($data['supplier_logo']);
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $this->assertSame($copy, $expense->fresh()->supplier_logo);
+        $this->assertSame($copy, $receivedDocument->fresh()->supplier_logo);
         $data['remove_supplier_logo'] = '1';
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $this->assertNull($expense->fresh()->supplier_logo);
+        $this->assertNull($receivedDocument->fresh()->supplier_logo);
         $disk = Storage::disk('public');
         $disk->assertMissing($copy);
         $this->assertSame($business->logo, $business->fresh()->logo);
     }
 
     #[Test]
-    public function an_uploaded_logo_replaces_the_contact_logo_only_for_that_expense(): void
+    public function an_uploaded_logo_replaces_the_contact_logo_only_for_that_received_document(): void
     {
         [$business] = $this->issuerOf($this->adminUser);
         $contact = $this->supplierContact('external.png');
@@ -143,37 +145,37 @@ final class DocumentSupplierLogoTest extends TestCase
         $disk->delete($contact->logo);
         $contact->update(['logo' => null]);
         $fileFactory = UploadedFile::fake();
-        $data = $this->expenseInput(
+        $data = $this->receivedDocumentInput(
             $business,
             ['contact_id' => $contact->id, 'supplier_logo' => $fileFactory->image('uploaded.png')],
         );
-        $httpResponse = $this->post('/admin/expense', $data);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
-        $expenseQuery = Expense::where('reference_number', $data['reference_number']);
-        $expense = $expenseQuery->sole();
-        $uploaded = $expense->supplier_logo;
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $uploaded = $receivedDocument->supplier_logo;
         $this->assertNotNull($uploaded);
         $disk->assertExists($uploaded);
         $this->assertNull($contact->fresh()->logo);
         unset($data['supplier_logo']);
         // Editing the saved form submits its copied supplier identity.
-        $data['supplier_company_number'] = $expense->supplier_company_number;
-        $data['supplier_registration_country'] = $expense->supplier_registration_country;
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $data['supplier_company_number'] = $receivedDocument->supplier_company_number;
+        $data['supplier_registration_country'] = $receivedDocument->supplier_registration_country;
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $this->assertSame($uploaded, $expense->fresh()->supplier_logo);
+        $this->assertSame($uploaded, $receivedDocument->fresh()->supplier_logo);
         $data['supplier_logo'] = $fileFactory->image('replaced.png');
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $replaced = $expense->fresh()->supplier_logo;
+        $replaced = $receivedDocument->fresh()->supplier_logo;
         $this->assertNotNull($replaced);
         $this->assertNotSame($uploaded, $replaced);
         $disk->assertMissing($uploaded);
         unset($data['supplier_logo']);
         $data['remove_supplier_logo'] = '1';
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $this->assertNull($expense->fresh()->supplier_logo);
+        $this->assertNull($receivedDocument->fresh()->supplier_logo);
         $disk->assertMissing($replaced);
         $this->assertNull($contact->fresh()->logo);
     }
@@ -184,19 +186,19 @@ final class DocumentSupplierLogoTest extends TestCase
         [$business] = $this->issuerOf($this->adminUser);
         $first = $this->supplierContact('first.png');
         $second = $this->supplierContact('second.png');
-        $data = $this->expenseInput($business, ['contact_id' => $first->id]);
-        $httpResponse = $this->post('/admin/expense', $data);
+        $data = $this->receivedDocumentInput($business, ['contact_id' => $first->id]);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
-        $expenseQuery = Expense::where('reference_number', $data['reference_number']);
-        $expense = $expenseQuery->sole();
-        $contactCopy = $expense->supplier_logo;
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $contactCopy = $receivedDocument->supplier_logo;
         $fileFactory = UploadedFile::fake();
         $data['contact_id'] = $second->id;
         $data['supplier_logo'] = $fileFactory->image('uploaded.png');
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $freshExpense = $expense->fresh();
-        $uploaded = $freshExpense->supplier_logo;
+        $freshReceivedDocument = $receivedDocument->fresh();
+        $uploaded = $freshReceivedDocument->supplier_logo;
         $this->assertNotNull($uploaded);
         $disk = Storage::disk('public');
         $this->assertNotSame(
@@ -205,13 +207,13 @@ final class DocumentSupplierLogoTest extends TestCase
         );
         $disk->assertMissing($contactCopy);
         // Editing the saved form submits its copied supplier identity.
-        $data['supplier_company_number'] = $freshExpense->supplier_company_number;
-        $data['supplier_registration_country'] = $freshExpense->supplier_registration_country;
+        $data['supplier_company_number'] = $freshReceivedDocument->supplier_company_number;
+        $data['supplier_registration_country'] = $freshReceivedDocument->supplier_registration_country;
         $data['supplier_logo'] = $fileFactory->image('replaced.png');
         $data['remove_supplier_logo'] = '1';
-        $httpResponse = $this->put('/admin/expense/' . $expense->id, $data);
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
-        $replaced = $expense->fresh()->supplier_logo;
+        $replaced = $receivedDocument->fresh()->supplier_logo;
         $this->assertNotNull($replaced);
         $this->assertNotSame($uploaded, $replaced);
         $disk->assertMissing($uploaded);
@@ -227,8 +229,8 @@ final class DocumentSupplierLogoTest extends TestCase
         [$business] = $this->issuerOf($this->adminUser);
         $fileFactory = UploadedFile::fake();
         $httpResponse = $this->post(
-            '/admin/expense',
-            $this->expenseInput(
+            '/admin/received-document',
+            $this->receivedDocumentInput(
                 $business,
                 [
                     'supplier_logo' => $fileFactory->create(
@@ -300,35 +302,35 @@ final class DocumentSupplierLogoTest extends TestCase
     }
 
     #[Test]
-    public function a_failed_expense_save_discards_both_the_logo_and_attachments(): void
+    public function a_failed_received_document_save_discards_both_the_logo_and_attachments(): void
     {
         $this->app->instance(
-            ExpenseWriteRepositoryInterface::class,
-            new class implements ExpenseWriteRepositoryInterface
+            ReceivedDocumentWriteRepositoryInterface::class,
+            new class implements ReceivedDocumentWriteRepositoryInterface
             {
                 public function create(
                     WriteScope $scope,
-                    ExpenseWriteData $data,
+                    ReceivedDocumentWriteData $data,
                     DocumentParties $parties,
                     array $attachments,
-                ): ExpenseDTO {
-                    throw new RuntimeException('Expense persistence failed');
+                ): ReceivedDocumentDTO {
+                    throw new RuntimeException('Received document persistence failed');
                 }
 
                 public function update(
-                    ExpenseId $id,
+                    ReceivedDocumentId $id,
                     WriteScope $scope,
-                    ExpenseWriteData $data,
+                    ReceivedDocumentWriteData $data,
                     DocumentParties $parties,
                     array $attachments,
-                ): ExpenseDTO {
-                    throw new RuntimeException('Expense persistence failed');
+                ): ReceivedDocumentDTO {
+                    throw new RuntimeException('Received document persistence failed');
                 }
             },
         );
         [$business] = $this->issuerOf($this->adminUser);
         $fileFactory = UploadedFile::fake();
-        $data = $this->expenseInput(
+        $data = $this->receivedDocumentInput(
             $business,
             [
                 'supplier_logo' => $fileFactory->image('supplier.png'),
@@ -339,14 +341,14 @@ final class DocumentSupplierLogoTest extends TestCase
                 )],
             ],
         );
-        $httpResponse = $this->post('/admin/expense', $data);
+        $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertServerError();
         $disk = Storage::disk('public');
         $this->assertSame(
             [],
             $disk->allFiles(),
         );
-        $this->assertDatabaseMissing('expenses', ['reference_number' => $data['reference_number']]);
+        $this->assertDatabaseMissing('received_documents', ['reference_number' => $data['reference_number']]);
     }
 
     private function sourceLogo(string $name): string

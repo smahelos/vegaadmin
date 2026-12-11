@@ -35,8 +35,8 @@ final readonly class ListDocumentBusinesses extends OwnedUseCase implements Quer
         return Access::anyOf(
             Permission::INVOICE_CREATE,
             Permission::INVOICE_UPDATE,
-            Permission::EXPENSE_CREATE,
-            Permission::EXPENSE_UPDATE,
+            Permission::RECEIVED_DOCUMENT_CREATE,
+            Permission::RECEIVED_DOCUMENT_UPDATE,
         );
     }
 }

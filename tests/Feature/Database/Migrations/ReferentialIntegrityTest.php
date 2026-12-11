@@ -7,11 +7,11 @@ namespace Tests\Feature\Database\Migrations;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\ReceivedDocument;
 use App\Models\Status;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPlanFeature;
@@ -25,7 +25,7 @@ use Tests\TestCase;
 
 /**
  * A document never disappears or changes because something else is deleted: the foreign keys
- * of invoices, their lines, expenses and Billex's own payments restrict, and only the parts a
+ * of invoices, their lines, received documents and Billex's own payments restrict, and only the parts a
  * record owns are deleted with it.
  */
 final class ReferentialIntegrityTest extends TestCase
@@ -126,33 +126,33 @@ final class ReferentialIntegrityTest extends TestCase
     }
 
     #[Test]
-    public function an_expense_keeps_its_business_contact_account_category_payment_method_and_status(): void
+    public function a_received_document_keeps_its_business_contact_account_category_payment_method_and_status(): void
     {
-        $expenseFactory = Expense::factory();
-        $expense = $expenseFactory->create(['status_id' => Status::factory()]);
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create(['status_id' => Status::factory()]);
         $contactFactory = Contact::factory();
-        $contact = $contactFactory->create(['user_id' => $expense->user_id]);
+        $contact = $contactFactory->create(['user_id' => $receivedDocument->user_id]);
         $bankAccountFactory = BankAccount::factory();
         $bankAccountFactory = $bankAccountFactory->ownedBy($contact);
         $account = $bankAccountFactory->create();
-        $expense->forceFill(
+        $receivedDocument->forceFill(
             ['contact_id' => $contact->id, 'bank_account_id' => $account->id],
         );
-        $expense->save();
+        $receivedDocument->save();
 
         $this->assertDeleteRefused(
-            Business::findOrFail($expense->business_id),
+            Business::findOrFail($receivedDocument->business_id),
         );
         $this->assertDeleteRefused($contact);
         $this->assertDeleteRefused($account);
-        $this->assertDeleteRefused($expense->category);
-        $this->assertDeleteRefused($expense->paymentMethod);
+        $this->assertDeleteRefused($receivedDocument->category);
+        $this->assertDeleteRefused($receivedDocument->paymentMethod);
         $this->assertDeleteRefused(
-            Status::findOrFail($expense->status_id),
+            Status::findOrFail($receivedDocument->status_id),
         );
 
-        $expense->delete();
-        $this->assertDatabaseMissing('expenses', ['id' => $expense->id]);
+        $receivedDocument->delete();
+        $this->assertDatabaseMissing('received_documents', ['id' => $receivedDocument->id]);
     }
 
     #[Test]

@@ -8,7 +8,7 @@ return [
     'fields' => [
         'role' => 'Role',
         'invoices' => 'Faktury za měsíc',
-        'expenses' => 'Výdaje za měsíc',
+        'received_documents' => 'Výdaje za měsíc',
         'businesses' => 'Firmy',
         'contacts' => 'Kontakty',
         'products' => 'Produkty',
@@ -26,7 +26,7 @@ return [
     'usage' => [
         'title' => 'Využití tarifu',
         'invoices' => 'Faktury tento měsíc',
-        'expenses' => 'Výdaje tento měsíc',
+        'received_documents' => 'Výdaje tento měsíc',
         'businesses' => 'Aktivní firmy',
         'contacts' => 'Aktivní kontakty',
         'products' => 'Produkty',

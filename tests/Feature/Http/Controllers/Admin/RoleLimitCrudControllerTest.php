@@ -48,7 +48,7 @@ final class RoleLimitCrudControllerTest extends TestCase
             [
                 'role_id' => $role->id,
                 'invoices' => 25,
-                'expenses' => null,
+                'received_documents' => null,
                 'businesses' => 0,
                 'contacts' => 3,
                 'products' => null,
@@ -146,7 +146,7 @@ final class RoleLimitCrudControllerTest extends TestCase
             [
                 'role_id' => $role->id,
                 'invoices' => 0,
-                'expenses' => 12,
+                'received_documents' => 12,
             ],
         );
 
@@ -158,7 +158,7 @@ final class RoleLimitCrudControllerTest extends TestCase
         $response->assertDontSee('name="role_id"', false);
         $response->assertSee('name="invoices_mode"', false);
         $response->assertSee('<option value="not_allowed" selected', false);
-        $response->assertSee('name="expenses" value="12"', false);
+        $response->assertSee('name="received_documents" value="12"', false);
     }
 
     #[Test]
@@ -206,7 +206,7 @@ final class RoleLimitCrudControllerTest extends TestCase
         return [
             'invoices_mode' => 'limited',
             'invoices' => '25',
-            'expenses_mode' => 'unlimited',
+            'received_documents_mode' => 'unlimited',
             'businesses_mode' => 'not_allowed',
             'businesses' => '9',
             'contacts_mode' => 'limited',
