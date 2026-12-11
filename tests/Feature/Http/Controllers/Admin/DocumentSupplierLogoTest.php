@@ -36,6 +36,7 @@ final class DocumentSupplierLogoTest extends TestCase
         $this->setUpAdminTestEnvironment();
         $this->actingAs($this->adminUser, 'backpack');
         Storage::fake('public');
+        Storage::fake('documents');
     }
 
     #[Test]
@@ -354,6 +355,11 @@ final class DocumentSupplierLogoTest extends TestCase
         $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertServerError();
         $disk = Storage::disk('public');
+        $this->assertSame(
+            [],
+            $disk->allFiles(),
+        );
+        $disk = Storage::disk('documents');
         $this->assertSame(
             [],
             $disk->allFiles(),

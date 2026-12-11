@@ -38,6 +38,7 @@ final class CreateReceivedDocumentHandler
         }
 
         return $this->attachments->saveWithAttachments(
+            $scope->owner,
             [],
             $data,
             fn (callable $attachments): ReceivedDocumentDTO => $this->logos->saveWithLogo(

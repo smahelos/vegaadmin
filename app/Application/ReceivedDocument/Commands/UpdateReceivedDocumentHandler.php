@@ -43,6 +43,7 @@ final class UpdateReceivedDocumentHandler
         $sourceLogo = $data->removeSupplierLogo ? null : $contact?->logo;
 
         return $this->attachments->saveWithAttachments(
+            $scope->owner,
             $stored->attachments,
             $data,
             fn (callable $attachments): ReceivedDocumentDTO => $this->logos->saveWithLogo(

@@ -17,6 +17,7 @@ use App\Application\Party\Commands\SetDefaultBankAccount;
 use App\Application\Party\Commands\SetDefaultBusiness;
 use App\Application\Product\Commands\ArchiveProduct;
 use App\Application\Product\Commands\RestoreProduct;
+use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
 use App\Application\User\Queries\GetEntityUsage;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BankAccountCrudController;
@@ -146,6 +147,14 @@ Route::group(
         $route->middleware('throttle:create');
         Route::crud('product-category', ProductCategoryCrudController::class);
         Route::crud('received-document', ReceivedDocumentCrudController::class);
+        $route = Route::get(
+            'received-document/{id}/attachments/{attachment}',
+            [ReceivedDocumentCrudController::class, 'downloadAttachment'],
+        );
+        $route->whereNumber('id');
+        $route->where('attachment', '[0-9a-f-]{36}\\.(pdf|jpg|png)');
+        $route->name('admin.received-documents.attachments.download');
+        $route->middleware('allowed:' . GetAnyReceivedDocumentAttachment::class);
         Route::crud('received-document-category', ReceivedDocumentCategoryCrudController::class);
 
         // Database Management Routes

@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Application\ReceivedDocument\Support;
 
+use App\Application\ReceivedDocument\DTO\ReceivedDocumentAttachmentDTO;
+use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentAttachmentStorageInterface;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
-use App\Domain\Shared\File\Contracts\FileUploadServiceInterface;
-use RuntimeException;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
+use App\Domain\User\ValueObjects\UserId;
 
 final class ReceivedDocumentAttachments
 {
-    public function __construct(private readonly FileUploadServiceInterface $files) {}
+    public function __construct(private readonly ReceivedDocumentAttachmentStorageInterface $storage) {}
 
     /**
      * The callback commits the received document before the removed files are deleted. On failure only the new uploads are removed.
-     * It calls the given upload inside its transaction: the upload counts file hashes, which a rollback must revert first.
      *
      * @template T
      *
@@ -23,6 +25,7 @@ final class ReceivedDocumentAttachments
      * @return T
      */
     public function saveWithAttachments(
+        UserId $owner,
         array $stored,
         ReceivedDocumentWriteData $data,
         callable $save,
@@ -37,21 +40,9 @@ final class ReceivedDocumentAttachments
         $saved = false;
         try {
             $result = $save(
-                function () use ($data, $attachments, &$uploaded): array {
+                function () use ($owner, $data, $attachments, &$uploaded): array {
                     foreach ($data->uploads as $upload) {
-                        $path = $this->files->handleFileUpload(
-                            $upload,
-                            'attachments',
-                            'expenses/attachments',
-                            [
-                                'disk' => 'public',
-                                'sanitizeFilename' => true,
-                                'randomizeFilename' => true,
-                            ],
-                            null,
-                            'attachment',
-                        ) ?? throw new RuntimeException('The attachment was not stored');
-                        $uploaded[] = $path;
+                        $uploaded[] = $this->storage->store($owner, $upload);
                     }
 
                     return [...$attachments, ...$uploaded];
@@ -60,11 +51,7 @@ final class ReceivedDocumentAttachments
             $saved = true;
         } finally {
             foreach ($saved ? $removed : $uploaded as $path) {
-                if ($saved) {
-                    $this->files->deleteFile($path, 'public');
-                } else {
-                    $this->files->discardRolledBackUpload($path, 'public');
-                }
+                $this->storage->delete($path);
             }
         }
 
@@ -75,7 +62,22 @@ final class ReceivedDocumentAttachments
     public function delete(array $stored): void
     {
         foreach ($stored as $path) {
-            $this->files->deleteFile($path, 'public');
+            $this->storage->delete($path);
         }
+    }
+
+    /** @throws ReceivedDocumentNotFoundException when the document has no attachment of that name, or an update removed its file meanwhile */
+    public function read(ReceivedDocumentDTO $document, string $name): ReceivedDocumentAttachmentDTO
+    {
+        foreach ($document->attachments as $path) {
+            if (basename($path) === $name) {
+                $content = $this->storage->read($path)
+                    ?? throw new ReceivedDocumentNotFoundException('Received document attachment file not found');
+
+                return new ReceivedDocumentAttachmentDTO($name, $content);
+            }
+        }
+
+        throw new ReceivedDocumentNotFoundException('Received document attachment not found');
     }
 }

@@ -14,7 +14,6 @@ use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Repositories\Eloque
 use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Contact;
-use App\Models\FileHash;
 use App\Models\ReceivedDocument;
 use App\Models\RoleLimit;
 use App\Models\User;
@@ -370,24 +369,22 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function a_failed_received_document_keeps_a_deduplicated_attachment_and_removes_only_new_files(): void
+    public function a_failed_received_document_removes_only_its_new_files(): void
     {
-        Storage::fake('public');
+        Storage::fake('documents');
         [$business] = $this->issuerOf($this->adminUser);
         $data = $this->receivedDocumentInput($business);
-        $receipt = '%PDF-1.4 shared receipt';
         $fileFactory = UploadedFile::fake();
         $httpResponse = $this->post(
             '/admin/received-document',
             $data + [
-                'attachments' => [$fileFactory->createWithContent('receipt.pdf', $receipt)],
+                'attachments' => [$fileFactory->createWithContent('receipt.pdf', '%PDF-1.4 receipt')],
             ],
         );
         $httpResponse->assertSessionHasNoErrors();
         $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
         $receivedDocument = $receivedDocumentQuery->sole();
         $path = $receivedDocument->attachments[0];
-        $this->assertDatabaseHas('file_hashes', ['path' => $path, 'ref_count' => 1]);
         $this->mock(
             ReceivedDocumentWriteRepositoryInterface::class,
             function (MockInterface $mock): void {
@@ -407,7 +404,7 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
                     [
                         'reference_number' => 'FAILED',
                         'attachments' => [
-                            $fileFactory->createWithContent('receipt.pdf', $receipt),
+                            $fileFactory->createWithContent('receipt.pdf', '%PDF-1.4 receipt'),
                             $fileFactory->createWithContent('new.pdf', '%PDF-1.4 new receipt'),
                         ],
                     ],
@@ -417,22 +414,59 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         } catch (RuntimeException $exception) {
             $this->assertSame('Persistence failed', $exception->getMessage());
         }
-        $disk = Storage::disk('public');
-        $disk->assertExists($path);
+        $disk = Storage::disk('documents');
         $this->assertSame(
             [$path],
-            $disk->allFiles('expenses/attachments'),
+            $disk->allFiles(),
         );
         $this->assertSame([$path], $receivedDocument->fresh()->attachments);
-        $this->assertDatabaseHas('file_hashes', ['path' => $path, 'ref_count' => 1]);
-        $this->assertSame(1, FileHash::count());
         $this->assertDatabaseMissing('received_documents', ['reference_number' => 'FAILED']);
+    }
+
+    #[Test]
+    public function attachments_are_stored_privately_in_the_owners_directory(): void
+    {
+        Storage::fake('documents');
+        Storage::fake('public');
+        [$business] = $this->issuerOf($this->adminUser);
+        $fileFactory = UploadedFile::fake();
+        $data = $this->receivedDocumentInput(
+            $business,
+            [
+                'attachments' => [
+                    $fileFactory->createWithContent('receipt.pdf', '%PDF-1.4 receipt'),
+                    $fileFactory->image('photo.jpg'),
+                    $fileFactory->image('scan.png'),
+                ],
+            ],
+        );
+
+        $httpResponse = $this->post('/admin/received-document', $data);
+
+        $httpResponse->assertSessionHasNoErrors();
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $directory = preg_quote($this->adminUser->id . '/received-documents/', '~');
+        $extensions = [];
+        foreach ($receivedDocument->attachments as $path) {
+            $this->assertMatchesRegularExpression('~^' . $directory . '[0-9a-f-]{36}\.(pdf|jpg|png)$~', $path);
+            $extensions[] = pathinfo($path, PATHINFO_EXTENSION);
+        }
+        $this->assertSame([
+            'pdf',
+            'jpg',
+            'png',
+        ], $extensions);
+        $disk = Storage::disk('documents');
+        $this->assertCount(3, $disk->allFiles());
+        $disk = Storage::disk('public');
+        $this->assertSame([], $disk->allFiles());
     }
 
     #[Test]
     public function uploads_preserves_and_removes_only_the_received_documents_own_attachments(): void
     {
-        Storage::fake('public');
+        Storage::fake('documents');
         [$business] = $this->issuerOf($this->adminUser);
         $data = $this->receivedDocumentInput($business);
         $fileFactory = UploadedFile::fake();
@@ -448,28 +482,32 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
         $receivedDocument = $receivedDocumentQuery->sole();
         $path = $receivedDocument->attachments[0];
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('documents');
         $disk->assertExists($path);
         $httpResponse = $this->get(
             '/admin/received-document/' . $receivedDocument->id . '/edit',
         );
         $httpResponse = $httpResponse->assertOk();
         $httpResponse = $httpResponse->assertSee(
-            basename($path),
+            route(
+                'admin.received-documents.attachments.download',
+                [$receivedDocument->id, basename($path)],
+            ),
         );
         $httpResponse->assertSee('la-file-pdf');
         $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
         $httpResponse->assertSessionHasNoErrors();
         $this->assertSame([$path], $receivedDocument->fresh()->attachments);
-        $disk->put('someone-else.pdf', 'private');
+        $foreign = '1/received-documents/00000000-0000-0000-0000-000000000000.pdf';
+        $disk->put($foreign, 'private');
         $httpResponse = $this->put(
             '/admin/received-document/' . $receivedDocument->id,
-            $data + ['attachments_removed' => json_encode([$path, 'someone-else.pdf'])],
+            $data + ['attachments_removed' => json_encode([$path, $foreign])],
         );
         $httpResponse->assertSessionHasNoErrors();
         $this->assertSame([], $receivedDocument->fresh()->attachments);
         $disk->assertMissing($path);
-        $disk->assertExists('someone-else.pdf');
+        $disk->assertExists($foreign);
     }
 
     #[Test]
@@ -478,24 +516,21 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $receivedDocument = $this->receivedDocumentWithFiles();
         $attachment = $receivedDocument->attachments[0];
         $logo = $receivedDocument->supplier_logo;
-        $disk = Storage::disk('public');
-        $disk->put('someone-else.pdf', 'private');
 
         $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
 
         $httpResponse->assertOk();
         $this->assertModelMissing($receivedDocument);
+        $disk = Storage::disk('documents');
         $disk->assertMissing($attachment);
+        $disk = Storage::disk('public');
         $disk->assertMissing($logo);
-        $disk->assertExists('someone-else.pdf');
-        $this->assertDatabaseMissing('file_hashes', ['path' => $attachment]);
     }
 
     #[Test]
-    public function deleting_keeps_an_attachment_another_received_document_shares(): void
+    public function deleting_keeps_the_same_file_of_another_received_document(): void
     {
         $receivedDocument = $this->receivedDocumentWithFiles();
-        $attachment = $receivedDocument->attachments[0];
         [$business] = $this->issuerOf($this->adminUser);
         $fileFactory = UploadedFile::fake();
         $data = $this->receivedDocumentInput(
@@ -505,17 +540,14 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse = $this->post('/admin/received-document', $data);
         $httpResponse->assertSessionHasNoErrors();
         $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
-        $sharing = $receivedDocumentQuery->sole();
-        $this->assertSame([$attachment], $sharing->attachments);
-        $this->assertDatabaseHas('file_hashes', ['path' => $attachment, 'ref_count' => 2]);
+        $copy = $receivedDocumentQuery->sole();
+        $this->assertNotSame($receivedDocument->attachments, $copy->attachments);
 
         $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
 
         $httpResponse->assertOk();
-        $this->assertModelMissing($receivedDocument);
-        $disk = Storage::disk('public');
-        $disk->assertExists($attachment);
-        $this->assertDatabaseHas('file_hashes', ['path' => $attachment, 'ref_count' => 1]);
+        $disk = Storage::disk('documents');
+        $disk->assertExists($copy->attachments[0]);
     }
 
     #[Test]
@@ -600,8 +632,9 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         }
 
         $this->assertModelExists($receivedDocument);
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('documents');
         $disk->assertExists($receivedDocument->attachments[0]);
+        $disk = Storage::disk('public');
         $disk->assertExists($receivedDocument->supplier_logo);
     }
 
@@ -617,6 +650,82 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse->assertSee('Saved supplier');
         $httpResponse = $this->get('/admin/received-document');
         $httpResponse->assertOk();
+    }
+
+    #[Test]
+    public function the_detail_links_each_attachment_to_its_download(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $name = basename($receivedDocument->attachments[0]);
+        $url = route('admin.received-documents.attachments.download', [$receivedDocument->id, $name]);
+
+        $httpResponse = $this->get(
+            '/admin/received-document/' . $receivedDocument->id . '/show',
+        );
+
+        $httpResponse = $httpResponse->assertOk();
+        $httpResponse->assertSee('<a href="' . $url . '">' . $name . '</a>', false);
+    }
+
+    #[Test]
+    public function an_admin_downloads_an_attachment_of_any_owner(): void
+    {
+        Storage::fake('documents');
+        $path = $this->regularUser->id . '/received-documents/1b4e28ba-2fa1-11d2-883f-0016d3cca427.pdf';
+        $disk = Storage::disk('documents');
+        $disk->put($path, '%PDF-1.4 receipt');
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create(
+            ['user_id' => $this->regularUser->id, 'attachments' => [$path]],
+        );
+        $name = basename($path);
+
+        $httpResponse = $this->get(
+            route('admin.received-documents.attachments.download', [$receivedDocument->id, $name]),
+        );
+
+        $httpResponse = $httpResponse->assertOk();
+        $this->assertSame('%PDF-1.4 receipt', $httpResponse->getContent());
+        $httpResponse = $httpResponse->assertHeader('Content-Type', 'application/pdf');
+        $httpResponse = $httpResponse->assertHeader('Content-Disposition', 'attachment; filename=' . $name);
+        $httpResponse->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    #[Test]
+    public function an_attachment_the_received_document_does_not_list_is_not_found(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $foreign = '1/received-documents/00000000-0000-0000-0000-000000000000.pdf';
+        $disk = Storage::disk('documents');
+        $disk->put($foreign, 'private');
+
+        $httpResponse = $this->get(
+            route(
+                'admin.received-documents.attachments.download',
+                [$receivedDocument->id, basename($foreign)],
+            ),
+        );
+
+        $httpResponse->assertNotFound();
+    }
+
+    #[Test]
+    public function guests_and_admins_without_permission_cannot_download_attachments(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $url = route(
+            'admin.received-documents.attachments.download',
+            [$receivedDocument->id, basename($receivedDocument->attachments[0])],
+        );
+        $auth = auth('backpack');
+        $auth->logout();
+        $httpResponse = $this->get($url);
+        $httpResponse->assertRedirect(
+            route('backpack.auth.login'),
+        );
+        $httpClient = $this->actingAs($this->regularUser, 'backpack');
+        $httpResponse = $httpClient->get($url);
+        $httpResponse->assertForbidden();
     }
 
     #[Test]
@@ -642,6 +751,7 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
 
     private function receivedDocumentWithFiles(): ReceivedDocument
     {
+        Storage::fake('documents');
         Storage::fake('public');
         [$business] = $this->issuerOf($this->adminUser);
         $fileFactory = UploadedFile::fake();
@@ -656,8 +766,9 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse->assertSessionHasNoErrors();
         $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
         $receivedDocument = $receivedDocumentQuery->sole();
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('documents');
         $disk->assertExists($receivedDocument->attachments[0]);
+        $disk = Storage::disk('public');
         $this->assertNotNull($receivedDocument->supplier_logo);
         $disk->assertExists($receivedDocument->supplier_logo);
 

@@ -10,6 +10,7 @@ use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterfa
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
+use App\Domain\Shared\Authorization\ValueObjects\AllOwnersScope;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Mappers\EloquentReceivedDocumentMapper;
@@ -17,11 +18,13 @@ use App\Models\ReceivedDocument;
 
 final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRepositoryInterface, ReceivedDocumentWriteRepositoryInterface
 {
-    public function findById(ReceivedDocumentId $id, ReadScope $scope): ?ReceivedDocumentDTO
+    public function findById(ReceivedDocumentId $id, ReadScope|AllOwnersScope $scope): ?ReceivedDocumentDTO
     {
         $query = ReceivedDocument::query();
         $query->whereKey($id->value);
-        $query->where('user_id', $scope->owner->value);
+        if ($scope instanceof ReadScope) {
+            $query->where('user_id', $scope->owner->value);
+        }
         $receivedDocument = $query->first();
 
         return $receivedDocument === null ? null : EloquentReceivedDocumentMapper::toDTO($receivedDocument);

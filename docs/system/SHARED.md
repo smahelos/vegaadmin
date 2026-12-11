@@ -61,10 +61,10 @@ A fresh database gets both from `ReferenceDataSeeder`. Received documents store 
 
 ## Files
 
-`FileUploadServiceInterface::handleFileUpload()` validates a file by the context's limits in `config/file_upload.php` (`FileUploadConfig::forContext()`: `invoice_logo`, `party_logo`, `product_image`, …), stores it on a disk and makes a thumbnail through `ImageProcessorInterface`. Identical files are stored once (`FileHash`); `discardRolledBackUpload()` removes a file stored for a transaction that rolled back, unless another record holds it. Callers:
+`FileUploadServiceInterface::handleFileUpload()` validates a file by the context's limits in `config/file_upload.php` (`FileUploadConfig::forContext()`: `invoice_logo`, `party_logo`, `product_image`, …), stores it on a disk and makes a thumbnail through `ImageProcessorInterface`. Identical files are stored once (`FileHash`). Callers:
 
-- `PartyLogoApplicationService`, `ReceivedDocumentAttachments` and `InvoiceRequestAssembler` (which wraps the request file in `IncomingFile` through `IncomingFileFactory`);
-- the models `Product`, `Page` and `ReceivedDocument` through the trait `HasFileUploads`, a known gap ("Business logic in models" in [TECH_DEBT](../TECH_DEBT.md)).
+- `PartyLogoApplicationService` and `InvoiceRequestAssembler` (which wraps the request file in `IncomingFile` through `IncomingFileFactory`);
+- the models `Product` and `Page` through the trait `HasFileUploads`, a known gap ("Business logic in models" in [TECH_DEBT](../TECH_DEBT.md)).
 
 ## Public API
 

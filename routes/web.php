@@ -25,6 +25,7 @@ use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ProfileController;
+use App\Http\Controllers\Frontend\ReceivedDocumentAttachmentController;
 use App\Http\Controllers\Frontend\SubscriptionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -125,6 +126,15 @@ $registrar->group(
                         $route = Route::delete('/corrective-documents/{document}', [CorrectiveDocumentController::class, 'destroy']);
                         $route->whereNumber('document');
                         $route->name('frontend.corrective-documents.destroy');
+
+                        // Received documents; the list, form and detail come with the frontend of received documents
+                        $route = Route::get(
+                            '/received-documents/{document}/attachments/{attachment}',
+                            [ReceivedDocumentAttachmentController::class, 'download'],
+                        );
+                        $route->whereNumber('document');
+                        $route->where('attachment', '[0-9a-f-]{36}\\.(pdf|jpg|png)');
+                        $route->name('frontend.received-documents.attachments.download');
 
                         // Businesses and contacts
                         $resource = Route::resource('businesses', BusinessController::class);
