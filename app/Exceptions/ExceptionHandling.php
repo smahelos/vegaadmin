@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-use App\Domain\Expense\Exceptions\ExpenseNotFoundException;
 use App\Domain\Invoice\Exceptions\CorrectedLineNotFoundException;
 use App\Domain\Invoice\Exceptions\CorrectionBelowZeroException;
 use App\Domain\Invoice\Exceptions\CorrectiveDocumentNotFoundException;
@@ -29,6 +28,7 @@ use App\Domain\Payment\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Payment\Exceptions\SubscriptionPlanNotFoundException;
 use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
 use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 use App\Domain\System\Exceptions\CronTaskNotFoundException;
 use App\Domain\User\Enums\LimitedEntity;
@@ -99,7 +99,7 @@ class ExceptionHandling
                 InvoiceNotFoundException::class,
                 CorrectiveDocumentNotFoundException::class,
                 CorrectedLineNotFoundException::class,
-                ExpenseNotFoundException::class,
+                ReceivedDocumentNotFoundException::class,
                 BusinessNotFoundException::class,
                 ContactNotFoundException::class,
                 BankAccountNotFoundException::class,
@@ -149,7 +149,7 @@ class ExceptionHandling
         $exceptions->render(
             fn (ContactIdentityChangedException $e, Request $request): JsonResponse|RedirectResponse => self::invalid(
                 $request,
-                $request->routeIs('expense.*') ? 'supplier_company_number' : 'customer_company_number',
+                $request->routeIs('received-document.*') ? 'supplier_company_number' : 'customer_company_number',
                 __('parties.validation.contact_identity_changed'),
             ),
         );
@@ -348,7 +348,7 @@ class ExceptionHandling
 
         return match ($e->entity) {
             LimitedEntity::INVOICE => __('invoices.messages.limit_exceeded', $replace),
-            LimitedEntity::EXPENSE => __('expenses.messages.limit_exceeded', $replace),
+            LimitedEntity::RECEIVED_DOCUMENT => __('received_documents.messages.limit_exceeded', $replace),
             LimitedEntity::BUSINESS => __('businesses.messages.limit_exceeded', $replace),
             LimitedEntity::CONTACT => __('contacts.messages.limit_exceeded', $replace),
             LimitedEntity::PRODUCT => __('products.messages.limit_exceeded', $replace),

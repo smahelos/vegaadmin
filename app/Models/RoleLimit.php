@@ -16,7 +16,7 @@ class RoleLimit extends Model
     protected $fillable = [
         'role_id',
         'invoices',
-        'expenses',
+        'received_documents',
         'businesses',
         'contacts',
         'products',
@@ -34,7 +34,7 @@ class RoleLimit extends Model
     {
         return [
             'invoices' => 'integer',
-            'expenses' => 'integer',
+            'received_documents' => 'integer',
             'businesses' => 'integer',
             'contacts' => 'integer',
             'products' => 'integer',

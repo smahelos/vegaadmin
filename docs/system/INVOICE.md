@@ -39,7 +39,7 @@ Commands in `app/Application/Invoice/Commands/`, queries in `app/Application/Inv
 | `DeleteCorrectiveDocument`, `GetCorrectiveDocument`, `GetCorrectiveDocumentPdf` | `CorrectiveDocumentController` `destroy`, `show`, `download` | — | `invoice.delete`, `invoice.view` | — |
 | `GetIssuedCorrectiveDocumentPdf` | — | `Admin\CorrectiveDocumentCrudController::download` | `invoice.view`, every owner | — |
 | `ListInvoices`, `ListInvoiceFilters` | `InvoiceList` | Backpack's list operation, reading the model | `invoice.view` | — |
-| `ListDocument*`, `GetDocument*`, `FindDefaultDocument*`, `FindDocumentContactDuplicates` | `DocumentPartyPicker` | `Admin\DocumentPartyCrudController` | any of `invoice.create`, `invoice.update` and the expense pair | — |
+| `ListDocument*`, `GetDocument*`, `FindDefaultDocument*`, `FindDocumentContactDuplicates` | `DocumentPartyPicker` | `Admin\DocumentPartyCrudController` | any of `invoice.create`, `invoice.update` and the received document pair | — |
 | `CreateGuestInvoice`, `GetGuestInvoicePdf`, `DeleteGuestInvoice` | `storeGuest`, `downloadWithToken`, `destroyGuest` | — | public | `throttle:guest_invoice` |
 | `SendInvoiceReminders`, `SendInvoiceReminder` | — | — | system | — |
 

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\ReceivedDocument\Contracts;
+
+use App\Domain\Party\DTO\DocumentParties;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
+use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
+
+interface ReceivedDocumentWriteRepositoryInterface
+{
+    /** @param list<string> $attachments */
+    public function create(
+        WriteScope $scope,
+        ReceivedDocumentWriteData $data,
+        DocumentParties $parties,
+        array $attachments,
+    ): ReceivedDocumentDTO;
+
+    /** @param list<string> $attachments */
+    public function update(
+        ReceivedDocumentId $id,
+        WriteScope $scope,
+        ReceivedDocumentWriteData $data,
+        DocumentParties $parties,
+        array $attachments,
+    ): ReceivedDocumentDTO;
+}

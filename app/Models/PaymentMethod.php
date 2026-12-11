@@ -28,13 +28,13 @@ class PaymentMethod extends Model
     |--------------------------------------------------------------------------
     */
     /**
-     * Get the expenses in this payment method.
+     * Get the received documents in this payment method.
      *
-     * @return HasMany<Expense, $this>
+     * @return HasMany<ReceivedDocument, $this>
      */
-    public function expenses(): HasMany
+    public function receivedDocuments(): HasMany
     {
-        return $this->hasMany(Expense::class, 'payment_method_id');
+        return $this->hasMany(ReceivedDocument::class, 'payment_method_id');
     }
 
     /*

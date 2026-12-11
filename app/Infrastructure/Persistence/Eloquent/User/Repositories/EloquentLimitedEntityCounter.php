@@ -10,9 +10,9 @@ use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\Product;
+use App\Models\ReceivedDocument;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,7 +78,7 @@ final class EloquentLimitedEntityCounter implements LimitedEntityCounterInterfac
             LimitedEntity::BUSINESS => Business::query(),
             LimitedEntity::CONTACT => Contact::query(),
             LimitedEntity::PRODUCT => Product::query(),
-            LimitedEntity::INVOICE, LimitedEntity::EXPENSE => throw new InvalidArgumentException(
+            LimitedEntity::INVOICE, LimitedEntity::RECEIVED_DOCUMENT => throw new InvalidArgumentException(
                 "{$entity->value} have a monthly quota, not a capacity",
             ),
         };
@@ -89,7 +89,7 @@ final class EloquentLimitedEntityCounter implements LimitedEntityCounterInterfac
     }
 
     /**
-     * @return Builder<IssuedDocument>|Builder<Expense>
+     * @return Builder<IssuedDocument>|Builder<ReceivedDocument>
      */
     private function recordsCreatedSince(
         UserId $owner,
@@ -99,7 +99,7 @@ final class EloquentLimitedEntityCounter implements LimitedEntityCounterInterfac
         $query = match ($entity) {
             // Corrective documents do not count towards the quota (D-050)
             LimitedEntity::INVOICE => IssuedDocument::where('type', DocumentType::INVOICE->value),
-            LimitedEntity::EXPENSE => Expense::query(),
+            LimitedEntity::RECEIVED_DOCUMENT => ReceivedDocument::query(),
             LimitedEntity::BUSINESS, LimitedEntity::CONTACT, LimitedEntity::PRODUCT => throw new InvalidArgumentException(
                 "{$entity->value} have a capacity, not a monthly quota",
             ),

@@ -17,7 +17,7 @@ final class EloquentRoleLimitMapper
         return new RoleLimitDTO(
             role: $model->getAttribute('role_name'),
             invoices: $model->getAttribute('invoices'),
-            expenses: $model->getAttribute('expenses'),
+            receivedDocuments: $model->getAttribute('received_documents'),
             businesses: $model->getAttribute('businesses'),
             contacts: $model->getAttribute('contacts'),
             products: $model->getAttribute('products'),

@@ -15,16 +15,16 @@ use App\Domain\Party\ValueObjects\RegistrationNumber;
 use App\Domain\Party\ValueObjects\VatNumber;
 use App\Domain\Payment\ValueObjects\BankAccount;
 use App\Domain\Shared\Geography\Enums\Country;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
+use App\Models\ReceivedDocument;
 
 /**
- * The party and account columns invoices and expenses share: `supplier_*`, `customer_*` and `account_*` with the
+ * The party and account columns invoices and received documents share: `supplier_*`, `customer_*` and `account_*` with the
  * business, contact and account they were copied from.
  */
 final class EloquentDocumentPartiesMapper
 {
-    public static function toDocumentParties(IssuedDocument|Expense $document): DocumentParties
+    public static function toDocumentParties(IssuedDocument|ReceivedDocument $document): DocumentParties
     {
         $contactId = $document->getAttribute('contact_id');
         $bankAccountId = $document->getAttribute('bank_account_id');
@@ -91,7 +91,7 @@ final class EloquentDocumentPartiesMapper
         ];
     }
 
-    private static function toParty(IssuedDocument|Expense $document, string $role): DocumentPartyDTO
+    private static function toParty(IssuedDocument|ReceivedDocument $document, string $role): DocumentPartyDTO
     {
         return new DocumentPartyDTO(
             name: (string) $document->getAttribute($role . '_name'),
@@ -117,7 +117,7 @@ final class EloquentDocumentPartiesMapper
         );
     }
 
-    private static function toAccount(IssuedDocument|Expense $document): ?DocumentAccountDTO
+    private static function toAccount(IssuedDocument|ReceivedDocument $document): ?DocumentAccountDTO
     {
         $iban = $document->getAttribute('account_iban');
         $number = $document->getAttribute('account_number');

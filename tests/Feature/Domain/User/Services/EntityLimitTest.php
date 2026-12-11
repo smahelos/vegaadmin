@@ -12,9 +12,9 @@ use App\Domain\User\Services\EntityLimit;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\Product;
+use App\Models\ReceivedDocument;
 use App\Models\RoleLimit;
 use App\Models\User;
 use DateTimeImmutable;
@@ -157,18 +157,18 @@ final class EntityLimitTest extends TestCase
     }
 
     #[Test]
-    public function deleting_an_expense_frees_its_place_in_the_quota(): void
+    public function deleting_a_received_document_frees_its_place_in_the_quota(): void
     {
-        $owner = $this->ownerWithLimits(['expenses' => 1]);
-        $expenseFactory = Expense::factory();
-        $expense = $expenseFactory->create(
+        $owner = $this->ownerWithLimits(['received_documents' => 1]);
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create(
             ['user_id' => $owner->id, 'created_at' => '2026-11-03 09:00:00'],
         );
-        $this->assertRefused($owner, LimitedEntity::EXPENSE);
+        $this->assertRefused($owner, LimitedEntity::RECEIVED_DOCUMENT);
 
-        $expense->delete();
+        $receivedDocument->delete();
 
-        $this->assertAllowed($owner, LimitedEntity::EXPENSE);
+        $this->assertAllowed($owner, LimitedEntity::RECEIVED_DOCUMENT);
     }
 
     /**
@@ -277,7 +277,7 @@ final class EntityLimitTest extends TestCase
             $limits + [
                 'role_id' => $role->id,
                 'invoices' => 0,
-                'expenses' => 0,
+                'received_documents' => 0,
                 'businesses' => 0,
                 'contacts' => 0,
                 'products' => 0,

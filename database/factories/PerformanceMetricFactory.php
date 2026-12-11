@@ -44,7 +44,7 @@ class PerformanceMetricFactory extends Factory
             'businesses',
             'contacts',
             'products',
-            'expenses',
+            'received_documents',
             null,
         ];
         $units = [

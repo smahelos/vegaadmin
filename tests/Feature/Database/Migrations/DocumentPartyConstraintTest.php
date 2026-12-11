@@ -7,8 +7,8 @@ namespace Tests\Feature\Database\Migrations;
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
+use App\Models\ReceivedDocument;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,23 +17,23 @@ use Tests\TestCase;
 
 /**
  * A document refers only to the business, contact and account of its own user, and its account belongs to the
- * party that is paid: the business on an invoice, the supplier contact on an expense.
+ * party that is paid: the business on an invoice, the supplier contact on a received document.
  */
 final class DocumentPartyConstraintTest extends TestCase
 {
     use AssertsDatabaseRefusal;
 
     /**
-     * @return iterable<string, array{class-string<IssuedDocument|Expense>}>
+     * @return iterable<string, array{class-string<IssuedDocument|ReceivedDocument>}>
      */
     public static function documents(): iterable
     {
         yield 'invoice' => [IssuedDocument::class];
-        yield 'expense' => [Expense::class];
+        yield 'received document' => [ReceivedDocument::class];
     }
 
     /**
-     * @param  class-string<IssuedDocument|Expense>  $model
+     * @param  class-string<IssuedDocument|ReceivedDocument>  $model
      */
     #[Test]
     #[DataProvider('documents')]
@@ -98,57 +98,60 @@ final class DocumentPartyConstraintTest extends TestCase
     }
 
     #[Test]
-    public function an_expense_account_belongs_to_the_expense_contact(): void
+    public function a_received_document_account_belongs_to_the_received_document_contact(): void
     {
-        $expenseFactory = Expense::factory();
-        $expense = $expenseFactory->create();
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create();
         $contactFactory = Contact::factory();
-        $contact = $contactFactory->create(['user_id' => $expense->user_id]);
+        $contact = $contactFactory->create(['user_id' => $receivedDocument->user_id]);
         $bankAccountFactory = BankAccount::factory();
         $ownedFactory = $bankAccountFactory->ownedBy($contact);
         $ownAccount = $ownedFactory->create();
-        $otherContact = $contactFactory->create(['user_id' => $expense->user_id]);
+        $otherContact = $contactFactory->create(['user_id' => $receivedDocument->user_id]);
 
-        $expense->forceFill(
+        $receivedDocument->forceFill(
             ['contact_id' => $contact->id, 'bank_account_id' => $ownAccount->id],
         );
-        $expense->save();
+        $receivedDocument->save();
 
         $ownedFactory = $bankAccountFactory->ownedBy($otherContact);
         $otherAccount = $ownedFactory->create();
         $this->assertChangeRefused(
-            $expense,
+            $receivedDocument,
             ['bank_account_id' => $otherAccount->id],
             1452,
         );
-        $business = Business::findOrFail($expense->business_id);
+        $business = Business::findOrFail($receivedDocument->business_id);
         $ownedFactory = $bankAccountFactory->ownedBy($business);
         $otherAccount = $ownedFactory->create();
         $this->assertChangeRefused(
-            $expense,
+            $receivedDocument,
             ['bank_account_id' => $otherAccount->id],
             1452,
         );
-        $this->assertDatabaseHas('expenses', ['id' => $expense->id, 'bank_account_id' => $ownAccount->id]);
+        $this->assertDatabaseHas(
+            'received_documents',
+            ['id' => $receivedDocument->id, 'bank_account_id' => $ownAccount->id],
+        );
     }
 
     /**
      * MySQL skips a composite foreign key with a NULL column, so the CHECK keeps an account from a one-off supplier.
      */
     #[Test]
-    public function an_expense_without_a_contact_has_no_account_reference(): void
+    public function a_received_document_without_a_contact_has_no_account_reference(): void
     {
-        $expenseFactory = Expense::factory();
-        $expense = $expenseFactory->create();
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create();
         $bankAccountFactory = BankAccount::factory();
         $contactFactory = Contact::factory();
         $bankAccountFactory = $bankAccountFactory->ownedBy(
-            $contactFactory->create(['user_id' => $expense->user_id]),
+            $contactFactory->create(['user_id' => $receivedDocument->user_id]),
         );
         $account = $bankAccountFactory->create();
 
         $this->assertChangeRefused(
-            $expense,
+            $receivedDocument,
             ['bank_account_id' => $account->id],
             3819,
         );

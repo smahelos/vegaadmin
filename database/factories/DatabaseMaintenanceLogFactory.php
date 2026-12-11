@@ -51,7 +51,7 @@ class DatabaseMaintenanceLogFactory extends Factory
                     'businesses',
                     'contacts',
                     'products',
-                    'expenses',
+                    'received_documents',
                 ],
             ),
             'status' => $this->faker->randomElement($statuses),

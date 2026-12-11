@@ -3,7 +3,11 @@
     <div data-document-logo data-logo-source="{{ $field['source'] }}" data-stored-logo="{{ $field['logo_url'] ?? '' }}">
         <img src="{{ $field['logo_url'] ?? '' }}" alt="{{ __('parties.fields.supplier_logo') }}" class="img-fluid mb-2" width="160" @if(empty($field['logo_url'])) hidden @endif>
         <p class="text-muted mb-2" data-no-logo @if(!empty($field['logo_url'])) hidden @endif>{{ __('parties.messages.no_logo') }}</p>
-        <p class="text-muted mb-2">{{ __($field['source'] === 'business' ? 'parties.hints.invoice_supplier_logo' : 'parties.hints.expense_supplier_logo') }}</p>
+        @if ($field['source'] === 'business')
+            <p class="text-muted mb-2">{{ __('parties.hints.invoice_supplier_logo') }}</p>
+        @else
+            <p class="text-muted mb-2">{{ __('parties.hints.received_document_supplier_logo') }}</p>
+        @endif
         @if ($field['source'] === 'contact')
             <input type="file" name="supplier_logo" accept="image/png,image/jpeg,image/webp" class="form-control">
             <label class="form-check mt-2">

@@ -12,8 +12,8 @@ use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\CustomerRevenueQuery;
 use App\Infrastructure\Persistence\Eloquent\Analytics\Queries\RevenueQuery;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
+use App\Models\ReceivedDocument;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -108,24 +108,24 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
         DateTimeImmutable $from,
         ?DateTimeImmutable $to,
     ): array {
-        $query = Expense::query();
-        $query->where('expenses.user_id', $scope->owner->value);
+        $query = ReceivedDocument::query();
+        $query->where('received_documents.user_id', $scope->owner->value);
         $query->where(
-            'expenses.expense_date',
+            'received_documents.date',
             '>=',
             $from->format('Y-m-d'),
         );
         $query->when(
             $to !== null,
             fn (Builder $query) => $query->where(
-                'expenses.expense_date',
+                'received_documents.date',
                 '<=',
                 $to?->format('Y-m-d'),
             ),
         );
         $query->select(
-            DB::raw('DATE_FORMAT(expenses.expense_date, "%Y-%m") as month'),
-            DB::raw('SUM(expenses.amount) as amount'),
+            DB::raw('DATE_FORMAT(received_documents.date, "%Y-%m") as month'),
+            DB::raw('SUM(received_documents.amount) as amount'),
             DB::raw('"expense" as type'),
         );
         $query->groupBy('month');

@@ -9,7 +9,7 @@ use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
 
 /**
- * Both parties and the payment account of an invoice or expense, with the address book records they were copied
+ * Both parties and the payment account of an invoice or received document, with the address book records they were copied
  * from. A document without a contact has a one-off counterparty; the business is always set.
  */
 final readonly class DocumentParties

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Http\Controllers\Admin;
 
-use App\Models\Expense;
 use App\Models\IssuedDocument;
+use App\Models\ReceivedDocument;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,7 +25,7 @@ class AdminDateRangeFilterTest extends TestCase
     {
         return [
             'invoice tax point date' => ['invoice', 'tax_point_date'],
-            'expense date' => ['expense', 'expense_date'],
+            'received document date' => ['received-document', 'date'],
         ];
     }
 
@@ -82,11 +82,11 @@ class AdminDateRangeFilterTest extends TestCase
         string $date,
     ): Model {
         $invoiceFactory = IssuedDocument::factory();
-        $expenseFactory = Expense::factory();
+        $receivedDocumentFactory = ReceivedDocument::factory();
 
         return match ($route) {
             'invoice' => $invoiceFactory->create([$filter => $date]),
-            'expense' => $expenseFactory->create([$filter => $date]),
+            'received-document' => $receivedDocumentFactory->create([$filter => $date]),
         };
     }
 }

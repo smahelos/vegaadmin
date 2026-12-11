@@ -5,11 +5,11 @@ use App\Providers\AppServiceProvider;
 use App\Providers\BladeServiceProvider;
 use App\Providers\ContentServiceProvider;
 use App\Providers\EventServiceProvider;
-use App\Providers\ExpenseServiceProvider;
 use App\Providers\InvoiceServiceProvider;
 use App\Providers\PartyServiceProvider;
 use App\Providers\PaymentServiceProvider;
 use App\Providers\ProductServiceProvider;
+use App\Providers\ReceivedDocumentServiceProvider;
 use App\Providers\RouteServiceProvider;
 use App\Providers\SharedServiceProvider;
 use App\Providers\SystemServiceProvider;
@@ -28,7 +28,7 @@ return [
     SharedServiceProvider::class,
     AnalyticsServiceProvider::class,
     ContentServiceProvider::class,
-    ExpenseServiceProvider::class,
+    ReceivedDocumentServiceProvider::class,
     InvoiceServiceProvider::class,
     PartyServiceProvider::class,
     PaymentServiceProvider::class,

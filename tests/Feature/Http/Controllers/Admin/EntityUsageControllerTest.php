@@ -123,7 +123,7 @@ final class EntityUsageControllerTest extends TestCase
 
         foreach (
             [
-                'expense' => 'expenses',
+                'received-document' => 'received_documents',
                 'business' => 'businesses',
                 'contact' => 'contacts',
                 'product' => 'products',

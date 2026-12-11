@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-07T12:21:17+00:00",
+    "generated_at": "2026-12-11T11:23:58+00:00",
     "providers": {
         "App\\Providers\\AppServiceProvider": {
             "bind": [
@@ -170,15 +170,15 @@
             ],
             "singleton": []
         },
-        "App\\Providers\\ExpenseServiceProvider": {
+        "App\\Providers\\ReceivedDocumentServiceProvider": {
             "bind": [
                 {
-                    "abstract": "App\\Domain\\Expense\\Contracts\\ExpenseReadRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Expense\\Repositories\\EloquentExpenseRepository"
+                    "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentReadRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentRepository"
                 },
                 {
-                    "abstract": "App\\Domain\\Expense\\Contracts\\ExpenseWriteRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Expense\\Repositories\\EloquentExpenseRepository"
+                    "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentWriteRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentRepository"
                 }
             ],
             "singleton": []
@@ -568,22 +568,6 @@
                 "method": "bind"
             }
         },
-        "App\\Domain\\Expense\\Contracts\\ExpenseReadRepositoryInterface": {
-            "status": "ok",
-            "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Expense\\Repositories\\EloquentExpenseRepository",
-                "provider": "App\\Providers\\ExpenseServiceProvider",
-                "method": "bind"
-            }
-        },
-        "App\\Domain\\Expense\\Contracts\\ExpenseWriteRepositoryInterface": {
-            "status": "ok",
-            "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Expense\\Repositories\\EloquentExpenseRepository",
-                "provider": "App\\Providers\\ExpenseServiceProvider",
-                "method": "bind"
-            }
-        },
         "App\\Domain\\Invoice\\Contracts\\CorrectiveDocumentReadRepositoryInterface": {
             "status": "ok",
             "actual": {
@@ -837,6 +821,22 @@
             "actual": {
                 "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Product\\Repositories\\EloquentProductDtoRepository",
                 "provider": "App\\Providers\\ProductServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentReadRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentRepository",
+                "provider": "App\\Providers\\ReceivedDocumentServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentWriteRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentRepository",
+                "provider": "App\\Providers\\ReceivedDocumentServiceProvider",
                 "method": "bind"
             }
         },

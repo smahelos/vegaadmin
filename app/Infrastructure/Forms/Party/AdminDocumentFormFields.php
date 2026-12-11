@@ -11,9 +11,9 @@ use App\Infrastructure\Persistence\Eloquent\Party\Mappers\EloquentDocumentPartyO
 use App\Models\BankAccount;
 use App\Models\Business;
 use App\Models\Contact;
-use App\Models\Expense;
 use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
+use App\Models\ReceivedDocument;
 use App\Models\User;
 
 final class AdminDocumentFormFields
@@ -23,7 +23,7 @@ final class AdminDocumentFormFields
      */
     public static function parties(
         string $role,
-        IssuedDocument|Expense|null $document = null,
+        IssuedDocument|ReceivedDocument|null $document = null,
     ): array {
         $fields = [
             [
@@ -82,7 +82,7 @@ final class AdminDocumentFormFields
             [
                 [
                     ...EntityUsageFormFields::field(
-                        $role === 'customer' ? LimitedEntity::INVOICE : LimitedEntity::EXPENSE,
+                        $role === 'customer' ? LimitedEntity::INVOICE : LimitedEntity::RECEIVED_DOCUMENT,
                     ),
                     'wrapper' => ['class' => 'form-group col-12 col-md-6'],
                 ],
@@ -93,7 +93,7 @@ final class AdminDocumentFormFields
     }
 
     /** @return array<string, mixed> */
-    public static function supplierLogo(string $source, IssuedDocument|Expense|null $document): array
+    public static function supplierLogo(string $source, IssuedDocument|ReceivedDocument|null $document): array
     {
         return [
             'name' => 'document_supplier_logo',
@@ -160,7 +160,7 @@ final class AdminDocumentFormFields
     }
 
     /** @return array<string, mixed> */
-    public static function businessPreview(string $role, IssuedDocument|Expense|null $document): array
+    public static function businessPreview(string $role, IssuedDocument|ReceivedDocument|null $document): array
     {
         $items = [];
         foreach (

@@ -10,7 +10,7 @@ Read this page first, then the page of the context you change (table below).
 |---|---|---|
 | Analytics | dashboards and statistics | [ANALYTICS.md](ANALYTICS.md) |
 | Content | public CMS pages and their categories | [CONTENT.md](CONTENT.md) |
-| Expense | expenses, the received documents | [EXPENSE.md](EXPENSE.md) |
+| ReceivedDocument | received documents, the expenses of the interface ("Výdaje") | [RECEIVED_DOCUMENT.md](RECEIVED_DOCUMENT.md) |
 | Invoice | issued invoices, their items, PDFs, payment reminders | [INVOICE.md](INVOICE.md) |
 | Party | the user's businesses and their contacts, bank accounts, the parties stored on documents | [PARTY.md](PARTY.md) |
 | Payment | subscriptions, payment gateways, QR payments, banks, payment methods | [PAYMENT.md](PAYMENT.md) |
@@ -19,7 +19,7 @@ Read this page first, then the page of the context you change (table below).
 | User | accounts, roles and permissions, entity limits, locale | [USER.md](USER.md) |
 | Shared | the ports to the framework, money, VAT rates, statuses, files, events and the use case gate contracts | [SHARED.md](SHARED.md) |
 
-Every context uses User (permissions, limits) and Shared. Beyond those, Invoice uses Party, Product and Payment; Expense and Analytics use Party; Payment uses Party and Invoice; Product uses Invoice. How one context may use another is in `rules/architecture.md` (Bounded contexts).
+Every context uses User (permissions, limits) and Shared. Beyond those, Invoice uses Party, Product and Payment; ReceivedDocument and Analytics use Party; Payment uses Party and Invoice; Product uses Invoice. How one context may use another is in `rules/architecture.md` (Bounded contexts).
 
 ## Entry points
 

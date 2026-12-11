@@ -111,12 +111,12 @@ final class EntityUsageTest extends TestCase
     public function shows_a_zero_limit_as_not_allowed(): void
     {
         $owner = $this->frontendUser();
-        $this->limitFrontendUser(LimitedEntity::EXPENSE, 0);
+        $this->limitFrontendUser(LimitedEntity::RECEIVED_DOCUMENT, 0);
         $this->actingAs($owner, 'web');
 
         $view = $this->blade(
             self::TEMPLATE,
-            ['entity' => LimitedEntity::EXPENSE],
+            ['entity' => LimitedEntity::RECEIVED_DOCUMENT],
         );
 
         $view->assertSee(

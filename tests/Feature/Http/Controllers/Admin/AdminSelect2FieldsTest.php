@@ -3,7 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Models\Contact;
-use App\Models\Expense;
+use App\Models\ReceivedDocument;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tests\Traits\CreatesAdminTestEnvironment;
@@ -28,7 +28,7 @@ class AdminSelect2FieldsTest extends TestCase
     {
         $this->actingAs($this->adminUser, 'backpack');
 
-        $httpResponse = $this->get('/admin/expense/create');
+        $httpResponse = $this->get('/admin/received-document/create');
         $httpResponse = $httpResponse->assertOk();
         $content = $httpResponse->getContent();
 
@@ -55,7 +55,7 @@ class AdminSelect2FieldsTest extends TestCase
     {
         $this->actingAs($this->adminUser, 'backpack');
 
-        $httpResponse = $this->get('/admin/expense/create');
+        $httpResponse = $this->get('/admin/received-document/create');
         $httpResponse = $httpResponse->assertOk();
         $content = $httpResponse->getContent();
 
@@ -99,12 +99,12 @@ class AdminSelect2FieldsTest extends TestCase
         $this->actingAs($this->adminUser, 'backpack');
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['name' => 'Contact ' . uniqid()]);
-        $expenseFactory = Expense::factory();
-        $expense = $expenseFactory->create(
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create(
             ['user_id' => $contact->user_id, 'contact_id' => $contact->id],
         );
 
-        $response = $this->get("/admin/expense/{$expense->id}/edit");
+        $response = $this->get("/admin/received-document/{$receivedDocument->id}/edit");
 
         $response->assertOk();
         $response->assertSee(
@@ -114,11 +114,11 @@ class AdminSelect2FieldsTest extends TestCase
     }
 
     #[Test]
-    public function expense_form_has_one_payment_method_field(): void
+    public function received_document_form_has_one_payment_method_field(): void
     {
         $this->actingAs($this->adminUser, 'backpack');
 
-        $httpResponse = $this->get('/admin/expense/create');
+        $httpResponse = $this->get('/admin/received-document/create');
         $httpResponse = $httpResponse->assertOk();
         $content = $httpResponse->getContent();
 
