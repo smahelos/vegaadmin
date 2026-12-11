@@ -76,6 +76,11 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** the attachments are received tax documents with the user's and the supplier's data, yet anyone who has a file's URL downloads it without signing in; only the random file name protects it. Uploaded documents belong outside the public root. Found 2026-11-24 while writing `docs/system/RECEIVED_DOCUMENT.md`.
 - **Fix:** store the attachments on a private disk and serve them through an admin route that checks `received_document.view`, moving the existing files in a migration; together with "Expense detail has no attachment links", which needs the same download route.
 
+### Concurrent received document updates can delete each other's files
+- **Where:** `UpdateReceivedDocumentHandler`, `ReceivedDocumentAttachments::saveWithAttachments()`, `DocumentLogoService::saveWithLogo()`
+- **Problem:** the handler reads the stored attachments and supplier logo path before the transaction, and the repository's `update()` locks the row only when it writes. When two updates of one received document run at once, the later one decides which old files to keep or delete from the state before the earlier one committed: it can delete an attachment or logo copy the earlier update has just stored, or write back the path of a file the earlier one deleted. The same race as "Saving a draft can restore a deleted supplier logo" for invoices (review bot on PR #166, 2026-12-11).
+- **Fix (proposed, not decided):** read the stored row with `findByIdForUpdate()` inside the transaction and derive the removed attachments and the superseded logo from that locked row, deleting them only after the commit, with a test of two interleaved updates; together with the invoice item, in one branch.
+
 ### Expense categories share the expense permissions
 - **Where:** `Admin\ReceivedDocumentCategoryCrudController` (`received_document.*` in `allowHeldOperations()`), `PermissionCatalog`
 - **Problem:** expense categories are reference data shared by all users, but an admin who may edit expenses may also create, rename and delete their categories; the other reference data have their own permissions (`payment_method.*`, `bank.*`, `product_category.*` since `ls-product-archive`), as `docs/prd/PRD_PERMISSIONS.md` requires for each admin operation. Expense categories added 2026-11-24.
