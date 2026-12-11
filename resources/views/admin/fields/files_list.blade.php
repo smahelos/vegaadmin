@@ -43,11 +43,11 @@ $field['wrapper']['data-field-name'] = $field['wrapper']['data-field-name'] ?? $
         @foreach ($entry->{$field['name']} as $key => $file)
         <div class="file-item mb-2 d-flex align-items-center p-2 border rounded">
             @php
-            $fileUrl = method_exists($entry, 'getFileUrl') ? $entry->getFileUrl($field['name'], $key) : asset('storage/' . $file);
+            $fileName = basename($file);
+            $fileUrl = route($field['download_route'], [$entry->id, $fileName]);
             $fileService = app(\App\Domain\Shared\File\Contracts\FileUploadServiceInterface::class);
             $fileIcon = $fileService->getFileTypeIcon($file);
-            $fileName = basename($file);
-            $disk = Storage::disk('public');
+            $disk = Storage::disk($field['disk']);
             $fileSize = $disk->exists($file) ? $disk->size($file) : 0;
             $fileSizeKB = round($fileSize / 1024, 2);
             @endphp

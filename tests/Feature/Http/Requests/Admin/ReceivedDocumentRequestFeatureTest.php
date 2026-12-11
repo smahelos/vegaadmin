@@ -31,6 +31,8 @@ final class ReceivedDocumentRequestFeatureTest extends TestCase
     /** @return array<string, array{string, mixed}> */
     public static function invalidInput(): array
     {
+        $fileFactory = UploadedFile::fake();
+
         return [
             'missing business' => ['business_id', null],
             'missing owner' => ['user_id', null],
@@ -45,6 +47,13 @@ final class ReceivedDocumentRequestFeatureTest extends TestCase
             'invalid category' => ['category_id', 99999999],
             'invalid date' => ['date', 'invalid'],
             'fake attachment path' => ['attachments', ['someone-else.pdf']],
+            'office document attachment' => ['attachments', [$fileFactory->create('receipt.docx', 12)]],
+            'gif attachment' => ['attachments', [$fileFactory->image('receipt.gif')]],
+            'attachment over 10 MB' => ['attachments', [$fileFactory->create(
+                'receipt.pdf',
+                10241,
+                'application/pdf',
+            )]],
             'invalid account' => ['account_iban', 'invalid'],
         ];
     }

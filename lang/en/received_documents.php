@@ -31,7 +31,7 @@ return [
     ],
     'hints' => [
         'reference_number' => 'E.g. invoice number, receipt number, etc.',
-        'attachments' => 'Upload files related to this expense (images, PDFs, documents).',
+        'attachments' => 'Upload the document as you received it: PDF, JPG or PNG, up to 10 MB per file.',
         'tax_included' => 'Check if tax is already included in the total amount',
     ],
     'messages' => [

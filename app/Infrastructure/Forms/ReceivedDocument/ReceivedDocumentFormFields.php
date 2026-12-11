@@ -133,7 +133,9 @@ final class ReceivedDocumentFormFields
             'label' => __('received_documents.fields.attachments'),
             'type' => 'files_list',
             'upload' => true,
-            'accept' => 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt',
+            'accept' => '.pdf,.jpg,.jpeg,.png',
+            'disk' => 'documents',
+            'download_route' => 'admin.received-documents.attachments.download',
             'hint' => __('received_documents.hints.attachments'),
         ];
         $query = Tax::where('slug', 'dph');

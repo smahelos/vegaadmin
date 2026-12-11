@@ -96,7 +96,7 @@ final class ReceivedDocumentRequest extends FormRequest
                 $statusExists,
             ],
             'attachments' => 'sometimes|nullable|array',
-            'attachments.*' => 'nullable|file|mimes:jpeg,jpg,png,gif,webp,pdf,doc,docx,xls,xlsx,txt|max:10240',
+            'attachments.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'attachments_removed' => 'nullable|json',
             'supplier_logo' => [
                 'nullable',

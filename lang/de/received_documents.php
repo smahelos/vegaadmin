@@ -31,7 +31,7 @@ return [
     ],
     'hints' => [
         'reference_number' => 'Z.B. Rechnungsnummer, Belegnummer usw.',
-        'attachments' => 'Laden Sie Dateien hoch, die mit diesem Aufwand verbunden sind (Bilder, PDFs, Dokumente).',
+        'attachments' => 'Laden Sie den Beleg so hoch, wie Sie ihn erhalten haben: PDF, JPG oder PNG, jede Datei bis 10 MB.',
         'tax_included' => 'Aktivieren Sie diese Option, wenn die Steuer bereits im Gesamtbetrag enthalten ist',
     ],
     'messages' => [

@@ -25,7 +25,7 @@ Each open step has a section below with its items. An item without a **Status** 
 
 **Open**
 
-13. [Received documents](#step-13-received-documents) — in progress: expenses become received documents with types, a VAT summary, lines and the user's categories, entered in the frontend, as `docs/adr/D-051-received-documents.md` and `docs/prd/PRD_RECEIVED_DOCUMENTS.md` decide (2026-12-10); the branches are in PRD section 11. Done: `ls-received-document-delete` (the admin deletes a received document through `DeleteReceivedDocument`, its attachments and supplier logo copy are deleted after the commit), `ls-received-document-rename` (Expense becomes ReceivedDocument in the code, the tables `received_documents` and `received_document_categories`, the permissions `received_document.*`, the entity limit, the admin routes and `lang/*/received_documents.php`; the interface keeps "Výdaje"; left to the later branches of PRD section 11: the attachment directory `expenses/attachments` (`ls-received-document-attachments`), the category names in `ReferenceDataSeeder` (`ls-received-document-categories`), the expense status slugs and `public/assets/js/admin/forms/expense-tax-calculator.js` (`ls-received-document-model`); the revenue-and-expenses chart keeps its name).
+13. [Received documents](#step-13-received-documents) — in progress: expenses become received documents with types, a VAT summary, lines and the user's categories, entered in the frontend, as `docs/adr/D-051-received-documents.md` and `docs/prd/PRD_RECEIVED_DOCUMENTS.md` decide (2026-12-10); the branches are in PRD section 11. Done: `ls-received-document-attachments` (the attachments are on the private `documents` disk in the owner's directory, PDF, JPG or PNG only, downloaded through `GetReceivedDocumentAttachment` in the frontend and `GetAnyReceivedDocumentAttachment` in the admin, whose detail and edit form link each attachment; the frontend roles hold `received_document.view`; no migration moves the files stored in `expenses/attachments` on the `public` disk), `ls-received-document-delete` (the admin deletes a received document through `DeleteReceivedDocument`, its attachments and supplier logo copy are deleted after the commit), `ls-received-document-rename` (Expense becomes ReceivedDocument in the code, the tables `received_documents` and `received_document_categories`, the permissions `received_document.*`, the entity limit, the admin routes and `lang/*/received_documents.php`; the interface keeps "Výdaje"; left to the later branches of PRD section 11: the category names in `ReferenceDataSeeder` (`ls-received-document-categories`), the expense status slugs and `public/assets/js/admin/forms/expense-tax-calculator.js` (`ls-received-document-model`); the revenue-and-expenses chart keeps its name).
 14. [Payments](#step-14-payments) — not started: payments on bank accounts and in cash registers, cash vouchers, matching with invoices and received documents and the payment state derived from it, as `docs/adr/D-052-payments.md` and `docs/prd/PRD_PAYMENTS.md` decide (2026-12-11); needs the received documents of step 13; the branches are in PRD section 11.
 15. [Sending invoices](#step-15-sending-invoices) — not started; sends the PDF that step 12 stores, so the PDF template of the business and the page break of the payment block come with it.
 16. [Exchange rates](#step-16-exchange-rates) — not started; the rate is stored with the document of step 12.
@@ -56,11 +56,6 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Problem:** expense statuses are plain slugs in the `statuses` table (invoice statuses are the `InvoiceStatus` enum with labels in `invoices.statuses.*`): the expense counterpart StatusCode and the translation in StatusService had no caller and were deleted (branch `ls-dead-code`). The model accessor translates the slug itself, with a fallback to the stored name.
 - **Fix:** labels only from `statuses.statuses.<slug>` (every case has the key), resolved by one presenter instead of the model. The expense statuses change with "Expenses are not modelled as received documents".
 
-### Expense detail has no attachment links
-- **Where:** `app/Http/Controllers/Admin/ReceivedDocumentCrudController.php` (`setupShowOperation()`)
-- **Problem:** the detail reuses the list column, which prints attachment file names joined by commas and cut to 50 characters, with no way to open a file. A renderer with links was present only as commented-out code since the first commit (2025-05-28) and was removed.
-- **Fix:** a show column listing each attachment as a link (file names escaped, URLs from the storage disk, not concatenated paths), with an HTTP test of the detail page.
-
 ### VAT rates by the supplier's country
 - **Where:** `ReferenceDataSeeder::VAT_RATES`, `InvoiceRequest` (allowed item rates), invoice and product forms
 - **Problem:** the reference data creates the Czech rates (0, 12 and 21 %) for every supplier; a supplier from another country would need its own rates.
@@ -70,11 +65,6 @@ Each open step has a section below with its items. An item without a **Status** 
 - **Where:** `app/Http/Requests/Admin/ReceivedDocumentRequest.php` (`amount`, `tax_amount`)
 - **Problem:** `numeric|decimal:0,2` accepts `.50` and `+50`, but `Money::fromString()` reads only plain decimals and throws, so the admin expense store and update answer 500 instead of a validation error. Found 2026-11-16 with the same fix in the admin subscription request (phase 6a of step 11).
 - **Fix:** the amount rule the subscription request uses (`regex:/^\d+(\.\d{1,2})?$/`), with an HTTP test of the refused formats.
-
-### Expense attachments are publicly reachable
-- **Where:** `ReceivedDocumentAttachments` (`expenses/attachments` on the `public` disk), `public/storage`
-- **Problem:** the attachments are received tax documents with the user's and the supplier's data, yet anyone who has a file's URL downloads it without signing in; only the random file name protects it. Uploaded documents belong outside the public root. Found 2026-11-24 while writing `docs/system/RECEIVED_DOCUMENT.md`.
-- **Fix:** store the attachments on a private disk and serve them through an admin route that checks `received_document.view`, moving the existing files in a migration; together with "Expense detail has no attachment links", which needs the same download route.
 
 ### Concurrent received document updates can delete each other's files
 - **Where:** `UpdateReceivedDocumentHandler`, `ReceivedDocumentAttachments::saveWithAttachments()`, `DocumentLogoService::saveWithLogo()`
@@ -406,7 +396,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 
 ### Dependencies taken from the container
 - **Status:** in progress: since 2026-11-20 `rules/php.md` requires dependencies in the signature, and `ContainerLookupRule` (`phpstan/Rules/`) reports `app()`, `resolve()`, `App::make()`, `App::call()` and `Container::getInstance()` outside `app/Providers`. Every class with an injection point is converted; the files below have none and are listed in `phpstan.neon`.
-- **Where:** the model trait `HasFileUploads` (used by `Product`, `ReceivedDocument`, `Page`), the queued notifications `InvoiceDueReminder`, `InvoiceOverdueReminder` and `InvoiceUpcomingDueReminder` (Laravel calls `toMail()` directly), `routes/console.php` (the schedule is built when the file loads, outside any container call)
+- **Where:** the model trait `HasFileUploads` (used by `Product` and `Page`), the queued notifications `InvoiceDueReminder`, `InvoiceOverdueReminder` and `InvoiceUpcomingDueReminder` (Laravel calls `toMail()` directly), `routes/console.php` (the schedule is built when the file loads, outside any container call)
 - **Problem:** the dependency is not in the signature: a test has to boot the container instead of passing a fake, and the reader does not see what the code needs.
 - **Fix:** the model logic moves out of `HasFileUploads` ("Business logic in models", "Product images are stored inside the transaction"); a notification receives prepared data from `LaravelInvoiceReminderNotifier`, which gets `InvoiceReminderMailFactory` injected; the schedule moves to a class the container builds. Each file leaves the list in `phpstan.neon` with its conversion.
 

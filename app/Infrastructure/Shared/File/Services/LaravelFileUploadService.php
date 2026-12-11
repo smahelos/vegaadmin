@@ -490,18 +490,6 @@ class LaravelFileUploadService implements FileUploadServiceInterface
         $this->deleteFile($thumbnailPath, $disk);
     }
 
-    public function discardRolledBackUpload(string $path, string $disk): void
-    {
-        // The transaction already reverted reference counts. A surviving hash belongs to another record.
-        $query = FileHash::query();
-        $query->where('disk', $disk);
-        $query->where('path', $path);
-        if (!$query->exists()) {
-            $storage = Storage::disk($disk);
-            $storage->delete($path);
-        }
-    }
-
     public function deleteFile(?string $path, string $disk): bool
     {
         if (!$path) {

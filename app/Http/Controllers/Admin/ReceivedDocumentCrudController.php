@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
 use App\Application\ReceivedDocument\Commands\UpdateReceivedDocument;
+use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
 use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
 use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
@@ -15,6 +16,7 @@ use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 use App\Http\Requests\Admin\ReceivedDocumentRequest;
 use App\Http\Requests\Party\AdminDocumentPartyInput;
+use App\Http\Support\AttachmentDownload;
 use App\Infrastructure\Forms\Party\PartyFormFields;
 use App\Infrastructure\Forms\ReceivedDocument\ReceivedDocumentFormFields;
 use App\Infrastructure\Forms\Shared\StatusFormFields;
@@ -29,6 +31,7 @@ use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\App;
 use Prologue\Alerts\Facades\Alert;
 
@@ -80,6 +83,20 @@ final class ReceivedDocumentCrudController extends CrudController
                 'delete' => Permission::RECEIVED_DOCUMENT_DELETE,
             ],
         );
+    }
+
+    public function downloadAttachment(int $id, string $attachment): Response
+    {
+        // The route names the same use case in its `allowed` middleware: change them together
+        $file = $this->useCases->run(
+            $this->admin(),
+            new GetAnyReceivedDocumentAttachment(
+                ReceivedDocumentId::fromInt($id),
+                $attachment,
+            ),
+        );
+
+        return AttachmentDownload::response($file);
     }
 
     /**
@@ -313,6 +330,13 @@ final class ReceivedDocumentCrudController extends CrudController
         );
         // Re-use most of the same columns from list operation
         $this->setupListOperation();
+        $this->crud->modifyColumn(
+            'attachments',
+            [
+                'type' => 'attachments',
+                'download_route' => 'admin.received-documents.attachments.download',
+            ],
+        );
 
         // Also ensure description is properly displayed if null
         $columns = collect($this->crud->columns());

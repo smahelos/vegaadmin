@@ -31,7 +31,7 @@ return [
     ],
     'hints' => [
         'reference_number' => 'Např. číslo faktury, číslo účtenky apod.',
-        'attachments' => 'Nahrajte soubory spojené s tímto výdajem (obrázky, PDF, dokumenty).',
+        'attachments' => 'Nahrajte doklad tak, jak jste ho obdrželi: PDF, JPG nebo PNG, každý soubor do 10 MB.',
         'tax_included' => 'Označte, pokud je daň již zahrnuta v celkové částce',
     ],
     'messages' => [

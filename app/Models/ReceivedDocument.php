@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Infrastructure\Shared\File\Traits\HasFileUploads;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,6 @@ class ReceivedDocument extends Model
 {
     use CrudTrait;
     use HasFactory;
-    use HasFileUploads;
 
     /**
      * The attributes that are mass assignable.
@@ -143,10 +141,5 @@ class ReceivedDocument extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class, 'payment_method_id');
-    }
-
-    public function getFileUrl(string $attribute = 'attachments', ?int $index = null): ?string
-    {
-        return $this->getAttributeFileUrl($attribute, $index);
     }
 }
