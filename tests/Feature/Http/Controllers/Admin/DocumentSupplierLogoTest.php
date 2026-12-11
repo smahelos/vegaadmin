@@ -308,6 +308,11 @@ final class DocumentSupplierLogoTest extends TestCase
             ReceivedDocumentWriteRepositoryInterface::class,
             new class implements ReceivedDocumentWriteRepositoryInterface
             {
+                public function findByIdForUpdate(ReceivedDocumentId $id, WriteScope $scope): ?ReceivedDocumentDTO
+                {
+                    throw new RuntimeException('Received document persistence failed');
+                }
+
                 public function create(
                     WriteScope $scope,
                     ReceivedDocumentWriteData $data,
@@ -324,6 +329,11 @@ final class DocumentSupplierLogoTest extends TestCase
                     DocumentParties $parties,
                     array $attachments,
                 ): ReceivedDocumentDTO {
+                    throw new RuntimeException('Received document persistence failed');
+                }
+
+                public function delete(ReceivedDocumentId $id, WriteScope $scope): void
+                {
                     throw new RuntimeException('Received document persistence failed');
                 }
             },

@@ -70,4 +70,12 @@ final class ReceivedDocumentAttachments
 
         return $result;
     }
+
+    /** @param list<string> $stored */
+    public function delete(array $stored): void
+    {
+        foreach ($stored as $path) {
+            $this->files->deleteFile($path, 'public');
+        }
+    }
 }

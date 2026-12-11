@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Admin;
 
+use App\Domain\Party\DTO\DocumentParties;
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
+use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
+use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Repositories\EloquentReceivedDocumentRepository;
 use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Contact;
@@ -13,6 +19,7 @@ use App\Models\ReceivedDocument;
 use App\Models\RoleLimit;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -466,6 +473,139 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
     }
 
     #[Test]
+    public function deleting_removes_the_row_its_attachments_and_the_supplier_logo_copy(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $attachment = $receivedDocument->attachments[0];
+        $logo = $receivedDocument->supplier_logo;
+        $disk = Storage::disk('public');
+        $disk->put('someone-else.pdf', 'private');
+
+        $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
+
+        $httpResponse->assertOk();
+        $this->assertModelMissing($receivedDocument);
+        $disk->assertMissing($attachment);
+        $disk->assertMissing($logo);
+        $disk->assertExists('someone-else.pdf');
+        $this->assertDatabaseMissing('file_hashes', ['path' => $attachment]);
+    }
+
+    #[Test]
+    public function deleting_keeps_an_attachment_another_received_document_shares(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $attachment = $receivedDocument->attachments[0];
+        [$business] = $this->issuerOf($this->adminUser);
+        $fileFactory = UploadedFile::fake();
+        $data = $this->receivedDocumentInput(
+            $business,
+            ['attachments' => [$fileFactory->createWithContent('copy.pdf', '%PDF-1.4 receipt')]],
+        );
+        $httpResponse = $this->post('/admin/received-document', $data);
+        $httpResponse->assertSessionHasNoErrors();
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $sharing = $receivedDocumentQuery->sole();
+        $this->assertSame([$attachment], $sharing->attachments);
+        $this->assertDatabaseHas('file_hashes', ['path' => $attachment, 'ref_count' => 2]);
+
+        $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
+
+        $httpResponse->assertOk();
+        $this->assertModelMissing($receivedDocument);
+        $disk = Storage::disk('public');
+        $disk->assertExists($attachment);
+        $this->assertDatabaseHas('file_hashes', ['path' => $attachment, 'ref_count' => 1]);
+    }
+
+    #[Test]
+    public function an_update_locks_the_row_so_a_concurrent_delete_cannot_orphan_its_new_files(): void
+    {
+        [$business] = $this->issuerOf($this->adminUser);
+        $data = $this->receivedDocumentInput($business);
+        $httpResponse = $this->post('/admin/received-document', $data);
+        $httpResponse->assertSessionHasNoErrors();
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        DB::enableQueryLog();
+
+        $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, $data);
+
+        $httpResponse->assertSessionHasNoErrors();
+        $statements = array_column(DB::getQueryLog(), 'query');
+        $this->assertNotEmpty(
+            preg_grep('/^select .* from `received_documents` .* for update$/', $statements),
+        );
+    }
+
+    #[Test]
+    public function a_failed_delete_keeps_the_row_and_its_files(): void
+    {
+        $receivedDocument = $this->receivedDocumentWithFiles();
+        $this->app->instance(
+            ReceivedDocumentWriteRepositoryInterface::class,
+            new class(new EloquentReceivedDocumentRepository) implements ReceivedDocumentWriteRepositoryInterface
+            {
+                public function __construct(
+                    private readonly ReceivedDocumentWriteRepositoryInterface $repository,
+                ) {}
+
+                public function findByIdForUpdate(ReceivedDocumentId $id, WriteScope $scope): ?ReceivedDocumentDTO
+                {
+                    return $this->repository->findByIdForUpdate($id, $scope);
+                }
+
+                public function create(
+                    WriteScope $scope,
+                    ReceivedDocumentWriteData $data,
+                    DocumentParties $parties,
+                    array $attachments,
+                ): ReceivedDocumentDTO {
+                    return $this->repository->create(
+                        $scope,
+                        $data,
+                        $parties,
+                        $attachments,
+                    );
+                }
+
+                public function update(
+                    ReceivedDocumentId $id,
+                    WriteScope $scope,
+                    ReceivedDocumentWriteData $data,
+                    DocumentParties $parties,
+                    array $attachments,
+                ): ReceivedDocumentDTO {
+                    return $this->repository->update(
+                        $id,
+                        $scope,
+                        $data,
+                        $parties,
+                        $attachments,
+                    );
+                }
+
+                public function delete(ReceivedDocumentId $id, WriteScope $scope): void
+                {
+                    throw new RuntimeException('Persistence failed');
+                }
+            },
+        );
+        $this->withoutExceptionHandling();
+        try {
+            $this->delete('/admin/received-document/' . $receivedDocument->id);
+            $this->fail('The received document delete did not fail');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Persistence failed', $exception->getMessage());
+        }
+
+        $this->assertModelExists($receivedDocument);
+        $disk = Storage::disk('public');
+        $disk->assertExists($receivedDocument->attachments[0]);
+        $disk->assertExists($receivedDocument->supplier_logo);
+    }
+
+    #[Test]
     public function show_and_list_render_the_saved_supplier(): void
     {
         $receivedDocumentFactory = ReceivedDocument::factory();
@@ -493,5 +633,34 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse->assertForbidden();
         $httpResponse = $this->get('/admin/received-document/create');
         $httpResponse->assertForbidden();
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create();
+        $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
+        $httpResponse->assertForbidden();
+        $this->assertModelExists($receivedDocument);
+    }
+
+    private function receivedDocumentWithFiles(): ReceivedDocument
+    {
+        Storage::fake('public');
+        [$business] = $this->issuerOf($this->adminUser);
+        $fileFactory = UploadedFile::fake();
+        $data = $this->receivedDocumentInput(
+            $business,
+            [
+                'attachments' => [$fileFactory->createWithContent('receipt.pdf', '%PDF-1.4 receipt')],
+                'supplier_logo' => $fileFactory->image('supplier.png'),
+            ],
+        );
+        $httpResponse = $this->post('/admin/received-document', $data);
+        $httpResponse->assertSessionHasNoErrors();
+        $receivedDocumentQuery = ReceivedDocument::where('reference_number', $data['reference_number']);
+        $receivedDocument = $receivedDocumentQuery->sole();
+        $disk = Storage::disk('public');
+        $disk->assertExists($receivedDocument->attachments[0]);
+        $this->assertNotNull($receivedDocument->supplier_logo);
+        $disk->assertExists($receivedDocument->supplier_logo);
+
+        return $receivedDocument;
     }
 }

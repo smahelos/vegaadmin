@@ -12,6 +12,9 @@ use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 
 interface ReceivedDocumentWriteRepositoryInterface
 {
+    /** Locks and rereads the received document in the surrounding transaction; null outside the scope. */
+    public function findByIdForUpdate(ReceivedDocumentId $id, WriteScope $scope): ?ReceivedDocumentDTO;
+
     /** @param list<string> $attachments */
     public function create(
         WriteScope $scope,
@@ -28,4 +31,6 @@ interface ReceivedDocumentWriteRepositoryInterface
         DocumentParties $parties,
         array $attachments,
     ): ReceivedDocumentDTO;
+
+    public function delete(ReceivedDocumentId $id, WriteScope $scope): void;
 }
