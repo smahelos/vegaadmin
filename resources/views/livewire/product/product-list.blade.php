@@ -10,24 +10,8 @@
 </div>
 <x-form.card class="mb-8">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-        <div class="flex gap-2">
-            <button type="button" wire:click="showArchived(false)"
-                @class([
-                    'px-4 py-2 rounded-sm text-sm font-semibold transition-colors duration-200',
-                    'bg-[#490BF4] text-white' => ! $archived,
-                    'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200 hover:bg-[#490BF4] hover:text-white hover:cursor-pointer' => $archived,
-                ])>
-                {{ __('products.filters.active') }}
-            </button>
-            <button type="button" wire:click="showArchived(true)"
-                @class([
-                    'px-4 py-2 rounded-sm text-sm font-semibold transition-colors duration-200',
-                    'bg-[#490BF4] text-white' => $archived,
-                    'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200 hover:bg-[#490BF4] hover:text-white hover:cursor-pointer' => ! $archived,
-                ])>
-                {{ __('products.filters.archived') }}
-            </button>
-        </div>
+        <x-archive-switch :archived="$archived" :active-label="__('products.filters.active')"
+            :archived-label="__('products.filters.archived')" />
         <div class="flex gap-2">
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('products.actions.search') }}"
                 aria-label="{{ __('products.actions.search') }}"
