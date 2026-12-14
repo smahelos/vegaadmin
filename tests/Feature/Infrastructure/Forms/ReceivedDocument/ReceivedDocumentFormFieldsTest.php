@@ -32,4 +32,18 @@ final class ReceivedDocumentFormFieldsTest extends TestCase
         $this->assertSame($active->name . ' (' . $owner->name . ')', $names[$active->id]);
         $this->assertSame($archived->name . ' (' . $owner->name . ')', $names[$archived->id]);
     }
+
+    #[Test]
+    public function category_names_keep_the_name_of_a_soft_deleted_owner(): void
+    {
+        $userFactory = User::factory();
+        $owner = $userFactory->create();
+        $categoryFactory = ReceivedDocumentCategory::factory();
+        $category = $categoryFactory->create(['user_id' => $owner->id]);
+        $owner->delete();
+
+        $names = ReceivedDocumentFormFields::categoryNames();
+
+        $this->assertSame($category->name . ' (' . $owner->name . ')', $names[$category->id]);
+    }
 }

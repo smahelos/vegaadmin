@@ -13,6 +13,7 @@ use App\Models\Status;
 use App\Models\Tax;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class ReceivedDocumentFormFields
 {
@@ -38,14 +39,19 @@ final class ReceivedDocumentFormFields
 
     /**
      * Archived categories included: a filter finds stored received documents, which may hold a category no longer
-     * offered. Every user has categories of the same names, so each label names the owner.
+     * offered. Every user has categories of the same names, so each label names the owner, also a soft-deleted one
+     * whose documents stay listed.
      *
      * @return array<int, string> category label by id
      */
     public static function categoryNames(): array
     {
         $categoryQuery = ReceivedDocumentCategory::query();
-        $categoryQuery->with('user');
+        $categoryQuery->with(
+            [
+                'user' => static fn (BelongsTo $owner): BelongsTo => $owner->withTrashed(),
+            ],
+        );
         $categoryQuery->orderBy('name');
         $labels = [];
         foreach ($categoryQuery->get() as $category) {
