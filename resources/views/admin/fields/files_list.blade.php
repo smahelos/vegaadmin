@@ -24,7 +24,7 @@ $field['wrapper']['data-field-name'] = $field['wrapper']['data-field-name'] ?? $
             accept="{{ $field['accept'] ?? '' }}"
             style="display: none;">
             <label for="{{ $field['name'] }}_input" class="btn btn-outline-primary upload-button">
-                <i class="la la-cloud-upload-alt"></i> {{ trans('admin.global.upload_files') }}
+                <i class="la la-cloud-upload-alt"></i> {{ __('admin.global.upload_files') }}
             </label>
         </div>
 
@@ -227,13 +227,15 @@ $field['wrapper']['data-field-name'] = $field['wrapper']['data-field-name'] ?? $
                             fileItem.innerHTML = `
                                 <i class="la ${iconClass} la-2x mr-2"></i>
                                 <div class="file-details flex-grow-1">
-                                    <span class="file-name font-weight-bold">${file.name}</span>
+                                    <span class="file-name font-weight-bold"></span>
                                     <span class="text-muted ml-2">(${(file.size / 1024).toFixed(2)} KB)</span>
                                 </div>
                                 <button type="button" class="btn btn-sm btn-link remove-file text-danger" title="{{ __('general.actions.remove_file') }}">
                                     <i class="la la-trash"></i>
                                 </button>
                             `;
+                            // The file name is chosen by the user, so it must not be parsed as HTML
+                            fileItem.querySelector('.file-name').textContent = file.name;
 
                             // Add remove button event
                             const removeBtn = fileItem.querySelector('.remove-file');
