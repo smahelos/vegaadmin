@@ -216,7 +216,7 @@ final class ContactCrudController extends CrudController
             EntityUsageFormFields::field(LimitedEntity::CONTACT),
         );
         $this->addProfileFields();
-        $this->addContactPersonField();
+        CRUD::addFields(PartyFormFields::contact());
         CRUD::addFields(PartyFormFields::logo());
     }
 
@@ -229,24 +229,7 @@ final class ContactCrudController extends CrudController
         $this->addProfileFields(
             $this->currentEntry(Contact::class)->address,
         );
-        $this->addContactPersonField();
+        CRUD::addFields(PartyFormFields::contact());
         CRUD::addFields(PartyFormFields::logo());
-    }
-
-    private function addContactPersonField(): void
-    {
-        $field = CRUD::field('contact_person');
-        $field->label(
-            __('contacts.fields.contact_person'),
-        );
-        $field->type('text');
-        $field = CRUD::field('is_vat_payer');
-        $field->label(
-            __('contacts.fields.is_vat_payer'),
-        );
-        $field->type('checkbox');
-        $field->hint(
-            __('contacts.hints.is_vat_payer'),
-        );
     }
 }
