@@ -19,7 +19,7 @@ This document specifies how to build the PRD. It was settled question by questio
 | `company_number` | yes | yes | replaces `ico`; text, leading zeros kept, empty is `NULL` |
 | `czech_company_number` | yes | yes | virtual: `IF(registration_country = 'CZ', company_number, NULL)` |
 | `vat_number` | yes | yes | replaces `dic` |
-| `is_vat_payer` | yes | — | default false; copied to a document at issue ([D-050](../adr/D-050-issued-documents.md), point 6) |
+| `is_vat_payer` | yes | yes | default false; a business's flag is copied to a document at issue ([D-050](../adr/D-050-issued-documents.md), point 6), a contact's prefills the supplier's flag of a received document ([D-051](../adr/D-051-received-documents.md), point 8) |
 | `register_entry` | yes | — | optional free text, printed with the supplier; copied at issue (D-050) |
 | `document_language` | yes | — | default `cs`; prefills the draft's document language (D-050) |
 | `currency` | yes | — | default `CZK`; prefills the draft's currency (D-050) |

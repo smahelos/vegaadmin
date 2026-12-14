@@ -174,6 +174,43 @@ final class ContactFormTest extends TestCase
     }
 
     #[Test]
+    public function a_new_contact_is_a_non_payer_until_the_user_sets_it(): void
+    {
+        $component = Livewire::test(ContactForm::class);
+        $component->assertSet('isVatPayer', false);
+        $component->set('party.name', 'Plátce s.r.o.');
+        $component->set('isVatPayer', true);
+        $component->call('save');
+        $component->assertHasNoErrors();
+
+        $contactQuery = Contact::query();
+        $contactQuery->where('user_id', $this->user->id);
+        $contact = $contactQuery->sole();
+        $this->assertTrue($contact->is_vat_payer);
+    }
+
+    #[Test]
+    public function editing_loads_and_clears_the_vat_payer_flag(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'is_vat_payer' => true,
+            ],
+        );
+
+        $component = Livewire::test(ContactForm::class, ['contactId' => $contact->id]);
+        $component->assertSet('isVatPayer', true);
+        $component->set('isVatPayer', false);
+        $component->call('save');
+        $component->assertHasNoErrors();
+
+        $contact->refresh();
+        $this->assertFalse($contact->is_vat_payer);
+    }
+
+    #[Test]
     public function editing_needs_the_permission(): void
     {
         $userFactory = User::factory();

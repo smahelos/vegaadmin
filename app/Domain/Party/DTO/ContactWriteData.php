@@ -12,6 +12,7 @@ final readonly class ContactWriteData
     public function __construct(
         public PartyProfile $profile,
         public ?string $contactPerson,
+        public bool $vatPayer,
         public ?string $logo = null,
     ) {}
 }

@@ -26,6 +26,7 @@ class Contact extends Model
         'email',
         'phone',
         'contact_person',
+        'is_vat_payer',
         'logo',
         'note',
         'default_bank_account_id',
@@ -35,6 +36,7 @@ class Contact extends Model
     protected function casts(): array
     {
         return [
+            'is_vat_payer' => 'boolean',
             'archived_at' => 'immutable_datetime',
         ];
     }

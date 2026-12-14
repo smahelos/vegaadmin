@@ -16,6 +16,7 @@ final readonly class ContactDTO
         public UserId $userId,
         public PartyProfile $profile,
         public ?string $contactPerson,
+        public bool $vatPayer,
         public ?BankAccountId $defaultBankAccountId,
         public ?DateTimeImmutable $archived,
         public ?string $logo = null,

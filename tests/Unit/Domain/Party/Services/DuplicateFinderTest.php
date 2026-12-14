@@ -171,6 +171,7 @@ final class DuplicateFinderTest extends TestCase
             userId: UserId::fromInt(1),
             profile: $profile,
             contactPerson: null,
+            vatPayer: false,
             defaultBankAccountId: null,
             archived: $archived ? new DateTimeImmutable('2026-01-01') : null,
         );

@@ -33,6 +33,7 @@ final class ContactFactory extends Factory
             'email' => $unique->safeEmail(),
             'phone' => null,
             'contact_person' => null,
+            'is_vat_payer' => false,
             'note' => null,
         ];
     }

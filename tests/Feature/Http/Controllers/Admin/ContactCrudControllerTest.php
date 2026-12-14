@@ -52,6 +52,7 @@ final class ContactCrudControllerTest extends TestCase
                 'user_id' => $owner->id,
                 'name' => 'Admin Kontakt',
                 'contact_person' => 'Eva',
+                'is_vat_payer' => '1',
                 'country' => 'CZ',
                 '_save_action' => 'save_and_back',
             ],
@@ -62,6 +63,7 @@ final class ContactCrudControllerTest extends TestCase
         $contactQuery->where('user_id', $owner->id);
         $contact = $contactQuery->sole();
         $this->assertSame('Eva', $contact->contact_person);
+        $this->assertTrue($contact->is_vat_payer);
     }
 
     #[Test]
@@ -76,16 +78,37 @@ final class ContactCrudControllerTest extends TestCase
             [
                 'user_id' => $owner->id,
                 'name' => 'Nad limit',
+                'is_vat_payer' => '0',
                 'country' => 'CZ',
             ],
         );
         $httpResponse->assertRedirect();
+        $httpResponse->assertSessionHasNoErrors();
 
         $contactQuery = Contact::query();
         $contactQuery->where('user_id', $owner->id);
         $this->assertSame(
             0,
             $contactQuery->count(),
+        );
+    }
+
+    #[Test]
+    public function the_preview_shows_the_vat_payer_flag(): void
+    {
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(
+            [
+                'user_id' => $this->frontendUser()->id,
+                'is_vat_payer' => true,
+            ],
+        );
+
+        $httpClient = $this->actingAs($this->admin, 'backpack');
+        $httpResponse = $httpClient->get('/admin/contact/' . $contact->id . '/show');
+        $httpResponse->assertOk();
+        $httpResponse->assertSeeText(
+            __('contacts.fields.is_vat_payer'),
         );
     }
 

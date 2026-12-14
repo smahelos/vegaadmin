@@ -144,7 +144,11 @@ final class InvoicePartiesAssembler
             Actor::user($userId),
             new CreateContact(
                 $userId,
-                new ContactWriteData($customer->toProfile(), null),
+                new ContactWriteData(
+                    $customer->toProfile(),
+                    null,
+                    false,
+                ),
             ),
         );
 

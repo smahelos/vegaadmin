@@ -7,9 +7,11 @@ return [
     ],
     'fields' => [
         'contact_person' => 'Kontaktní osoba',
+        'is_vat_payer' => 'Plátce DPH',
     ],
     'hints' => [
         'contact_person' => 'Osoba, se kterou jednáte; nenahrazuje název fakturované firmy.',
+        'is_vat_payer' => 'Registrovaný plátce DPH v Česku. Samotné DIČ plátcovství neznamená.',
     ],
     'actions' => [
         'create' => 'Přidat kontakt',

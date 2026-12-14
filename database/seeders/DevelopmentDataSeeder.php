@@ -426,6 +426,7 @@ final class DevelopmentDataSeeder extends Seeder
                     'registration_country' => $withoutNumber ? null : 'CZ',
                     'company_number' => $withoutNumber ? null : $this->companyNumber($user, 10 + $index),
                     'vat_number' => $withoutNumber ? null : 'CZ' . $this->companyNumber($user, 10 + $index),
+                    'is_vat_payer' => !$withoutNumber,
                     'email' => 'ucetni' . $user->id . '-' . ($index + 1) . '@dev-client.test',
                     'phone' => '+420 70' . $index . ' 111 222',
                     'archived_at' => $archived ? now() : null,
@@ -480,6 +481,7 @@ final class DevelopmentDataSeeder extends Seeder
                 'short_name' => 'Nájem',
                 'company_number' => $this->companyNumber($user, 20),
                 'vat_number' => 'CZ' . $this->companyNumber($user, 20),
+                'is_vat_payer' => true,
                 'email' => 'najem' . $user->id . '@dev-supplier.test',
             ],
             [
@@ -508,6 +510,7 @@ final class DevelopmentDataSeeder extends Seeder
                 'name' => 'Netcom Telekomunikace a.s.',
                 'company_number' => $this->companyNumber($user, 21),
                 'vat_number' => 'CZ' . $this->companyNumber($user, 21),
+                'is_vat_payer' => true,
                 'email' => 'fakturace' . $user->id . '@dev-netcom.test',
             ],
             [

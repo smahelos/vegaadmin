@@ -98,6 +98,28 @@ final class PartyFormFields
         ];
     }
 
+    /**
+     * The fields only a contact has.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function contact(): array
+    {
+        return [
+            [
+                'name' => 'contact_person',
+                'label' => __('contacts.fields.contact_person'),
+                'type' => 'text',
+            ],
+            [
+                'name' => 'is_vat_payer',
+                'label' => __('contacts.fields.is_vat_payer'),
+                'type' => 'checkbox',
+                'hint' => __('contacts.hints.is_vat_payer'),
+            ],
+        ];
+    }
+
     /** @return list<array<string, mixed>> */
     public static function logo(): array
     {

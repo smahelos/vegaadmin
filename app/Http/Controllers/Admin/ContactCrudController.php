@@ -80,6 +80,7 @@ final class ContactCrudController extends CrudController
                     new ContactWriteData(
                         $request->writeData()->profile,
                         $request->writeData()->contactPerson,
+                        $request->writeData()->vatPayer,
                         $logo,
                     ),
                 ),
@@ -112,6 +113,7 @@ final class ContactCrudController extends CrudController
                     new ContactWriteData(
                         $request->writeData()->profile,
                         $request->writeData()->contactPerson,
+                        $request->writeData()->vatPayer,
                         $logo,
                     ),
                 ),
@@ -187,6 +189,11 @@ final class ContactCrudController extends CrudController
         $column->label(
             __('contacts.fields.contact_person'),
         );
+        $column = CRUD::column('is_vat_payer');
+        $column->label(
+            __('contacts.fields.is_vat_payer'),
+        );
+        $column->type('boolean');
         $column = CRUD::column('note');
         $column->label(
             __('parties.fields.note'),
@@ -209,7 +216,7 @@ final class ContactCrudController extends CrudController
             EntityUsageFormFields::field(LimitedEntity::CONTACT),
         );
         $this->addProfileFields();
-        $this->addContactPersonField();
+        CRUD::addFields(PartyFormFields::contact());
         CRUD::addFields(PartyFormFields::logo());
     }
 
@@ -222,16 +229,7 @@ final class ContactCrudController extends CrudController
         $this->addProfileFields(
             $this->currentEntry(Contact::class)->address,
         );
-        $this->addContactPersonField();
+        CRUD::addFields(PartyFormFields::contact());
         CRUD::addFields(PartyFormFields::logo());
-    }
-
-    private function addContactPersonField(): void
-    {
-        $field = CRUD::field('contact_person');
-        $field->label(
-            __('contacts.fields.contact_person'),
-        );
-        $field->type('text');
     }
 }

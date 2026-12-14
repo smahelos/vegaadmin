@@ -1,6 +1,6 @@
 # PRD: Moje firmy a kontakty
 
-Datum: 2026-10-26. Verze: 1.2. Stav: schválená produktová specifikace.
+Datum: 2026-10-26. Verze: 1.3. Stav: schválená produktová specifikace.
 Dokumentační revize: 2026-10-30, bez změny produktových rozhodnutí; 2026-11-06 odkazy na pravidla UELS nahrazeny D-047.
 Technický návrh: [DESIGN_BUSINESSES_AND_CONTACTS.md](../design/DESIGN_BUSINESSES_AND_CONTACTS.md).
 Rozhodnutí: [D-045](../adr/D-045-businesses-and-contacts.md).
@@ -13,6 +13,9 @@ tabulku `bank_accounts`. Produktová rozhodnutí se nemění.
 Verze 1.2 (2026-10-26): oddíl 7.1 doplňuje pravidla formulářů dokladů
 odsouhlasená při technickém návrhu; odstraněny věty platné jen pro
 přípravu specifikace.
+
+Verze 1.3 (2026-12-14): oddíl 3.1 doplňuje příznak plátce DPH kontaktu
+podle [PRD: Přijaté doklady](PRD_RECEIVED_DOCUMENTS.md), oddíl 3.2.
 
 Produktová rozhodnutí byla postupně odsouhlasena uživatelem. Závěrečné
 schválení zahrnuje také okrajová pravidla oddílu 10 a minimální úpravu
@@ -79,6 +82,7 @@ nutná platná adresa příjemce; její absence neblokuje založení kontaktu.
 | Registrační číslo | Nepovinné; technicky `company_number` |
 | Země registrace | Povinná při zadaném registračním čísle |
 | DIČ | Nepovinné; technicky `vat_number`, nezávislé na registračním čísle |
+| Plátce DPH | Příznak, technicky `is_vat_payer`; nový kontakt je neplátce, dokud ho uživatel nenastaví. Předvyplní příznak dodavatele na přijatém dokladu; pozdější změna uložené doklady nemění |
 | Fakturační adresa | Samostatný záznam podle oddílu 4 |
 | E-mail pro doklady | Nepovinný; výchozí příjemce při odesílání |
 | Telefon | Nepovinný, mezinárodní zápis jako text |
