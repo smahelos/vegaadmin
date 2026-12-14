@@ -22,6 +22,7 @@ final class ListReceivedDocumentCategoriesHandler
             $scope,
             $query->archived,
             $query->page,
+            $query->ascending,
         );
     }
 }

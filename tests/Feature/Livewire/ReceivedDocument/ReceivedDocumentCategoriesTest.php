@@ -106,6 +106,22 @@ final class ReceivedDocumentCategoriesTest extends TestCase
     }
 
     #[Test]
+    public function the_name_header_toggles_the_sort_direction(): void
+    {
+        $user = $this->frontendUser();
+        $categoryFactory = ReceivedDocumentCategory::factory();
+        $categoryFactory->create(['user_id' => $user->id, 'name' => 'Alpha']);
+        $categoryFactory->create(['user_id' => $user->id, 'name' => 'Beta']);
+        $this->actingAs($user);
+
+        $component = Livewire::test(ReceivedDocumentCategories::class);
+        $component->assertSeeInOrder(['Alpha', 'Beta']);
+        $component->call('sortBy', 'name');
+
+        $component->assertSeeInOrder(['Beta', 'Alpha']);
+    }
+
+    #[Test]
     public function a_user_adds_and_renames_a_category(): void
     {
         $user = $this->frontendUser();

@@ -36,14 +36,14 @@ The user's categories, managed in the frontend only (PRD section 5); the admin h
 
 | Use case | Access | What it does |
 |---|---|---|
-| `ListReceivedDocumentCategories` | `received_document_category.view` | a page (`PageRequest`, `PaginatedResult`) of the owner's active or archived categories, by name |
+| `ListReceivedDocumentCategories` | `received_document_category.view` | a page (`PageRequest`, `PaginatedResult`) of the owner's active or archived categories, by name in the direction the screen asks (`ascending`) |
 | `CreateReceivedDocumentCategory` | `received_document_category.create` | refuses a name another category of the owner has (`ReceivedDocumentCategoryNameTakenException`, with whether that one is archived) |
 | `UpdateReceivedDocumentCategory` | `received_document_category.update` | renames; the same name check |
 | `RemoveReceivedDocumentCategory` | `received_document_category.delete` | deletes a category no received document uses, archives a used one; returns `ReceivedDocumentCategoryRemoval` |
 | `RestoreReceivedDocumentCategory` | `received_document_category.restore` | clears `archived_at` |
 | `CreateDefaultReceivedDocumentCategories` | `received_document_category.create` | the default set from `received_documents.categories.defaults.*` in the current locale, skipping names the owner has |
 
-The name checks and the removal lock the owner's `users` row; names are compared by the column's collation (`utf8mb4_unicode_ci`), so case and accents do not tell two names apart. `OwnedReceivedDocumentCategories` (`Support/`) finds a category through the scope and holds the name check. `RegisterHandler` runs the default set for every registered account, `CreateUserHandler` for an account created in the admin with a plan role, `DevelopmentDataSeeder` for its frontend accounts. The screen is `App\Livewire\ReceivedDocument\ReceivedDocumentCategories` on `frontend.received-document-categories.index` (`ReceivedDocumentCategoryController`), linked from the user menu; it lists ten categories a page with an Active/Archived switch (`showArchived()`, as in `ProductList`), and removing asks for a confirmation in `x-dialog`.
+The name checks and the removal lock the owner's `users` row; names are compared by the column's collation (`utf8mb4_unicode_ci`), so case and accents do not tell two names apart. `OwnedReceivedDocumentCategories` (`Support/`) finds a category through the scope and holds the name check. `RegisterHandler` runs the default set for every registered account, `CreateUserHandler` for an account created in the admin with a plan role, `DevelopmentDataSeeder` for its frontend accounts. The screen is `App\Livewire\ReceivedDocument\ReceivedDocumentCategories` on `frontend.received-document-categories.index` (`ReceivedDocumentCategoryController`), linked from the user menu; it lists ten categories a page in a table sortable by name (`Sorts`) with an Active/Archived switch (`showArchived()`, as in `ProductList`), and removing asks for a confirmation in `x-dialog`.
 
 ## Creating and updating a received document
 

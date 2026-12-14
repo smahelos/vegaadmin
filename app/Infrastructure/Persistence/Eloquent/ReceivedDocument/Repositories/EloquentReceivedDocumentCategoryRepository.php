@@ -43,6 +43,7 @@ final class EloquentReceivedDocumentCategoryRepository implements ReceivedDocume
         ReadScope $scope,
         bool $archived,
         PageRequest $page,
+        bool $ascending,
     ): PaginatedResult {
         $query = $this->owned($scope->owner->value);
         if ($archived) {
@@ -50,8 +51,9 @@ final class EloquentReceivedDocumentCategoryRepository implements ReceivedDocume
         } else {
             $query->whereNull('archived_at');
         }
-        $query->orderBy('name');
-        $query->orderBy('id');
+        $direction = $ascending ? 'asc' : 'desc';
+        $query->orderBy('name', $direction);
+        $query->orderBy('id', $direction);
         $found = $query->paginate(
             $page->perPage(),
             ['*'],
