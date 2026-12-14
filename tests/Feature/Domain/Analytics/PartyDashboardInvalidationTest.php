@@ -49,6 +49,7 @@ final class PartyDashboardInvalidationTest extends TestCase
                 new ContactWriteData(
                     $this->profile('First name'),
                     null,
+                    false,
                 ),
             ),
         );
@@ -84,6 +85,7 @@ final class PartyDashboardInvalidationTest extends TestCase
                 new ContactWriteData(
                     $this->profile('Renamed contact'),
                     null,
+                    false,
                 ),
             ),
         );
@@ -151,6 +153,7 @@ final class PartyDashboardInvalidationTest extends TestCase
                             new ContactWriteData(
                                 $this->profile('Rolled back'),
                                 null,
+                                false,
                             ),
                         ),
                     );

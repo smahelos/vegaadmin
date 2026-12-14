@@ -263,6 +263,7 @@ final class DocumentSupplierLogoTest extends TestCase
             [
                 'user_id' => $owner->id,
                 'name' => $name,
+                'is_vat_payer' => '0',
                 'logo' => $fileFactory->image('logo.png'),
             ],
         );
@@ -277,13 +278,20 @@ final class DocumentSupplierLogoTest extends TestCase
         $httpResponse = $httpResponse->assertOk();
         $httpResponse->assertSee('enctype="multipart/form-data"', false);
         $first = $contact->logo;
-        $httpResponse = $this->put('/admin/contact/' . $contact->id, ['name' => $name]);
+        $httpResponse = $this->put(
+            '/admin/contact/' . $contact->id,
+            [
+                'name' => $name,
+                'is_vat_payer' => '0',
+            ],
+        );
         $httpResponse->assertSessionHasNoErrors();
         $this->assertSame($first, $contact->fresh()->logo);
         $httpResponse = $this->put(
             '/admin/contact/' . $contact->id,
             [
                 'name' => $name,
+                'is_vat_payer' => '0',
                 'logo' => $fileFactory->image(
                     'replacement.png',
                     300,
@@ -296,7 +304,14 @@ final class DocumentSupplierLogoTest extends TestCase
         $this->assertNotSame($first, $second);
         $disk->assertMissing($first);
         $disk->assertExists($second);
-        $httpResponse = $this->put('/admin/contact/' . $contact->id, ['name' => $name, 'remove_logo' => '1']);
+        $httpResponse = $this->put(
+            '/admin/contact/' . $contact->id,
+            [
+                'name' => $name,
+                'is_vat_payer' => '0',
+                'remove_logo' => '1',
+            ],
+        );
         $httpResponse->assertSessionHasNoErrors();
         $this->assertNull($contact->fresh()->logo);
         $disk->assertMissing($second);

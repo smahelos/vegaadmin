@@ -44,6 +44,9 @@
         </x-detail.card>
         <x-detail.card :title="__('parties.sections.billing')">
             <x-party.billing-profile :profile="$contact->profile" :countries="$countries" />
+            <x-detail.item class="mt-4" accent="border-purple-500" :label="__('contacts.fields.is_vat_payer')">
+                {{ $contact->vatPayer ? __('general.placeholders.yes') : __('general.placeholders.no') }}
+            </x-detail.item>
         </x-detail.card>
     </div>
 

@@ -7,9 +7,11 @@ return [
     ],
     'fields' => [
         'contact_person' => 'Ansprechpartner',
+        'is_vat_payer' => 'Umsatzsteuerpflichtig',
     ],
     'hints' => [
         'contact_person' => 'Die Person, mit der Sie verhandeln; ersetzt nicht den Namen des abgerechneten Unternehmens.',
+        'is_vat_payer' => 'In Tschechien für die Umsatzsteuer registriert. Eine USt-IdNr. allein bedeutet das nicht.',
     ],
     'actions' => [
         'create' => 'Kontakt hinzufügen',

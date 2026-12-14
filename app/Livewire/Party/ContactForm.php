@@ -15,11 +15,13 @@ use App\Domain\Party\Exceptions\DuplicateCompanyNumberException;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
+use App\Http\Requests\Party\ContactInput;
 use App\Livewire\Party\Forms\PartyDetailsForm;
 use App\Livewire\Shared\ActsForUser;
 use App\Livewire\Shared\ThrottlesCreation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -41,6 +43,8 @@ final class ContactForm extends Component
     public ?int $contactId = null;
 
     public string $contactPerson = '';
+
+    public bool $isVatPayer = false;
 
     public ?string $errorMessage = null;
 
@@ -66,6 +70,7 @@ final class ContactForm extends Component
         $this->contactId = $contactId;
         $this->party->fillFromProfile($contact->profile);
         $this->contactPerson = $contact->contactPerson ?? '';
+        $this->isVatPayer = $contact->vatPayer;
         $this->currentLogo = $contact->logo;
     }
 
@@ -96,6 +101,7 @@ final class ContactForm extends Component
         $data = new ContactWriteData(
             $profile,
             $contactPerson === '' ? null : $contactPerson,
+            $this->isVatPayer,
             $logo,
         );
 
@@ -172,12 +178,9 @@ final class ContactForm extends Component
                 'mimes:png,jpg,jpeg,webp',
                 'max:2048',
             ],
-            'contactPerson' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-        ];
+        ] + ContactInput::rules(
+            Str::camel(...),
+        );
     }
 
     /**
@@ -185,7 +188,9 @@ final class ContactForm extends Component
      */
     protected function validationAttributes(): array
     {
-        return ['contactPerson' => __('contacts.fields.contact_person'), 'logo' => __('parties.fields.logo')];
+        return ['logo' => __('parties.fields.logo')] + ContactInput::attributes(
+            Str::camel(...),
+        );
     }
 
     protected function findDuplicates(PartyProfile $profile): array

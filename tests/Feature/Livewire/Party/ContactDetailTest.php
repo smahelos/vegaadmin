@@ -30,6 +30,35 @@ final class ContactDetailTest extends TestCase
     }
 
     #[Test]
+    public function shows_whether_the_contact_is_a_vat_payer(): void
+    {
+        $contactFactory = Contact::factory();
+        $payer = $contactFactory->create(
+            [
+                'user_id' => $this->user->id,
+                'is_vat_payer' => true,
+            ],
+        );
+        $nonPayer = $contactFactory->create(['user_id' => $this->user->id]);
+        $label = __('contacts.fields.is_vat_payer');
+
+        $component = Livewire::test(ContactDetail::class, ['contactId' => $payer->id]);
+        $component->assertSeeInOrder(
+            [
+                $label,
+                __('general.placeholders.yes'),
+            ],
+        );
+        $component = Livewire::test(ContactDetail::class, ['contactId' => $nonPayer->id]);
+        $component->assertSeeInOrder(
+            [
+                $label,
+                __('general.placeholders.no'),
+            ],
+        );
+    }
+
+    #[Test]
     public function archiving_frees_a_place_that_restoring_takes_again(): void
     {
         $this->limitFrontendUser(LimitedEntity::CONTACT, 1);

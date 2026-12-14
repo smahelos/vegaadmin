@@ -36,7 +36,11 @@ final class SaveInvoiceCustomerToContactsHandler
             Actor::user($command->owner),
             new CreateContact(
                 $command->owner,
-                new ContactWriteData($invoice->parties->customer->toProfile(), null),
+                new ContactWriteData(
+                    $invoice->parties->customer->toProfile(),
+                    null,
+                    false,
+                ),
             ),
         );
         $this->invoiceWriter->linkContact(

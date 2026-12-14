@@ -7,9 +7,11 @@ return [
     ],
     'fields' => [
         'contact_person' => 'Contact person',
+        'is_vat_payer' => 'VAT payer',
     ],
     'hints' => [
         'contact_person' => 'The person you deal with; does not replace the name of the company invoiced.',
+        'is_vat_payer' => 'Registered for VAT in the Czech Republic. A VAT number alone does not make a contact a payer.',
     ],
     'actions' => [
         'create' => 'Add contact',

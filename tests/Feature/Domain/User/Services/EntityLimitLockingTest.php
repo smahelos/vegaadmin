@@ -55,7 +55,11 @@ final class EntityLimitLockingTest extends TestCase
             UserId::fromInt($ownerId),
             new CreateContact(
                 UserId::fromInt($ownerId),
-                new ContactWriteData($this->profile(), null),
+                new ContactWriteData(
+                    $this->profile(),
+                    null,
+                    false,
+                ),
             ),
         );
 
@@ -165,7 +169,11 @@ final class EntityLimitLockingTest extends TestCase
                 $userId,
                 new CreateContact(
                     $userId,
-                    new ContactWriteData($this->profile(), null),
+                    new ContactWriteData(
+                        $this->profile(),
+                        null,
+                        false,
+                    ),
                 ),
             );
         }

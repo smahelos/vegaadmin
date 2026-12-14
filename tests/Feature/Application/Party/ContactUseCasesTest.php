@@ -53,6 +53,7 @@ final class ContactUseCasesTest extends TestCase
             new ContactWriteData(
                 $this->profile('Jan Novák'),
                 null,
+                false,
             ),
         );
 
@@ -84,6 +85,7 @@ final class ContactUseCasesTest extends TestCase
                     address: $this->brnoAddress(),
                 ),
                 'Petra',
+                false,
             ),
         );
         $this->assertSame('Brno', $contact->profile->address?->city);
@@ -91,7 +93,11 @@ final class ContactUseCasesTest extends TestCase
         $updated = $this->update(
             $this->idOf($user),
             $contact->id,
-            new ContactWriteData($this->profile(), null),
+            new ContactWriteData(
+                $this->profile(),
+                null,
+                false,
+            ),
         );
 
         $this->assertNull($updated->profile->email);
@@ -99,6 +105,40 @@ final class ContactUseCasesTest extends TestCase
         $this->assertNull($updated->profile->address);
         $this->assertNull($updated->contactPerson);
         $this->assertDatabaseMissing('addresses', ['contact_id' => $contact->id->value]);
+    }
+
+    #[Test]
+    public function stores_and_changes_the_vat_payer_flag(): void
+    {
+        $user = $this->frontendUser();
+        $contact = $this->create(
+            $this->idOf($user),
+            new ContactWriteData(
+                $this->profile(),
+                null,
+                true,
+            ),
+        );
+        $this->assertTrue($contact->vatPayer);
+
+        $updated = $this->update(
+            $this->idOf($user),
+            $contact->id,
+            new ContactWriteData(
+                $this->profile(),
+                null,
+                false,
+            ),
+        );
+
+        $this->assertFalse($updated->vatPayer);
+        $this->assertDatabaseHas(
+            'contacts',
+            [
+                'id' => $contact->id->value,
+                'is_vat_payer' => false,
+            ],
+        );
     }
 
     #[Test]
@@ -121,6 +161,7 @@ final class ContactUseCasesTest extends TestCase
                 new ContactWriteData(
                     $this->profile('Copy', '27074358'),
                     null,
+                    false,
                 ),
             );
         } catch (DuplicateCompanyNumberException $e) {
@@ -167,7 +208,11 @@ final class ContactUseCasesTest extends TestCase
         );
         $this->create(
             $this->idOf($user),
-            new ContactWriteData($profile, null),
+            new ContactWriteData(
+                $profile,
+                null,
+                false,
+            ),
         );
 
         $this->assertSame(DuplicateReason::COMPANY_NUMBER, $duplicates[0]->reason);
@@ -206,6 +251,7 @@ final class ContactUseCasesTest extends TestCase
             new ContactWriteData(
                 $this->profile('First'),
                 null,
+                false,
             ),
         );
 
@@ -215,6 +261,7 @@ final class ContactUseCasesTest extends TestCase
                 new ContactWriteData(
                     $this->profile('Second'),
                     null,
+                    false,
                 ),
             ),
         );
@@ -228,6 +275,7 @@ final class ContactUseCasesTest extends TestCase
             new ContactWriteData(
                 $this->profile('Second'),
                 null,
+                false,
             ),
         );
 
@@ -259,7 +307,11 @@ final class ContactUseCasesTest extends TestCase
         $this->assertLimitExceeded(
             fn () => $this->create(
                 $this->idOf($user),
-                new ContactWriteData($this->profile(), null),
+                new ContactWriteData(
+                    $this->profile(),
+                    null,
+                    false,
+                ),
             ),
         );
     }
@@ -270,7 +322,11 @@ final class ContactUseCasesTest extends TestCase
         $user = $this->frontendUser();
         $contact = $this->create(
             $this->idOf($user),
-            new ContactWriteData($this->profile(), null),
+            new ContactWriteData(
+                $this->profile(),
+                null,
+                false,
+            ),
         );
 
         $this->archive(
@@ -305,6 +361,7 @@ final class ContactUseCasesTest extends TestCase
             new ContactWriteData(
                 $this->profile('Secret'),
                 null,
+                false,
             ),
         );
 
@@ -319,6 +376,7 @@ final class ContactUseCasesTest extends TestCase
                 new ContactWriteData(
                     $this->profile('Taken'),
                     null,
+                    false,
                 ),
             ),
             fn () => $this->archive(
@@ -356,7 +414,11 @@ final class ContactUseCasesTest extends TestCase
 
         $this->create(
             $this->idOf($user),
-            new ContactWriteData($this->profile(), null),
+            new ContactWriteData(
+                $this->profile(),
+                null,
+                false,
+            ),
         );
 
         Event::assertDispatched(

@@ -16,6 +16,8 @@
 
             <x-form.card :title="__('parties.sections.billing')">
                 <x-party.billing-fields :countries="$countries" :register-message="$registerMessage" />
+                <x-form.checkbox class="mt-5" model="isVatPayer" :label="__('contacts.fields.is_vat_payer')"
+                    :hint="__('contacts.hints.is_vat_payer')" />
             </x-form.card>
         </div>
 

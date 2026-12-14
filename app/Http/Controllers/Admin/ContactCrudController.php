@@ -80,6 +80,7 @@ final class ContactCrudController extends CrudController
                     new ContactWriteData(
                         $request->writeData()->profile,
                         $request->writeData()->contactPerson,
+                        $request->writeData()->vatPayer,
                         $logo,
                     ),
                 ),
@@ -112,6 +113,7 @@ final class ContactCrudController extends CrudController
                     new ContactWriteData(
                         $request->writeData()->profile,
                         $request->writeData()->contactPerson,
+                        $request->writeData()->vatPayer,
                         $logo,
                     ),
                 ),
@@ -187,6 +189,11 @@ final class ContactCrudController extends CrudController
         $column->label(
             __('contacts.fields.contact_person'),
         );
+        $column = CRUD::column('is_vat_payer');
+        $column->label(
+            __('contacts.fields.is_vat_payer'),
+        );
+        $column->type('boolean');
         $column = CRUD::column('note');
         $column->label(
             __('parties.fields.note'),
@@ -233,5 +240,13 @@ final class ContactCrudController extends CrudController
             __('contacts.fields.contact_person'),
         );
         $field->type('text');
+        $field = CRUD::field('is_vat_payer');
+        $field->label(
+            __('contacts.fields.is_vat_payer'),
+        );
+        $field->type('checkbox');
+        $field->hint(
+            __('contacts.hints.is_vat_payer'),
+        );
     }
 }
