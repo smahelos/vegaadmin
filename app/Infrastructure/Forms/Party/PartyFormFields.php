@@ -7,6 +7,7 @@ namespace App\Infrastructure\Forms\Party;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Infrastructure\Forms\User\OwnerFormFields;
 use App\Models\Contact;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\App;
 
 /**
@@ -27,13 +28,18 @@ final class PartyFormFields
     }
 
     /**
-     * Contacts of all owners, each with its owner's name, so two owners' contacts of the same name can be told apart.
+     * Contacts of all owners, each with its owner's name, so two owners' contacts of the same name can be told apart;
+     * a soft-deleted owner's contacts stay, as its documents stay listed.
      *
      * @return array<int, string> "contact (owner)" by contact id
      */
     public static function contactNames(): array
     {
-        $contactQuery = Contact::with('user');
+        $contactQuery = Contact::with(
+            [
+                'user' => static fn (BelongsTo $owner): BelongsTo => $owner->withTrashed(),
+            ],
+        );
         $contacts = $contactQuery->get();
         $names = [];
         foreach ($contacts as $contact) {

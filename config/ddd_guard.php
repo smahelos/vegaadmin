@@ -38,7 +38,7 @@ return [
             'allowed_directories' => [],
             'mode' => 'must_not_exist',
         ],
-        // Root Livewire components now organized under bounded context subdirectories (Party/, Invoice/, Product/, User/)
+        // Root Livewire components now organized under bounded context subdirectories (Party/, Invoice/, Product/, ReceivedDocument/, User/)
         // Prevent adding new direct children .php components under app/Livewire (except domain folders)
         [
             'path' => base_path('app/Livewire'),
@@ -49,6 +49,7 @@ return [
                 'Party',
                 'Invoice',
                 'Product',
+                'ReceivedDocument',
                 'Shared',
                 'User',
             ],

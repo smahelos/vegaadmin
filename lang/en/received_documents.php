@@ -47,15 +47,58 @@ return [
             'singular' => 'Expense category',
             'plural' => 'Expense categories',
         ],
+        'titles' => [
+            'index' => 'Expense categories',
+            'remove' => 'Remove category',
+        ],
+        'filters' => [
+            'active' => 'Active',
+            'archived' => 'Archived',
+        ],
         'fields' => [
             'name' => 'Name',
-            'slug' => 'Identifier',
-            'color' => 'Color',
-            'description' => 'Description',
-            'is_active' => 'Active',
         ],
         'hints' => [
-            'slug' => 'Automatically generated from the name if not filled in',
+            'index' => 'Categories break your expenses down by what you paid for. A category that expenses already use is archived when removed, and those expenses keep it.',
+        ],
+        'placeholders' => [
+            'name' => 'For example Training',
+        ],
+        'actions' => [
+            'create' => 'Add category',
+            'rename' => 'Rename',
+            'remove' => 'Remove',
+            'restore' => 'Restore',
+        ],
+        'messages' => [
+            'created' => 'The category has been added.',
+            'updated' => 'The category has been renamed.',
+            'deleted' => 'The category has been deleted.',
+            'archived' => 'Expenses use the category, so it has been archived. You can restore it under "Archived".',
+            'restored' => 'The category has been restored.',
+            'none' => 'You have no active category.',
+            'none_archived' => 'You have no archived category.',
+            'remove_confirm' => 'The category “:name” will be deleted. If expenses use it, it will be archived instead and those expenses keep it.',
+        ],
+        'validation' => [
+            'name_taken' => 'You already have a category with this name.',
+            'name_taken_archived' => 'An archived category has this name. Restore it under "Archived".',
+            'archived' => 'An archived category cannot be selected. Restore it under expense categories.',
+        ],
+        // Created once for a new account and then the user's own text (PRD_RECEIVED_DOCUMENTS section 5)
+        'defaults' => [
+            'materials' => 'Materials and goods',
+            'services' => 'Services',
+            'rent_and_energy' => 'Rent and energy',
+            'phone_and_internet' => 'Phone and internet',
+            'software' => 'Software and subscriptions',
+            'travel' => 'Travel and transport',
+            'fuel' => 'Fuel',
+            'marketing' => 'Marketing',
+            'insurance' => 'Insurance',
+            'fees' => 'Fees',
+            'office_supplies' => 'Office supplies',
+            'other' => 'Other',
         ],
     ],
 ];

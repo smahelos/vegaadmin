@@ -8,6 +8,7 @@ use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
 use App\Domain\Shared\File\DTO\IncomingFile;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
@@ -44,6 +45,11 @@ final class ReceivedDocumentRequest extends FormRequest
         $bankAccountExists->where(
             'contact_id',
             $this->integer('contact_id'),
+        );
+        $categoryExists = Rule::exists('received_document_categories', 'id');
+        $categoryExists->where(
+            'user_id',
+            $this->integer('user_id'),
         );
         $statusExists = Rule::exists('statuses', 'id');
         $statusExists->whereIn(
@@ -84,7 +90,11 @@ final class ReceivedDocumentRequest extends FormRequest
             'date' => 'required|date',
             'amount' => 'required|numeric|decimal:0,2|min:0|max:99999999.99',
             'currency' => ['required', Rule::enum(Currency::class)],
-            'category_id' => 'required|integer|exists:received_document_categories,id',
+            'category_id' => [
+                'required',
+                'integer',
+                $categoryExists,
+            ],
             'payment_method_id' => 'nullable|integer|exists:payment_methods,id',
             'reference_number' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -161,7 +171,7 @@ final class ReceivedDocumentRequest extends FormRequest
             DocumentPartyInput::account($data),
             new DateTimeImmutable($data['date']),
             Money::fromString((string) $data['amount'], $currency),
-            (int) $data['category_id'],
+            ReceivedDocumentCategoryId::fromInt((int) $data['category_id']),
             isset($data['payment_method_id']) ? (int) $data['payment_method_id'] : null,
             $data['reference_number'] ?? null,
             $data['description'] ?? null,

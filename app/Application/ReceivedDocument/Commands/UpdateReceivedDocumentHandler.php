@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\ReceivedDocument\Commands;
 
 use App\Application\ReceivedDocument\Services\ReceivedDocumentPartiesAssembler;
+use App\Application\ReceivedDocument\Support\OwnedReceivedDocumentCategories;
 use App\Application\ReceivedDocument\Support\ReceivedDocumentAttachments;
 use App\Domain\Party\Contracts\ContactReadRepositoryInterface;
 use App\Domain\Party\Exceptions\ContactNotFoundException;
@@ -15,6 +16,7 @@ use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Database\Contracts\TransactionBoundaryInterface;
+use App\Domain\User\Contracts\UserWriteRepositoryInterface;
 
 final class UpdateReceivedDocumentHandler
 {
@@ -23,9 +25,11 @@ final class UpdateReceivedDocumentHandler
         private readonly ReceivedDocumentWriteRepositoryInterface $writer,
         private readonly ReceivedDocumentPartiesAssembler $parties,
         private readonly ContactReadRepositoryInterface $contacts,
+        private readonly OwnedReceivedDocumentCategories $categories,
         private readonly ReceivedDocumentAttachments $attachments,
         private readonly DocumentLogoService $logos,
         private readonly TransactionBoundaryInterface $transactions,
+        private readonly UserWriteRepositoryInterface $users,
     ) {}
 
     public function handle(UpdateReceivedDocument $command, WriteScope $scope): ReceivedDocumentDTO
@@ -53,6 +57,13 @@ final class UpdateReceivedDocumentHandler
                 $data->supplierLogo,
                 fn (?string $logo): ReceivedDocumentDTO => $this->transactions->transaction(
                     function () use ($scope, $data, $stored, $logo, $attachments): ReceivedDocumentDTO {
+                        // The owner's lock keeps the category from being removed between the check and the update
+                        $this->users->lockForUpdate($scope->owner);
+                        $this->categories->assertSelectable(
+                            $scope->read,
+                            $data->categoryId,
+                            $stored->categoryId,
+                        );
                         $parties = $this->parties->assemble(
                             $scope->read,
                             $data,

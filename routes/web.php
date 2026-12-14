@@ -26,6 +26,7 @@ use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\ReceivedDocumentAttachmentController;
+use App\Http\Controllers\Frontend\ReceivedDocumentCategoryController;
 use App\Http\Controllers\Frontend\SubscriptionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -156,6 +157,11 @@ $registrar->group(
                         ]);
                         $resource->names('frontend.contacts');
                         $resource->whereNumber('contact');
+                        $resource->register();
+
+                        $resource = Route::resource('received-document-categories', ReceivedDocumentCategoryController::class);
+                        $resource->only(['index']);
+                        $resource->names('frontend.received-document-categories');
                         $resource->register();
 
                         // Profile

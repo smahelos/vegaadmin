@@ -18,6 +18,7 @@ use App\Application\Party\Commands\SetDefaultBusiness;
 use App\Application\Product\Commands\ArchiveProduct;
 use App\Application\Product\Commands\RestoreProduct;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
+use App\Application\ReceivedDocument\Queries\ListSelectableReceivedDocumentCategories;
 use App\Application\User\Queries\GetEntityUsage;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BankAccountCrudController;
@@ -39,7 +40,6 @@ use App\Http\Controllers\Admin\PaymentMethodCrudController;
 use App\Http\Controllers\Admin\PerformanceMetricCrudController;
 use App\Http\Controllers\Admin\ProductCategoryCrudController;
 use App\Http\Controllers\Admin\ProductCrudController;
-use App\Http\Controllers\Admin\ReceivedDocumentCategoryCrudController;
 use App\Http\Controllers\Admin\ReceivedDocumentCrudController;
 use App\Http\Controllers\Admin\RoleLimitCrudController;
 use App\Http\Controllers\Admin\StatusCategoryCrudController;
@@ -155,7 +155,9 @@ Route::group(
         $route->where('attachment', '[0-9a-f-]{36}\\.(pdf|jpg|png)');
         $route->name('admin.received-documents.attachments.download');
         $route->middleware('allowed:' . GetAnyReceivedDocumentAttachment::class);
-        Route::crud('received-document-category', ReceivedDocumentCategoryCrudController::class);
+        $route = Route::get('received-document/categories', [ReceivedDocumentCrudController::class, 'categories']);
+        $route->name('admin.received-documents.categories');
+        $route->middleware('allowed:' . ListSelectableReceivedDocumentCategories::class);
 
         // Database Management Routes
         $route = Route::get('database-dashboard', [DatabaseDashboardController::class, 'index']);

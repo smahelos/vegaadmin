@@ -1,18 +1,18 @@
 # ReceivedDocument context
 
-Status: maintained map of the code on `main`, last checked 2026-12-11. Start with [the system overview](OVERVIEW.md). The parties a received document stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The planned model of a received document (document type, VAT lines, payment state instead of the approval statuses) is step 13 of [TECH_DEBT](../TECH_DEBT.md#step-13-received-documents); until then a received document is one amount with an optional tax amount.
+Status: maintained map of the code on `main`, last checked 2026-12-14. Start with [the system overview](OVERVIEW.md). The parties a received document stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The planned model of a received document (document type, VAT lines, payment state instead of the approval statuses) is step 13 of [TECH_DEBT](../TECH_DEBT.md#step-13-received-documents); until then a received document is one amount with an optional tax amount.
 
-The documents the user receives and pays: supplier, own business, date, amount, category, status and attachments. The interface calls them "Výdaje" (`received_documents.entity.*`), as [D-051](../adr/D-051-received-documents.md) decides. Received documents are entered only in the admin; the frontend shows them only in the dashboard chart (Analytics) and downloads their attachments. Composition root: `ReceivedDocumentServiceProvider`.
+The documents the user receives and pays: supplier, own business, date, amount, category, status and attachments. The interface calls them "Výdaje" (`received_documents.entity.*`), as [D-051](../adr/D-051-received-documents.md) decides. Received documents are entered only in the admin; the frontend shows them only in the dashboard chart (Analytics), downloads their attachments and manages the user's categories. Composition root: `ReceivedDocumentServiceProvider`.
 
 ## Entities
 
 | Entity | Table | Code |
 |---|---|---|
 | Received document | `received_documents`, owned by a user; the parties and the account stored on the row | `App\Models\ReceivedDocument`, `ReceivedDocumentDTO` (only the id, owner, parties and attachments), `ReceivedDocumentId`, `ReceivedDocumentWriteData`; ports `ReceivedDocumentReadRepositoryInterface` and `ReceivedDocumentWriteRepositoryInterface` (`EloquentReceivedDocumentRepository`, mapper `EloquentReceivedDocumentMapper`) |
-| Received document category | `received_document_categories` (reference data without an owner, the same for every user) | `App\Models\ReceivedDocumentCategory`; no DTO, no port |
+| Received document category | `received_document_categories`, owned by a user, `archived_at`; the name is unique per user, archived categories included | `App\Models\ReceivedDocumentCategory`, `ReceivedDocumentCategoryDTO`, `ReceivedDocumentCategoryId`, `ReceivedDocumentCategoryWriteData`; ports `ReceivedDocumentCategoryReadRepositoryInterface` and `ReceivedDocumentCategoryWriteRepositoryInterface` (`EloquentReceivedDocumentCategoryRepository`, mapper `EloquentReceivedDocumentCategoryMapper`) |
 | Received document status | `statuses` of the `expense-statuses` category (draft, in review, approved, rejected, paid, cancelled), shared with the status admin | `App\Models\Status`; seeded by `ReferenceDataSeeder` |
 
-Values: `amount` and `tax_amount` are `Money` in `ReceivedDocumentWriteData`, stored as decimals with the `currency` column. `tax_included` says whether the amount already contains the tax. The form's `tax_rate` choice is not stored: it only lets `public/assets/js/admin/forms/expense-tax-calculator.js` fill the tax amount. `ReceivedDocumentNotFoundException` answers 404 (`ExceptionHandling`).
+Values: `amount` and `tax_amount` are `Money` in `ReceivedDocumentWriteData`, stored as decimals with the `currency` column. `tax_included` says whether the amount already contains the tax. The form's `tax_rate` choice is not stored: it only lets `public/assets/js/admin/forms/expense-tax-calculator.js` fill the tax amount. `ReceivedDocumentNotFoundException` answers 404 (`ExceptionHandling`). A received document refers to one category of its owner through `category_id`; the composite foreign key `(category_id, user_id)` keeps it on the owner's categories. The lines of `ls-received-document-model` take the category over (PRD section 11).
 
 ## Use cases
 
@@ -25,20 +25,34 @@ Commands in `app/Application/ReceivedDocument/Commands/`, Queries in `Queries/`.
 | `DeleteReceivedDocument` | `destroy` | `received_document.delete` (admin only) | — |
 | list, show | Backpack's list and show operations, reading the model | `received_document.view` | — |
 | `GetAnyReceivedDocumentAttachment` | `downloadAttachment` (`admin.received-documents.attachments.download`) | `received_document.view`, any owner | — |
+| `ListSelectableReceivedDocumentCategories` | `categories` (`admin.received-documents.categories`, the category select of the form) | `received_document.create` or `received_document.update` | — |
 | `GetReceivedDocumentAttachment` | frontend `ReceivedDocumentAttachmentController` (`frontend.received-documents.attachments.download`) | `received_document.view`, own document | — |
 
 "With owner" is `Access::permissionWithOwner()` (`rules/permissions.md`): the admin's permission and the owner's `web` permission of the same name, which every frontend role holds although no frontend page writes a received document. `CreateReceivedDocumentHandler` calls `EntityLimit::assertCanCreate()` for `LimitedEntity::RECEIVED_DOCUMENT`; a received document is a monthly quota, so deleting one gives its place back (D-047). The `create` rate limiter is registered in `RouteServiceProvider`. The three Commands store or delete files outside the database, so they implement `CallsOutsideDatabaseInterface` and open their own transaction.
 
-Received document categories have no use cases: `Admin\ReceivedDocumentCategoryCrudController` writes them through the model, with the `received_document.*` permissions ("Expense categories share the expense permissions" in [TECH_DEBT](../TECH_DEBT.md)); `ReceivedDocumentCategoryRequest` validates them, and `RestrictedDeleteOperation` answers a category used by a received document with a notification.
+## Categories
+
+The user's categories, managed in the frontend only (PRD section 5); the admin has no screen of them. Commands and the Query run through the gate as the owner with the `received_document_category.*` permissions on the `web` guard, which every frontend role holds; categories have no entity limit.
+
+| Use case | Access | What it does |
+|---|---|---|
+| `ListReceivedDocumentCategories` | `received_document_category.view` | a page (`PageRequest`, `PaginatedResult`) of the owner's active or archived categories, by name |
+| `CreateReceivedDocumentCategory` | `received_document_category.create` | refuses a name another category of the owner has (`ReceivedDocumentCategoryNameTakenException`, with whether that one is archived) |
+| `UpdateReceivedDocumentCategory` | `received_document_category.update` | renames; the same name check |
+| `RemoveReceivedDocumentCategory` | `received_document_category.delete` | deletes a category no received document uses, archives a used one; returns `ReceivedDocumentCategoryRemoval` |
+| `RestoreReceivedDocumentCategory` | `received_document_category.restore` | clears `archived_at` |
+| `CreateDefaultReceivedDocumentCategories` | `received_document_category.create` | the default set from `received_documents.categories.defaults.*` in the current locale, skipping names the owner has |
+
+The name checks and the removal lock the owner's `users` row; names are compared by the column's collation (`utf8mb4_unicode_ci`), so case and accents do not tell two names apart. `OwnedReceivedDocumentCategories` (`Support/`) finds a category through the scope and holds the name check. `RegisterHandler` runs the default set for every registered account, `CreateUserHandler` for an account created in the admin with a plan role, `DevelopmentDataSeeder` for its frontend accounts. The screen is `App\Livewire\ReceivedDocument\ReceivedDocumentCategories` on `frontend.received-document-categories.index` (`ReceivedDocumentCategoryController`), linked from the user menu; it lists ten categories a page with an Active/Archived switch (`showArchived()`, as in `ProductList`), and removing asks for a confirmation in `x-dialog`.
 
 ## Creating and updating a received document
 
 | Step | Code |
 |---|---|
-| Form fields | `ReceivedDocumentFormFields` (the party fields from `AdminDocumentFormFields`; the owner is a field, disabled on edit), the list filters from `ReceivedDocumentFormFields` and `StatusFormFields` |
-| Validation | `Admin\ReceivedDocumentRequest`: business and contact of the chosen owner, an account of the chosen contact, the supplier fields through `AdminDocumentPartyInput`, a one-off account through `DocumentPartyInput`, a status of the `expense-statuses` category, PDF, JPG or PNG attachments up to 10 MB |
+| Form fields | `ReceivedDocumentFormFields` (the party fields from `AdminDocumentFormFields`; the owner is a field, disabled on edit; the category select loads the chosen owner's active categories from `admin.received-documents.categories`, and for a stored document also the one it keeps (`kept`)), the list filters from `ReceivedDocumentFormFields` and `StatusFormFields` |
+| Validation | `Admin\ReceivedDocumentRequest`: business, contact and category of the chosen owner, an account of the chosen contact, the supplier fields through `AdminDocumentPartyInput`, a one-off account through `DocumentPartyInput`, a status of the `expense-statuses` category, PDF, JPG or PNG attachments up to 10 MB |
 | Request to Command | `toWriteData()` gives `ReceivedDocumentWriteData` with the uploads as `IncomingFile`; `owner()` is the chosen `user_id`, on update the stored owner |
-| Handler | `CreateReceivedDocumentHandler`, `UpdateReceivedDocumentHandler`; a contact or a received document of another owner is refused with `ContactNotFoundException` or `ReceivedDocumentNotFoundException` |
+| Handler | `CreateReceivedDocumentHandler`, `UpdateReceivedDocumentHandler`; a contact, category or received document of another owner is refused with `ContactNotFoundException`, `ReceivedDocumentCategoryNotFoundException` or `ReceivedDocumentNotFoundException`; a newly selected archived category with `ReceivedDocumentCategoryArchivedException`, a validation error of `category_id` (a document keeps a category archived after it was stored); the category is checked in the transaction under the owner's lock, which removing a category takes too |
 | Parties | `ReceivedDocumentPartiesAssembler`: the own business becomes the customer, the contact or the one-off supplier the supplier; the account is a bank account of that contact or one-off `account_*` fields ([PARTY.md](PARTY.md#parties-on-documents)) |
 | Files | `ReceivedDocumentAttachments` stores the new attachments through `ReceivedDocumentAttachmentStorageInterface` and deletes the removed ones after the commit, the rolled-back uploads otherwise; `DocumentLogoService` copies the supplier logo of the contact or the uploaded one |
 | Storage | `EloquentReceivedDocumentRepository`: the owner comes from the scope, never from the data |

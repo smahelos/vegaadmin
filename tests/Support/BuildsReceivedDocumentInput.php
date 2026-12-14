@@ -18,7 +18,7 @@ trait BuildsReceivedDocumentInput
     {
         $now = CarbonImmutable::now();
         $receivedDocumentCategoryFactory = ReceivedDocumentCategory::factory();
-        $receivedDocumentCategory = $receivedDocumentCategoryFactory->create();
+        $receivedDocumentCategory = $receivedDocumentCategoryFactory->create(['user_id' => $business->user_id]);
 
         return $overrides + [
             'user_id' => $business->user_id,

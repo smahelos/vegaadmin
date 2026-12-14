@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\User\Commands;
 
 use App\Application\Party\Commands\CreateBusiness;
+use App\Application\ReceivedDocument\Commands\CreateDefaultReceivedDocumentCategories;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
@@ -33,13 +34,18 @@ final class RegisterHandler
         // The role carries the plan's permissions and limits, so it comes before the business that needs them
         $this->users->assignRole($userId, self::REGISTRATION_ROLE);
         $this->users->recordPlanRoleAssignment($userId, $this->clock->now());
+        $actor = Actor::user($userId);
         $this->useCases->run(
-            Actor::user($userId),
+            $actor,
             new CreateBusiness(
                 $userId,
                 $command->business,
                 $command->firstAccount,
             ),
+        );
+        $this->useCases->run(
+            $actor,
+            new CreateDefaultReceivedDocumentCategories($userId),
         );
 
         return $created;

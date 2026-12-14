@@ -28,6 +28,8 @@ use App\Domain\Payment\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Payment\Exceptions\SubscriptionPlanNotFoundException;
 use App\Domain\Product\Exceptions\ProductArchivedException;
 use App\Domain\Product\Exceptions\ProductNotFoundException;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryArchivedException;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryNotFoundException;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
 use App\Domain\Shared\Identity\Exceptions\InvalidIdException;
 use App\Domain\System\Exceptions\CronTaskNotFoundException;
@@ -100,6 +102,7 @@ class ExceptionHandling
                 CorrectiveDocumentNotFoundException::class,
                 CorrectedLineNotFoundException::class,
                 ReceivedDocumentNotFoundException::class,
+                ReceivedDocumentCategoryNotFoundException::class,
                 BusinessNotFoundException::class,
                 ContactNotFoundException::class,
                 BankAccountNotFoundException::class,
@@ -137,6 +140,13 @@ class ExceptionHandling
                     default => 'contact_id',
                 },
                 __('parties.validation.reference_archived'),
+            ),
+        );
+        $exceptions->render(
+            fn (ReceivedDocumentCategoryArchivedException $e, Request $request): JsonResponse|RedirectResponse => self::invalid(
+                $request,
+                'category_id',
+                __('received_documents.categories.validation.archived'),
             ),
         );
         $exceptions->render(

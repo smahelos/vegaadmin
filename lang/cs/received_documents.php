@@ -47,15 +47,58 @@ return [
             'singular' => 'Kategorie výdaje',
             'plural' => 'Kategorie výdajů',
         ],
+        'titles' => [
+            'index' => 'Kategorie výdajů',
+            'remove' => 'Odstranit kategorii',
+        ],
+        'filters' => [
+            'active' => 'Aktivní',
+            'archived' => 'Archivované',
+        ],
         'fields' => [
             'name' => 'Název',
-            'slug' => 'Identifikátor',
-            'color' => 'Barva',
-            'description' => 'Popis',
-            'is_active' => 'Aktivní',
         ],
         'hints' => [
-            'slug' => 'Automaticky se vygeneruje z názvu, pokud nebude vyplněno',
+            'index' => 'Kategorie rozdělují výdaje podle toho, za co jste platili. Kategorie, kterou už používají výdaje, se při odstranění archivuje a výdaje si ji ponechají.',
+        ],
+        'placeholders' => [
+            'name' => 'Například Školení',
+        ],
+        'actions' => [
+            'create' => 'Přidat kategorii',
+            'rename' => 'Přejmenovat',
+            'remove' => 'Odstranit',
+            'restore' => 'Obnovit',
+        ],
+        'messages' => [
+            'created' => 'Kategorie byla přidána.',
+            'updated' => 'Kategorie byla přejmenována.',
+            'deleted' => 'Kategorie byla smazána.',
+            'archived' => 'Kategorii používají výdaje, proto byla archivována. V přehledu „Archivované“ ji můžete obnovit.',
+            'restored' => 'Kategorie byla obnovena.',
+            'none' => 'Nemáte žádnou aktivní kategorii.',
+            'none_archived' => 'Nemáte žádnou archivovanou kategorii.',
+            'remove_confirm' => 'Kategorie „:name“ bude smazána. Pokud ji používají výdaje, bude místo toho archivována a výdaje si ji ponechají.',
+        ],
+        'validation' => [
+            'name_taken' => 'Kategorii s tímto názvem už máte.',
+            'name_taken_archived' => 'Tento název má archivovaná kategorie. Obnovte ji v přehledu „Archivované“.',
+            'archived' => 'Archivovanou kategorii nelze vybrat. Obnovte ji v kategoriích výdajů.',
+        ],
+        // Created once for a new account and then the user's own text (PRD_RECEIVED_DOCUMENTS section 5)
+        'defaults' => [
+            'materials' => 'Materiál a zboží',
+            'services' => 'Služby',
+            'rent_and_energy' => 'Nájem a energie',
+            'phone_and_internet' => 'Telefon a internet',
+            'software' => 'Software a předplatné',
+            'travel' => 'Cestovné a doprava',
+            'fuel' => 'Pohonné hmoty',
+            'marketing' => 'Marketing',
+            'insurance' => 'Pojištění',
+            'fees' => 'Poplatky',
+            'office_supplies' => 'Kancelářské potřeby',
+            'other' => 'Ostatní',
         ],
     ],
 ];

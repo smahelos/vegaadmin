@@ -8,14 +8,17 @@ use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
 use App\Application\ReceivedDocument\Commands\UpdateReceivedDocument;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
+use App\Application\ReceivedDocument\Queries\ListSelectableReceivedDocumentCategories;
 use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
 use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
+use App\Http\Requests\Admin\ReceivedDocumentCategorySelectionRequest;
 use App\Http\Requests\Admin\ReceivedDocumentRequest;
 use App\Http\Requests\Party\AdminDocumentPartyInput;
+use App\Http\Resources\Admin\ReceivedDocumentCategoryOptionResource;
 use App\Http\Support\AttachmentDownload;
 use App\Infrastructure\Forms\Party\PartyFormFields;
 use App\Infrastructure\Forms\ReceivedDocument\ReceivedDocumentFormFields;
@@ -31,6 +34,7 @@ use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\App;
 use Prologue\Alerts\Facades\Alert;
@@ -97,6 +101,22 @@ final class ReceivedDocumentCrudController extends CrudController
         );
 
         return AttachmentDownload::response($file);
+    }
+
+    /** The categories the form offers for the chosen owner. */
+    public function categories(ReceivedDocumentCategorySelectionRequest $request): AnonymousResourceCollection
+    {
+        // The route names the same use case in its `allowed` middleware: change them together
+        $categories = $this->useCases->run(
+            $this->admin(),
+            new ListSelectableReceivedDocumentCategories(
+                $request->owner(),
+                $request->term(),
+                $request->kept(),
+            ),
+        );
+
+        return ReceivedDocumentCategoryOptionResource::collection($categories);
     }
 
     /**

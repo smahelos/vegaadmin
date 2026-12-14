@@ -39,7 +39,13 @@ class ReceivedDocumentFactory extends Factory
         return [
             'user_id' => User::factory(),
             'business_id' => $this->businessOfUser(),
-            'category_id' => ReceivedDocumentCategory::factory(),
+            // A category of the document's owner, which the composite foreign key requires
+            'category_id' => function (array $attributes): int {
+                $categoryFactory = ReceivedDocumentCategory::factory();
+                $category = $categoryFactory->create(['user_id' => $attributes['user_id']]);
+
+                return $category->id;
+            },
             'date' => $this->faker->dateTimeBetween('-1 year', 'now'),
             'amount' => $this->faker->randomFloat(
                 2,

@@ -35,16 +35,6 @@ final class RestrictedDeleteOperationTest extends TestCase
     public static function referencedEntryProvider(): array
     {
         return [
-            'received document category' => [
-                'received-document-category',
-                'received_document_categories',
-                static function (): int {
-                    $receivedDocumentFactory = ReceivedDocument::factory();
-                    $receivedDocument = $receivedDocumentFactory->create();
-
-                    return $receivedDocument->category_id;
-                },
-            ],
             'payment method' => [
                 'payment-method',
                 'payment_methods',

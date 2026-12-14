@@ -7,6 +7,7 @@ namespace Tests\Unit\Domain\ReceivedDocument\DTO;
 use App\Domain\Party\DTO\DocumentPartyDTO;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
@@ -51,7 +52,7 @@ final class ReceivedDocumentWriteDataTest extends TestCase
             null,
             new DateTimeImmutable('2026-01-15'),
             Money::fromString($amount, Currency::CZK),
-            1,
+            ReceivedDocumentCategoryId::fromInt(1),
             null,
             null,
             null,

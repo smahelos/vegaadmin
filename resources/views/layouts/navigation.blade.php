@@ -1,6 +1,7 @@
 @use('App\Application\Party\Queries\ListBusinesses')
 @use('App\Application\Party\Queries\ListContacts')
 @use('App\Application\Product\Queries\ListProducts')
+@use('App\Application\ReceivedDocument\Queries\ListReceivedDocumentCategories')
 @use('App\Application\User\Queries\GetProfile')
 @php($user = Auth::user())
 <nav x-data="{ open: false }"
@@ -117,6 +118,13 @@
                         <a href="{{ route('frontend.profile.edit', ['locale' => App::getLocale()]) }}"
                             class="block w-full px-4 py-2 text-left text-sm leading-5 rounded-t-sm border-b border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
                             {{ __('general.navigation.profile') }}
+                        </a>
+                        @endallowed
+
+                        @allowed(ListReceivedDocumentCategories::class)
+                        <a href="{{ route('frontend.received-document-categories.index', ['locale' => App::getLocale()]) }}"
+                            class="block w-full px-4 py-2 text-left text-sm leading-5 rounded-t-sm border-b border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
+                            {{ __('received_documents.categories.titles.index') }}
                         </a>
                         @endallowed
 
@@ -247,6 +255,11 @@
                 @allowed(GetProfile::class)
                 <x-responsive-nav-link :href="route('frontend.profile.edit', ['locale' => App::getLocale()])">
                     {{ __('general.navigation.profile') }}
+                </x-responsive-nav-link>
+                @endallowed
+                @allowed(ListReceivedDocumentCategories::class)
+                <x-responsive-nav-link :href="route('frontend.received-document-categories.index', ['locale' => App::getLocale()])">
+                    {{ __('received_documents.categories.titles.index') }}
                 </x-responsive-nav-link>
                 @endallowed
 

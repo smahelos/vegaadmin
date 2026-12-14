@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-11T14:57:28+00:00",
+    "generated_at": "2026-12-14T08:57:29+00:00",
     "providers": {
         "App\\Providers\\AppServiceProvider": {
             "bind": [
@@ -179,6 +179,14 @@
                 {
                     "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentWriteRepositoryInterface",
                     "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentRepository"
+                },
+                {
+                    "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentCategoryReadRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentCategoryRepository"
+                },
+                {
+                    "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentCategoryWriteRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentCategoryRepository"
                 },
                 {
                     "abstract": "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentAttachmentStorageInterface",
@@ -832,6 +840,22 @@
             "status": "ok",
             "actual": {
                 "implementation": "App\\Infrastructure\\Storage\\ReceivedDocument\\PrivateReceivedDocumentAttachmentStorage",
+                "provider": "App\\Providers\\ReceivedDocumentServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentCategoryReadRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentCategoryRepository",
+                "provider": "App\\Providers\\ReceivedDocumentServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\ReceivedDocument\\Contracts\\ReceivedDocumentCategoryWriteRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\ReceivedDocument\\Repositories\\EloquentReceivedDocumentCategoryRepository",
                 "provider": "App\\Providers\\ReceivedDocumentServiceProvider",
                 "method": "bind"
             }

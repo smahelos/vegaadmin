@@ -13,6 +13,7 @@ use App\Models\Status;
 use App\Models\Tax;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class ReceivedDocumentFormFields
 {
@@ -37,16 +38,27 @@ final class ReceivedDocumentFormFields
     }
 
     /**
-     * Inactive categories included: a filter finds stored received documents, which may hold a category no longer offered.
+     * Archived categories included: a filter finds stored received documents, which may hold a category no longer
+     * offered. Every user has categories of the same names, so each label names the owner, also a soft-deleted one
+     * whose documents stay listed.
      *
-     * @return array<int, string> category name by id
+     * @return array<int, string> category label by id
      */
     public static function categoryNames(): array
     {
         $categoryQuery = ReceivedDocumentCategory::query();
-        $names = $categoryQuery->pluck('name', 'id');
+        $categoryQuery->with(
+            [
+                'user' => static fn (BelongsTo $owner): BelongsTo => $owner->withTrashed(),
+            ],
+        );
+        $categoryQuery->orderBy('name');
+        $labels = [];
+        foreach ($categoryQuery->get() as $category) {
+            $labels[$category->id] = $category->name . ' (' . $category->user->name . ')';
+        }
 
-        return $names->all();
+        return $labels;
     }
 
     /** @return array<string, string> */
@@ -99,9 +111,26 @@ final class ReceivedDocumentFormFields
             'default' => Currency::CZK->value,
             'wrapper' => $half,
         ];
+        // The owner's categories; a stored document also keeps its category when it is archived
+        $categorySource = [];
+        if ($document !== null) {
+            $categorySource['kept'] = $document->category_id;
+        }
+        $fields[] = [
+            'name' => 'category_id',
+            'label' => __('received_documents.fields.category_id'),
+            'type' => 'select2_from_ajax',
+            'model' => ReceivedDocumentCategory::class,
+            'attribute' => 'name',
+            'entity' => false,
+            'data_source' => route('admin.received-documents.categories', $categorySource),
+            'dependencies' => ['user_id'],
+            'allows_null' => false,
+            'minimum_input_length' => 0,
+            'wrapper' => $half,
+        ];
         foreach (
             [
-                'category_id' => ['category', ReceivedDocumentCategory::class],
                 'payment_method_id' => ['paymentMethod', PaymentMethod::class],
                 'status_id' => ['status', Status::class],
             ] as $name => [$entity, $model]

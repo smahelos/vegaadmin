@@ -1,6 +1,6 @@
 # PRD: Received Documents
 
-Date: 2026-12-10. Version: 1.0. Status: approved product specification (project owner, 2026-12-11).
+Date: 2026-12-10. Version: 1.1. Status: approved product specification (project owner, 2026-12-11; section 5 refined 2026-12-14).
 Decision: [D-051](../adr/D-051-received-documents.md). Related: [D-044](../adr/D-044-document-tables.md) (document tables), [D-050](../adr/D-050-issued-documents.md) and [PRD: Issued documents](PRD_ISSUED_DOCUMENTS.md) (the issued counterpart), [PRD: Entity limits](PRD_ENTITY_LIMITS.md) (the monthly quota), [PRD: Businesses and contacts](PRD_BUSINESSES_AND_CONTACTS.md) (parties on documents), step 13 of [TECH_DEBT](../TECH_DEBT.md#order-of-work).
 
 The product decisions were agreed with the project owner on 2026-12-10, together with the planning of payments, cash registers and matching ([PRD: Payments](PRD_PAYMENTS.md)). The legal basis was checked against the consolidated ZDPH for 2026, not with an accountant; section 9 lists what an accountant confirms before production.
@@ -98,9 +98,11 @@ The goal is that:
 
 ## 5. Categories
 
-- Categories belong to the user. A new account gets a default set of categories, which the user renames, adds to and archives in the frontend.
+- Categories belong to the user. A new account gets a default set of categories, which the user renames, adds to and archives in the frontend, on a screen in the user menu.
+- The default set: Materiál a zboží, Služby, Nájem a energie, Telefon a internet, Software a předplatné, Cestovné a doprava, Pohonné hmoty, Marketing, Pojištění, Poplatky, Kancelářské potřeby, Ostatní. The names are stored in the interface language in which the account is created and are the user's own text afterwards: a later change of the language does not translate them. Every account of a frontend role gets the set, whether registered or created in the admin; an admin account does not.
+- The names of a user's categories are unique, archived ones included. A name that an archived category holds is refused with a hint to restore that category.
 - A line has one category, chosen from the user's active categories. A stored line keeps a category archived later.
-- A category used by no line is deleted; a used one is archived and can be restored. Archived categories are not offered on new lines.
+- One action removes a category: a category used by no line is deleted; a used one is archived, the message says which happened, and it can be restored. Archived categories are not offered on new lines.
 - Categories are not limited by the entity limits.
 
 ## 6. Changing and deleting
@@ -154,7 +156,7 @@ To be confirmed before production (step 25), not before delivering this document
 | A11 | Attachments are PDF, JPG or PNG up to 10 MB each, several per document; they are not reachable without signing in, another user gets a 404, and removing one deletes its file. |
 | A12 | The admin shows the list and the detail read-only, with a download link for each attachment, and offers no create, edit or delete. |
 | A13 | Deleting a document asks for a confirmation with the retention warning and removes the row, its attachments and the copy of the supplier logo. |
-| A14 | A new account has the default categories; the user adds, renames, archives and restores categories; a used category cannot be deleted, and an archived one is not offered on a new line. |
+| A14 | A new account of a frontend role, registered or created in the admin, has the default categories in the language it was created in; the user adds, renames, removes and restores categories; removing deletes an unused category and archives a used one; a name already held by another category of the user is refused; an archived category is not offered on a new line. |
 | A15 | The monthly quota counts received documents of all three types at creation, and deleting one gives its place back. |
 | A16 | The revenue-and-expenses chart counts the base of documents with VAT and the total of documents without VAT, other expenses included, in the month of the DUZP or of the other expense's date. |
 | A17 | The code, routes, permissions, the entity limit and the translation file say "received document"; the interface says "Výdaje". |
@@ -167,7 +169,7 @@ To be confirmed before production (step 25), not before delivering this document
 | `ls-received-document-rename` | Expense becomes ReceivedDocument: the context, `expenses` becomes `received_documents`, the permissions `received_document.*`, the entity limit, the routes and `lang/*/received_documents.php`; no product behaviour | A17 |
 | `ls-received-document-delete` | 6 (delete through a use case, files deleted after the commit), in the admin until the frontend exists | A13 (without the confirmation text of the frontend) |
 | `ls-received-document-attachments` | 4.5 (private disk, the download route, the attachment links of the admin detail) | A11, A12 (attachment links) |
-| `ls-received-document-categories` | 5 (categories of the user, default set, archiving, the frontend screen; the admin screen of categories removed) | A14 |
+| `ls-received-document-categories` | 5 (categories of the user, default set, archiving, the frontend screen; the admin screen of categories removed); until `ls-received-document-model` adds the lines, the category is on the document, "used" means used by a received document and the admin form offers the owner's active categories | A14 |
 | `ls-contact-vat-payer` | 3.2 (the VAT payer flag of a contact in its forms; [PRD: Businesses and contacts](PRD_BUSINESSES_AND_CONTACTS.md) extended) | A18 |
 | `ls-received-document-model` | 3, 4 and 6: the types, the lines, the VAT summary, the dates and both VAT payer flags, the duplicate check; the approval statuses and the payment method removed; the frontend list, form and detail; the admin read-only; the seeder through the Commands | A01–A10, A12, A13, A15 |
 | `ls-received-document-statistics` | 7 (the chart sums the base by DUZP) | A16 |

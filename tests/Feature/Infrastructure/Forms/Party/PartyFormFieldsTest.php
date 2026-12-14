@@ -38,4 +38,18 @@ final class PartyFormFieldsTest extends TestCase
         $this->assertSame($name . ' (' . $first->name . ')', $names[$firstContact->id]);
         $this->assertSame($name . ' (' . $second->name . ')', $names[$secondContact->id]);
     }
+
+    #[Test]
+    public function contact_names_keep_the_name_of_a_soft_deleted_owner(): void
+    {
+        $userFactory = User::factory();
+        $owner = $userFactory->create();
+        $contactFactory = Contact::factory();
+        $contact = $contactFactory->create(['user_id' => $owner->id]);
+        $owner->delete();
+
+        $names = PartyFormFields::contactNames();
+
+        $this->assertSame($contact->name . ' (' . $owner->name . ')', $names[$contact->id]);
+    }
 }
