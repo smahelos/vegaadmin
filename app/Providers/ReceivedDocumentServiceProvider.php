@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentAttachmentStorageInterface;
+use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentCategoryReadRepositoryInterface;
+use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentCategoryWriteRepositoryInterface;
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentReadRepositoryInterface;
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Repositories\EloquentReceivedDocumentCategoryRepository;
 use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Repositories\EloquentReceivedDocumentRepository;
 use App\Infrastructure\Storage\ReceivedDocument\PrivateReceivedDocumentAttachmentStorage;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +39,16 @@ final class ReceivedDocumentServiceProvider extends ServiceProvider
         $this->app->bind(
             ReceivedDocumentWriteRepositoryInterface::class,
             EloquentReceivedDocumentRepository::class,
+        );
+
+        $this->app->bind(
+            ReceivedDocumentCategoryReadRepositoryInterface::class,
+            EloquentReceivedDocumentCategoryRepository::class,
+        );
+
+        $this->app->bind(
+            ReceivedDocumentCategoryWriteRepositoryInterface::class,
+            EloquentReceivedDocumentCategoryRepository::class,
         );
 
         $this->app->bind(

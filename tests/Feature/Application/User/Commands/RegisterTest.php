@@ -18,9 +18,11 @@ use App\Domain\User\Exceptions\EntityLimitExceededException;
 use App\Domain\User\Exceptions\PermissionDeniedException;
 use App\Models\BankAccount;
 use App\Models\Business;
+use App\Models\ReceivedDocumentCategory;
 use App\Models\Role;
 use App\Models\User;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\App;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsParties;
 use Tests\Support\Fakes\Shared\FixedClock;
@@ -78,6 +80,28 @@ final class RegisterTest extends TestCase
             $bankAccountQuery->sole()->id,
             $business->default_bank_account_id,
         );
+    }
+
+    #[Test]
+    public function a_registered_account_gets_the_default_categories_in_the_language_of_the_registration(): void
+    {
+        App::setLocale('en');
+
+        $registered = $this->register(
+            'owner-' . uniqid() . '@billex.test',
+            new BusinessWriteData(
+                $this->profile(),
+                $this->invoicing(),
+                null,
+            ),
+            null,
+        );
+
+        $categoryQuery = ReceivedDocumentCategory::query();
+        $categoryQuery->where('user_id', $registered->id);
+        $names = $categoryQuery->pluck('name');
+        $this->assertCount(12, $names);
+        $this->assertContains('Services', $names);
     }
 
     #[Test]

@@ -18,7 +18,6 @@ use App\Models\PerformanceMetric;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ReceivedDocument;
-use App\Models\ReceivedDocumentCategory;
 use App\Models\Status;
 use App\Models\StatusCategory;
 use App\Models\Subscription;
@@ -61,7 +60,6 @@ class AdminCrudSmokeTest extends TestCase
             'contact' => ['contact', Contact::class],
             'cron-task' => ['cron-task', CronTask::class],
             'database-maintenance-log' => ['database-maintenance-log', DatabaseMaintenanceLog::class],
-            'received-document-category' => ['received-document-category', ReceivedDocumentCategory::class],
             'received document' => ['received-document', ReceivedDocument::class],
             'invoice' => ['invoice', IssuedDocument::class],
             'mysql-optimization-log' => ['mysql-optimization-log', MysqlOptimizationLog::class],

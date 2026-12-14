@@ -8,6 +8,7 @@ use App\Application\Invoice\Commands\CreateCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueInvoice;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
+use App\Application\ReceivedDocument\Commands\CreateDefaultReceivedDocumentCategories;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
@@ -163,6 +164,11 @@ final class DevelopmentDataSeeder extends Seeder
             new Mt19937(2026 + $index),
         );
         $this->deleteData($user);
+        $owner = UserId::fromInt($user->id);
+        $this->useCases->run(
+            Actor::user($owner),
+            new CreateDefaultReceivedDocumentCategories($owner),
+        );
 
         $business = $this->createBusinesses($user);
         $customers = $this->createContacts($user);
@@ -252,6 +258,7 @@ final class DevelopmentDataSeeder extends Seeder
                 'businesses',
                 'contacts',
                 'products',
+                'received_document_categories',
             ] as $table
         ) {
             $query = DB::table($table);
@@ -947,7 +954,7 @@ final class DevelopmentDataSeeder extends Seeder
         array $suppliers,
     ): void {
         $today = new DateTimeImmutable('today');
-        $categories = $this->referenceIds('received_document_categories');
+        $categories = $this->categoryIds($user);
         $paidStatus = $this->statusId('expense-statuses', 'paid-expense');
         $customer = $this->documentParty('customer', $business);
         $descriptions = [
@@ -1109,15 +1116,16 @@ final class DevelopmentDataSeeder extends Seeder
     /**
      * @return non-empty-list<int>
      */
-    private function referenceIds(string $table): array
+    private function categoryIds(User $user): array
     {
-        $query = DB::table($table);
+        $query = DB::table('received_document_categories');
+        $query->where('user_id', $user->id);
         $ids = $query->pluck('id');
         $ids = $ids->map(fn (mixed $id): int => (int) $id);
         $ids = $ids->all();
         if ($ids === []) {
             throw new RuntimeException(
-                'Table ' . $table . ' is empty; run ReferenceDataSeeder first',
+                'User ' . $user->id . ' has no received document categories',
             );
         }
 

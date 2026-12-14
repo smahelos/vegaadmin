@@ -1,46 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReceivedDocumentCategory extends Model
 {
-    use CrudTrait;
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
+        'user_id',
         'name',
-        'slug',
-        'description',
-        'color',
-        'is_active',
+        'archived_at',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'is_active' => 'boolean',
-    ];
-
-    /**
-     * Get the received documents in this category.
-     *
-     * @return HasMany<ReceivedDocument, $this>
-     */
-    public function receivedDocuments(): HasMany
+    protected function casts(): array
     {
-        return $this->hasMany(ReceivedDocument::class, 'category_id');
+        return [
+            'archived_at' => 'immutable_datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

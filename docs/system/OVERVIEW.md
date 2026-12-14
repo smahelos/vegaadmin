@@ -19,7 +19,7 @@ Read this page first, then the page of the context you change (table below).
 | User | accounts, roles and permissions, entity limits, locale | [USER.md](USER.md) |
 | Shared | the ports to the framework, money, VAT rates, statuses, files, events and the use case gate contracts | [SHARED.md](SHARED.md) |
 
-Every context uses User (permissions, limits) and Shared. Beyond those, Invoice uses Party, Product and Payment; ReceivedDocument and Analytics use Party; Payment uses Party and Invoice; Product uses Invoice. How one context may use another is in `rules/architecture.md` (Bounded contexts).
+Every context uses User (permissions, limits) and Shared. Beyond those, Invoice uses Party, Product and Payment; ReceivedDocument and Analytics use Party; User uses ReceivedDocument for the default categories of a new account; Payment uses Party and Invoice; Product uses Invoice. How one context may use another is in `rules/architecture.md` (Bounded contexts).
 
 ## Entry points
 

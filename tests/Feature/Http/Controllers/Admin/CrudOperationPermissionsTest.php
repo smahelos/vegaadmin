@@ -18,7 +18,6 @@ use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ReceivedDocument;
-use App\Models\ReceivedDocumentCategory;
 use App\Models\RoleLimit;
 use App\Models\Status;
 use App\Models\StatusCategory;
@@ -55,7 +54,6 @@ final class CrudOperationPermissionsTest extends TestCase
             'cron task' => ['cron-task', Permission::CRON_TASK_VIEW],
             'database maintenance log' => ['database-maintenance-log', Permission::SYSTEM_CONFIGURE],
             'received document' => ['received-document', Permission::RECEIVED_DOCUMENT_VIEW],
-            'received document category' => ['received-document-category', Permission::RECEIVED_DOCUMENT_VIEW],
             'invoice' => ['invoice', Permission::INVOICE_VIEW],
             'mysql optimization log' => ['mysql-optimization-log', Permission::SYSTEM_CONFIGURE],
             'page' => ['page', Permission::PAGE_VIEW],
@@ -99,11 +97,6 @@ final class CrudOperationPermissionsTest extends TestCase
                 'received-document',
                 Permission::RECEIVED_DOCUMENT_VIEW,
                 ReceivedDocument::class,
-            ],
-            'received document category' => [
-                'received-document-category',
-                Permission::RECEIVED_DOCUMENT_VIEW,
-                ReceivedDocumentCategory::class,
             ],
             'page' => [
                 'page',

@@ -9,6 +9,7 @@ use App\Domain\Party\DTO\DocumentPartyDTO;
 use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
 use App\Domain\Shared\File\DTO\IncomingFile;
 use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
@@ -28,7 +29,7 @@ final readonly class ReceivedDocumentWriteData
         public ?DocumentAccountDTO $account,
         public DateTimeImmutable $date,
         public Money $amount,
-        public int $categoryId,
+        public ReceivedDocumentCategoryId $categoryId,
         public ?int $paymentMethodId,
         public ?string $referenceNumber,
         public ?string $description,

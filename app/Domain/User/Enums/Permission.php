@@ -64,6 +64,11 @@ enum Permission: string
     case RECEIVED_DOCUMENT_DELETE = 'received_document.delete';
     case RECEIVED_DOCUMENT_UPDATE = 'received_document.update';
     case RECEIVED_DOCUMENT_VIEW = 'received_document.view';
+    case RECEIVED_DOCUMENT_CATEGORY_CREATE = 'received_document_category.create';
+    case RECEIVED_DOCUMENT_CATEGORY_DELETE = 'received_document_category.delete';
+    case RECEIVED_DOCUMENT_CATEGORY_RESTORE = 'received_document_category.restore';
+    case RECEIVED_DOCUMENT_CATEGORY_UPDATE = 'received_document_category.update';
+    case RECEIVED_DOCUMENT_CATEGORY_VIEW = 'received_document_category.view';
     case ROLE_CREATE = 'role.create';
     case ROLE_DELETE = 'role.delete';
     case ROLE_UPDATE = 'role.update';

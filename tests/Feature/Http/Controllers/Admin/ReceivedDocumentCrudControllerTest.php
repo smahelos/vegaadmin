@@ -15,8 +15,10 @@ use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Contact;
 use App\Models\ReceivedDocument;
+use App\Models\ReceivedDocumentCategory;
 use App\Models\RoleLimit;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -89,6 +91,66 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
             '/<select(?=[^>]*name="user_id")(?=[^>]*disabled)[^>]*>/',
             $httpResponse->getContent(),
         );
+    }
+
+    #[Test]
+    public function the_category_choice_offers_the_owners_active_categories_matching_the_term_and_the_kept_one(): void
+    {
+        $categoryFactory = ReceivedDocumentCategory::factory();
+        $service = $categoryFactory->create(
+            [
+                'user_id' => $this->regularUser->id,
+                'name' => 'Služby',
+            ],
+        );
+        $categoryFactory->create(
+            [
+                'user_id' => $this->regularUser->id,
+                'name' => 'Materiál',
+            ],
+        );
+        $archived = $categoryFactory->create(
+            [
+                'user_id' => $this->regularUser->id,
+                'name' => 'Školení',
+                'archived_at' => CarbonImmutable::now(),
+            ],
+        );
+        $categoryFactory->create(['name' => 'Služby cizí']);
+
+        $searchResponse = $this->getJson(
+            route(
+                'admin.received-documents.categories',
+                [
+                    'user_id' => $this->regularUser->id,
+                    'q' => 'služ',
+                ],
+            ),
+        );
+        $keptResponse = $this->getJson(
+            route(
+                'admin.received-documents.categories',
+                [
+                    'user_id' => $this->regularUser->id,
+                    'kept' => $archived->id,
+                ],
+            ),
+        );
+
+        $searchResponse->assertOk();
+        $searchResponse->assertExactJson(
+            [
+                'data' => [
+                    ['id' => $service->id, 'name' => 'Služby'],
+                ],
+            ],
+        );
+        $keptNames = $keptResponse->json('data.*.name');
+        $this->assertSame([
+            'Materiál',
+            'Školení',
+            'Služby',
+        ], $keptNames);
     }
 
     #[Test]
@@ -741,6 +803,10 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse = $httpClient->post('/admin/received-document', []);
         $httpResponse->assertForbidden();
         $httpResponse = $this->get('/admin/received-document/create');
+        $httpResponse->assertForbidden();
+        $httpResponse = $this->getJson(
+            route('admin.received-documents.categories', ['user_id' => $this->regularUser->id]),
+        );
         $httpResponse->assertForbidden();
         $receivedDocumentFactory = ReceivedDocument::factory();
         $receivedDocument = $receivedDocumentFactory->create();

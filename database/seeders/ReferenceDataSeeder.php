@@ -10,7 +10,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * Reference data the application needs to run in every environment: statuses, VAT rates, payment
- * methods, banks, categories and the limits of the frontend plan roles. Rows
+ * methods, banks, product categories and the limits of the frontend plan roles. Rows
  * are matched by their natural key, so running it again updates them instead of adding copies.
  */
 final class ReferenceDataSeeder extends Seeder
@@ -119,50 +119,6 @@ final class ReferenceDataSeeder extends Seeder
         ],
     ];
 
-    /** @var array<string, array{string, string, string}> */
-    private const RECEIVED_DOCUMENT_CATEGORIES = [
-        'operating-expenses' => [
-            'Operating expenses',
-            "Rent and Leases\nUtilities (Electricity, Gas, Water)\nInternet and Telecommunications\nInsurance",
-            'red',
-        ],
-        'office-supplies' => [
-            'Office Supplies',
-            "Office Equipment\nStationery\nPrinting and Copying\nSoftware and Licenses",
-            'yellow',
-        ],
-        'marketing-and-advertising' => [
-            'Marketing and Advertising',
-            "Online Advertising\nPrint Advertising\nPR Activities\nMarketing Materials",
-            'blue',
-        ],
-        'travel-expenses' => [
-            'Travel Expenses',
-            "Business Trips\nFuel\nAccommodation\nPer Diems",
-            'purple',
-        ],
-        'personnel-expenses' => [
-            'Personnel Expenses',
-            "Training and Education\nTeam Building\nRecruitment\nEmployee Benefits",
-            'green',
-        ],
-        'external-services' => [
-            'External Services',
-            "Accounting and Tax Consulting\nLegal Services\nIT Services\nConsulting Services",
-            'pink',
-        ],
-        'investments' => [
-            'Investments',
-            "Hardware\nSoftware\nReal Estate\nEquipment",
-            'gray',
-        ],
-        'taxes-and-fees' => [
-            'Taxes and Fees',
-            "VAT\nIncome Tax\nRoad Tax\nAdministrative Fees",
-            'indigo',
-        ],
-    ];
-
     /** @var array<string, array{string, string}> */
     private const PRODUCT_CATEGORIES = [
         'products' => ['Produkty', 'obyčejné produkty'],
@@ -200,7 +156,6 @@ final class ReferenceDataSeeder extends Seeder
                 $this->seedTaxes();
                 $this->seedPaymentMethods();
                 $this->seedBanks();
-                $this->seedReceivedDocumentCategories();
                 $this->seedProductCategories();
                 $this->seedRoleLimits();
             },
@@ -271,28 +226,6 @@ final class ReferenceDataSeeder extends Seeder
                     'swift' => $swift,
                     'country' => 'CZ',
                     'active' => true,
-                ],
-            );
-        }
-    }
-
-    private function seedReceivedDocumentCategories(): void
-    {
-        foreach (
-            self::RECEIVED_DOCUMENT_CATEGORIES as $slug => [
-                $name,
-                $description,
-                $color,
-            ]
-        ) {
-            $this->upsert(
-                'received_document_categories',
-                ['slug' => $slug],
-                [
-                    'name' => $name,
-                    'description' => $description,
-                    'color' => $color,
-                    'is_active' => true,
                 ],
             );
         }

@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Models\Product;
+use App\Models\ReceivedDocumentCategory;
 use App\Models\User;
 use DateTimeImmutable;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -134,6 +135,50 @@ class UserCrudControllerTest extends TestCase
             'id' => $user->id,
             'name' => $updatedName,
         ]);
+    }
+
+    #[Test]
+    public function an_account_created_with_a_plan_role_gets_the_default_categories_and_an_admin_account_none(): void
+    {
+        $this->actingAs($this->adminUser, 'backpack');
+        $roles = [
+            'frontend' => Role::findByName('frontend_user', 'web'),
+            'admin' => Role::findByName('backend_user', 'backpack'),
+        ];
+        $counts = [];
+
+        foreach ($roles as $kind => $role) {
+            $email = $this->faker->unique()->safeEmail;
+            $password = $this->faker->password(8, 20);
+            $response = $this->post(
+                '/admin/user',
+                [
+                    'name' => $this->faker->name,
+                    'email' => $email,
+                    'password' => $password,
+                    'password_confirmation' => $password,
+                    'roles' => [$role->id],
+                    'roles_show' => [$role->id],
+                    'permissions' => [],
+                ],
+            );
+            $response->assertSessionHasNoErrors();
+            $userQuery = User::where('email', $email);
+            $categoryQuery = ReceivedDocumentCategory::query();
+            $categoryQuery->where(
+                'user_id',
+                $userQuery->value('id'),
+            );
+            $counts[$kind] = $categoryQuery->count();
+        }
+
+        $this->assertSame(
+            [
+                'frontend' => 12,
+                'admin' => 0,
+            ],
+            $counts,
+        );
     }
 
     #[Test]

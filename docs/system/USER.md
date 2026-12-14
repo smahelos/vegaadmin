@@ -18,9 +18,9 @@ Commands in `app/Application/User/Commands/`, queries in `app/Application/User/Q
 
 | Use case | Entry point | Access | What else happens |
 |---|---|---|---|
-| `Register` | `RegistrationForm` (Livewire) on `frontend.register` | public | the account gets the `frontend_user` role; its first business is created by Party's `CreateBusiness` as the new user, so the business limit applies |
+| `Register` | `RegistrationForm` (Livewire) on `frontend.register` | public | the account gets the `frontend_user` role; its first business is created by Party's `CreateBusiness` as the new user, so the business limit applies, and its default categories by ReceivedDocument's `CreateDefaultReceivedDocumentCategories` |
 | `GetProfile`, `UpdateProfile`, `ChangePassword` | `ProfileController`, routes `frontend.profile.*` | `profile.update` | — |
-| `CreateUser`, `UpdateUser` | `Admin\UserCrudController` (`store`, `update`) | `user.create`, `user.update` | roles and direct permissions are written through `UserWriteRepositoryInterface`; `PlanRoleAssignments` records a changed plan role, which restarts the monthly quota |
+| `CreateUser`, `UpdateUser` | `Admin\UserCrudController` (`store`, `update`) | `user.create`, `user.update` | roles and direct permissions are written through `UserWriteRepositoryInterface`; `PlanRoleAssignments` records a changed plan role, which restarts the monthly quota; an account created with a plan role gets the default categories (`CreateDefaultReceivedDocumentCategories`) |
 | `AssignRole` | Artisan command `AssignUserRole` | system | the operator's role assignment, also through `PlanRoleAssignments` |
 | `SearchUsers` | `Api\UserController`, route `api.admin.users.search` | all owners, `user.view` | the owner lookup of admin forms |
 | `GetEntityUsage` | `EntityUsageController` (`admin.entity-usage.show`), the `EntityUsage` view component (`<x-entity-usage>` on the frontend create and list pages, the invoice issue dialog and the dashboard), the admin user detail | any create or update permission of a limited entity | counts only, never records |

@@ -9,7 +9,6 @@ use App\Models\BankAccount;
 use App\Models\Contact;
 use App\Models\PaymentMethod;
 use App\Models\ReceivedDocument;
-use App\Models\ReceivedDocumentCategory;
 use App\Models\Status;
 use App\Models\User;
 use Carbon\Carbon;
@@ -121,18 +120,6 @@ final class ReceivedDocumentFeatureTest extends TestCase
         $this->assertSame($user->id, $receivedDocument->business->user_id);
         $this->assertSame($contact->id, $receivedDocument->contact->id);
         $this->assertSame($account->id, $receivedDocument->bankAccount->id);
-    }
-
-    #[Test]
-    public function belongs_to_category_relationship(): void
-    {
-        $receivedDocumentCategoryFactory = ReceivedDocumentCategory::factory();
-        $category = $receivedDocumentCategoryFactory->create();
-        $receivedDocumentFactory = ReceivedDocument::factory();
-        $receivedDocument = $receivedDocumentFactory->create(['category_id' => $category->id]);
-
-        $this->assertInstanceOf(ReceivedDocumentCategory::class, $receivedDocument->category);
-        $this->assertEquals($category->id, $receivedDocument->category->id);
     }
 
     #[Test]
