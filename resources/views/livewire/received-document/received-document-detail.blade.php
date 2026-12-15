@@ -1,6 +1,4 @@
 @use('App\Application\ReceivedDocument\Commands\DeleteReceivedDocument')
-@use('App\Domain\ReceivedDocument\ValueObjects\OtherExpense')
-@use('App\Domain\ReceivedDocument\ValueObjects\ReceivedInvoice')
 <div>
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1 class="main_title text-2xl md:text-3xl font-bold text-gray-900 dark:text-white leading-tight pt-3">
@@ -29,8 +27,8 @@
                 @if ($taxDocument->receivedDate !== null)
                     <x-detail.item :label="__('received_documents.fields.received_date')">{{ $presenter->date($taxDocument->receivedDate, $locale) }}</x-detail.item>
                 @endif
-                @if ($document->document instanceof ReceivedInvoice)
-                    <x-detail.item :label="__('received_documents.fields.due_date')">{{ $presenter->date($document->document->dueDate, $locale) }}</x-detail.item>
+                @if ($document->dueDate() !== null)
+                    <x-detail.item :label="__('received_documents.fields.due_date')">{{ $presenter->date($document->dueDate(), $locale) }}</x-detail.item>
                 @endif
                 <x-detail.item accent="border-purple-500" :label="__('received_documents.fields.is_supplier_vat_payer')">
                     {{ $taxDocument->supplierVatPayer ? __('general.yes') : __('general.no') }}
@@ -38,9 +36,8 @@
                 <x-detail.item accent="border-purple-500" :label="__('received_documents.fields.is_customer_vat_payer')">
                     {{ $taxDocument->customerVatPayer ? __('general.yes') : __('general.no') }}
                 </x-detail.item>
-            @endif
-            @if ($document->document instanceof OtherExpense)
-                <x-detail.item :label="__('received_documents.fields.expense_date')">{{ $presenter->date($document->document->date, $locale) }}</x-detail.item>
+            @else
+                <x-detail.item :label="__('received_documents.fields.expense_date')">{{ $presenter->date($document->date(), $locale) }}</x-detail.item>
             @endif
             <x-detail.item accent="border-gray-300" :label="__('received_documents.fields.reference')">{{ $document->reference }}</x-detail.item>
             <x-detail.item accent="border-blue-500" :label="__('received_documents.fields.total')">{{ $presenter->amount($document->total(), $locale) }}</x-detail.item>

@@ -52,6 +52,14 @@ final readonly class ReceivedDocumentDTO
         return $document instanceof OtherExpense ? $document->date : $document->document->taxPointDate;
     }
 
+    /** Only a received invoice has a due date, and it may leave it out. */
+    public function dueDate(): ?DateTimeImmutable
+    {
+        $document = $this->document;
+
+        return $document instanceof ReceivedInvoice ? $document->dueDate : null;
+    }
+
     public function total(): Money
     {
         $document = $this->document;
