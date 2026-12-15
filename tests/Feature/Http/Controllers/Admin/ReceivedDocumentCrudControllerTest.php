@@ -4,30 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Admin;
 
-use App\Domain\Party\DTO\DocumentParties;
-use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
-use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
-use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
-use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
-use App\Domain\ReceivedDocument\ValueObjects\ReceivedInvoice;
-use App\Domain\ReceivedDocument\ValueObjects\ReceivedTaxDocument;
-use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
-use App\Domain\Shared\Money\Enums\Currency;
-use App\Domain\Shared\Money\ValueObjects\Money;
-use App\Domain\Shared\Tax\ValueObjects\VatLine;
-use App\Domain\User\Enums\Permission;
-use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Repositories\EloquentReceivedDocumentRepository;
-use App\Models\Business;
 use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
-use App\Models\User;
 use Carbon\CarbonImmutable;
-use DateTimeImmutable;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
-use RuntimeException;
-use Tests\Support\BuildsBackendUsers;
 use Tests\Support\BuildsInvoiceInput;
 use Tests\Support\BuildsParties;
 use Tests\Support\BuildsReceivedDocuments;
@@ -36,12 +18,11 @@ use Tests\TestCase;
 use Tests\Traits\CreatesAdminTestEnvironment;
 
 /**
- * The admin reads and deletes received documents; the owner creates them in the frontend (D-051, point 9), so the
- * documents here come from CreateReceivedDocument.
+ * The admin only reads received documents; the owner creates and deletes them in the frontend (D-051, point 9), so
+ * the documents here come from CreateReceivedDocument.
  */
 final class ReceivedDocumentCrudControllerTest extends TestCase
 {
-    use BuildsBackendUsers;
     use BuildsInvoiceInput;
     use BuildsParties;
     use BuildsReceivedDocuments;
@@ -175,13 +156,12 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function the_admin_can_neither_create_nor_edit_a_received_document(): void
+    public function the_admin_can_neither_create_edit_nor_delete_a_received_document(): void
     {
         $receivedDocument = $this->receivedDocumentWithFiles();
 
-        // Only the delete route has the path of /create, as its id
         $httpResponse = $this->get('/admin/received-document/create');
-        $httpResponse->assertMethodNotAllowed();
+        $httpResponse->assertNotFound();
         $httpResponse = $this->get(
             '/admin/received-document/' . $receivedDocument->id . '/edit',
         );
@@ -189,90 +169,10 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
         $httpResponse = $this->post('/admin/received-document', []);
         $httpResponse->assertMethodNotAllowed();
         $httpResponse = $this->put('/admin/received-document/' . $receivedDocument->id, []);
-        $httpResponse->assertMethodNotAllowed();
-    }
-
-    #[Test]
-    public function deleting_removes_the_row_its_attachments_and_the_supplier_logo_copy(): void
-    {
-        $receivedDocument = $this->receivedDocumentWithFiles();
-        $attachment = $receivedDocument->attachments[0];
-        $logo = $receivedDocument->supplier_logo;
-
+        $httpResponse->assertNotFound();
         $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
-
-        $httpResponse->assertOk();
-        $this->assertModelMissing($receivedDocument);
-        $disk = Storage::disk('documents');
-        $disk->assertMissing($attachment);
-        $disk = Storage::disk('public');
-        $disk->assertMissing($logo);
-    }
-
-    #[Test]
-    public function deleting_keeps_the_same_file_of_another_received_document(): void
-    {
-        $receivedDocument = $this->receivedDocumentWithFiles();
-        $copy = $this->receivedDocumentWithFiles();
-        $this->assertNotSame($receivedDocument->attachments, $copy->attachments);
-
-        $httpResponse = $this->delete('/admin/received-document/' . $receivedDocument->id);
-
-        $httpResponse->assertOk();
-        $disk = Storage::disk('documents');
-        $disk->assertExists($copy->attachments[0]);
-    }
-
-    #[Test]
-    public function a_failed_delete_keeps_the_row_and_its_files(): void
-    {
-        $receivedDocument = $this->receivedDocumentWithFiles();
-        $this->app->instance(
-            ReceivedDocumentWriteRepositoryInterface::class,
-            new class(new EloquentReceivedDocumentRepository) implements ReceivedDocumentWriteRepositoryInterface
-            {
-                public function __construct(
-                    private readonly ReceivedDocumentWriteRepositoryInterface $repository,
-                ) {}
-
-                public function findByIdForUpdate(ReceivedDocumentId $id, WriteScope $scope): ?ReceivedDocumentDTO
-                {
-                    return $this->repository->findByIdForUpdate($id, $scope);
-                }
-
-                public function create(
-                    WriteScope $scope,
-                    ReceivedDocumentWriteData $data,
-                    DocumentParties $parties,
-                    array $attachments,
-                ): ReceivedDocumentDTO {
-                    return $this->repository->create(
-                        $scope,
-                        $data,
-                        $parties,
-                        $attachments,
-                    );
-                }
-
-                public function delete(ReceivedDocumentId $id, WriteScope $scope): void
-                {
-                    throw new RuntimeException('Persistence failed');
-                }
-            },
-        );
-        $this->withoutExceptionHandling();
-        try {
-            $this->delete('/admin/received-document/' . $receivedDocument->id);
-            $this->fail('The received document delete did not fail');
-        } catch (RuntimeException $exception) {
-            $this->assertSame('Persistence failed', $exception->getMessage());
-        }
-
+        $httpResponse->assertNotFound();
         $this->assertModelExists($receivedDocument);
-        $disk = Storage::disk('documents');
-        $disk->assertExists($receivedDocument->attachments[0]);
-        $disk = Storage::disk('public');
-        $disk->assertExists($receivedDocument->supplier_logo);
     }
 
     #[Test]
@@ -351,7 +251,7 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function guests_and_admins_without_permission_cannot_read_or_delete_received_documents_and_viewing_allows_no_delete(): void
+    public function guests_and_admins_without_permission_cannot_read_received_documents(): void
     {
         $receivedDocument = $this->receivedDocumentWithFiles();
         $urls = [
@@ -371,77 +271,5 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
             $httpResponse = $httpClient->get($url);
             $httpResponse->assertForbidden();
         }
-        $httpResponse = $httpClient->delete('/admin/received-document/' . $receivedDocument->id);
-        $httpResponse->assertForbidden();
-        $httpClient = $this->actingAs(
-            $this->backendUser(Permission::RECEIVED_DOCUMENT_VIEW),
-            'backpack',
-        );
-        $httpResponse = $httpClient->delete('/admin/received-document/' . $receivedDocument->id);
-        $httpResponse->assertForbidden();
-        $this->assertModelExists($receivedDocument);
-    }
-
-    /** A received invoice of 1 210 CZK with one line at 21 % in a new category of the owner. */
-    private function receivedInvoice(User $owner): ReceivedInvoice
-    {
-        $base = Money::fromString('1000.00', Currency::CZK);
-
-        return new ReceivedInvoice(
-            ReceivedTaxDocument::withVat(
-                'FV-2026-001',
-                new DateTimeImmutable('2026-01-03'),
-                new DateTimeImmutable('2026-01-01'),
-                new DateTimeImmutable('2026-01-05'),
-                [new VatLine(
-                    '21',
-                    $base,
-                    Money::fromString('210.00', Currency::CZK),
-                )],
-                [$this->receivedDocumentLine(
-                    $this->categoryOf($owner),
-                    '21',
-                    $base,
-                )],
-            ),
-            new DateTimeImmutable('2026-01-17'),
-        );
-    }
-
-    private function businessOf(User $owner): Business
-    {
-        [$business] = $this->issuerOf($owner);
-
-        return $business;
-    }
-
-    private function receivedDocumentWithFiles(): ReceivedDocument
-    {
-        $owner = $this->frontendUser();
-        $created = $this->createReceivedDocument(
-            $owner,
-            $this->receivedDocumentData(
-                $this->businessOf($owner),
-                $this->otherExpense($owner),
-                uploads: [$this->incomingFile(
-                    'receipt.pdf',
-                    'application/pdf',
-                    '%PDF-1.4 receipt',
-                )],
-                supplierLogo: $this->incomingFile(
-                    'supplier.png',
-                    'image/png',
-                    'supplier logo',
-                ),
-            ),
-        );
-        $receivedDocument = ReceivedDocument::findOrFail($created->id->value);
-        $disk = Storage::disk('documents');
-        $disk->assertExists($receivedDocument->attachments[0]);
-        $disk = Storage::disk('public');
-        $this->assertNotNull($receivedDocument->supplier_logo);
-        $disk->assertExists($receivedDocument->supplier_logo);
-
-        return $receivedDocument;
     }
 }

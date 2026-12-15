@@ -5,6 +5,22 @@ return [
         'singular' => 'Výdaj',
         'plural' => 'Výdaje',
     ],
+    'titles' => [
+        'index' => 'Výdaje',
+        'empty' => 'Zatím nemáte žádné výdaje.',
+        'delete' => 'Smazat výdaj',
+    ],
+    'filters' => [
+        'all_types' => 'Všechny typy',
+        'reset' => 'Zrušit filtr',
+    ],
+    'sections' => [
+        'document' => 'Doklad',
+    ],
+    'actions' => [
+        'back_to_list' => 'Zpět na seznam výdajů',
+        'download_attachment' => 'Příloha :number',
+    ],
     'types' => [
         'received_invoice' => 'Přijatá faktura',
         'receipt' => 'Účtenka',
@@ -14,6 +30,7 @@ return [
         'type' => 'Typ',
         'user_id' => 'Vlastník',
         'supplier' => 'Dodavatel',
+        'payee' => 'Příjemce platby',
         'customer' => 'Odběratel',
         'number' => 'Číslo dokladu',
         'reference' => 'Reference',
@@ -50,6 +67,9 @@ return [
     ],
     'messages' => [
         'limit_exceeded' => 'Dosáhli jste měsíčního limitu výdajů svého tarifu (:limit).',
+        'deleted' => 'Výdaj byl smazán.',
+        'confirm_delete' => 'Výdaj bude smazán i s přílohami a nepůjde obnovit. Plátce DPH musí daňové doklady o přijatých plněních uchovávat 10 let od konce zdaňovacího období, ve kterém bylo plnění uskutečněno (§ 35 zákona o DPH).',
+        'no_attachments' => 'Výdaj nemá žádné přílohy.',
     ],
     'categories' => [
         'entity' => [

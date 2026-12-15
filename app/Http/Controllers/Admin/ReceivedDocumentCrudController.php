@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\User\Enums\Permission;
-use App\Domain\User\ValueObjects\UserId;
 use App\Http\Support\AttachmentDownload;
 use App\Infrastructure\Forms\User\OwnerFormFields;
 use App\Models\ReceivedDocument;
 use App\Models\User;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
-use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
@@ -24,14 +21,12 @@ use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\Response;
 
 /**
- * Received documents read-only (D-051, point 9): the owner enters them in the frontend. Deleting stays here until
- * the frontend detail deletes (PRD received documents, section 11).
+ * Received documents read-only (D-051, point 9): the owner enters and deletes them in the frontend.
  *
  * @property-read CrudPanel $crud
  */
 final class ReceivedDocumentCrudController extends CrudController
 {
-    use DeleteOperation;
     use GatesCrudOperations;
     use ListOperation;
     use NarrowsCrudTypes;
@@ -58,7 +53,6 @@ final class ReceivedDocumentCrudController extends CrudController
             [
                 'list' => Permission::RECEIVED_DOCUMENT_VIEW,
                 'show' => Permission::RECEIVED_DOCUMENT_VIEW,
-                'delete' => Permission::RECEIVED_DOCUMENT_DELETE,
             ],
         );
     }
@@ -75,21 +69,6 @@ final class ReceivedDocumentCrudController extends CrudController
         );
 
         return AttachmentDownload::response($file);
-    }
-
-    public function destroy(int|string $id): string
-    {
-        $this->crud->hasAccessOrFail('delete');
-        $entry = $this->currentEntry(ReceivedDocument::class);
-        $this->useCases->run(
-            $this->admin(),
-            new DeleteReceivedDocument(
-                UserId::fromInt($entry->user_id),
-                ReceivedDocumentId::fromInt($entry->id),
-            ),
-        );
-
-        return '1';
     }
 
     protected function setupListOperation(): void

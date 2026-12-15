@@ -17,17 +17,21 @@ use App\Domain\ReceivedDocument\ValueObjects\Receipt;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentLine;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedInvoice;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedTaxDocument;
 use App\Domain\Shared\File\DTO\IncomingFile;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 use App\Models\Business;
+use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
 use App\Models\User;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\Storage;
 
 /**
- * Received documents created through CreateReceivedDocument, as the owner; the host test uses BuildsParties and
- * RunsUseCases.
+ * Received documents created through CreateReceivedDocument, as the owner; the host test uses BuildsInvoiceInput,
+ * BuildsParties and RunsUseCases and fakes the `documents` and `public` disks.
  */
 trait BuildsReceivedDocuments
 {
@@ -130,5 +134,68 @@ trait BuildsReceivedDocuments
             sizeBytes: strlen($content),
             path: $path,
         );
+    }
+
+    /** A received invoice of 1 210 CZK with one line at 21 % in a new category of the owner. */
+    private function receivedInvoice(User $owner): ReceivedInvoice
+    {
+        $base = Money::fromString('1000.00', Currency::CZK);
+
+        return new ReceivedInvoice(
+            ReceivedTaxDocument::withVat(
+                'FV-2026-001',
+                new DateTimeImmutable('2026-01-03'),
+                new DateTimeImmutable('2026-01-01'),
+                new DateTimeImmutable('2026-01-05'),
+                [new VatLine(
+                    '21',
+                    $base,
+                    Money::fromString('210.00', Currency::CZK),
+                )],
+                [$this->receivedDocumentLine(
+                    $this->categoryOf($owner),
+                    '21',
+                    $base,
+                )],
+            ),
+            new DateTimeImmutable('2026-01-17'),
+        );
+    }
+
+    private function receivedDocumentWithFiles(): ReceivedDocument
+    {
+        $owner = $this->frontendUser();
+        $created = $this->createReceivedDocument(
+            $owner,
+            $this->receivedDocumentData(
+                $this->businessOf($owner),
+                $this->otherExpense($owner),
+                uploads: [$this->incomingFile(
+                    'receipt.pdf',
+                    'application/pdf',
+                    '%PDF-1.4 receipt',
+                )],
+                supplierLogo: $this->incomingFile(
+                    'supplier.png',
+                    'image/png',
+                    'supplier logo',
+                ),
+            ),
+        );
+        $receivedDocument = ReceivedDocument::findOrFail($created->id->value);
+        $disk = Storage::disk('documents');
+        $disk->assertExists($receivedDocument->attachments[0]);
+        $disk = Storage::disk('public');
+        $this->assertNotNull($receivedDocument->supplier_logo);
+        $disk->assertExists($receivedDocument->supplier_logo);
+
+        return $receivedDocument;
+    }
+
+    private function businessOf(User $owner): Business
+    {
+        [$business] = $this->issuerOf($owner);
+
+        return $business;
     }
 }

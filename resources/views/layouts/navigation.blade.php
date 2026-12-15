@@ -2,6 +2,7 @@
 @use('App\Application\Party\Queries\ListContacts')
 @use('App\Application\Product\Queries\ListProducts')
 @use('App\Application\ReceivedDocument\Queries\ListReceivedDocumentCategories')
+@use('App\Application\ReceivedDocument\Queries\ListReceivedDocuments')
 @use('App\Application\User\Queries\GetProfile')
 @php($user = Auth::user())
 <nav x-data="{ open: false }"
@@ -48,6 +49,13 @@
                     <x-nav-link :href="route('frontend.products', ['locale' => App::getLocale()])"
                         :active="Request::routeIs('frontend.product*')">
                         {{ __('general.navigation.products') }}
+                    </x-nav-link>
+                    @endallowed
+
+                    @allowed(ListReceivedDocuments::class)
+                    <x-nav-link :href="route('frontend.received-documents.index', ['locale' => App::getLocale()])"
+                        :active="Request::routeIs('frontend.received-documents.*')">
+                        {{ __('received_documents.titles.index') }}
                     </x-nav-link>
                     @endallowed
                     @endauth
@@ -217,6 +225,13 @@
             <x-responsive-nav-link :href="route('frontend.products', ['locale' => App::getLocale()])"
                 :active="Request::routeIs('frontend.product*')">
                 {{ __('general.navigation.products') }}
+            </x-responsive-nav-link>
+            @endallowed
+
+            @allowed(ListReceivedDocuments::class)
+            <x-responsive-nav-link :href="route('frontend.received-documents.index', ['locale' => App::getLocale()])"
+                :active="Request::routeIs('frontend.received-documents.*')">
+                {{ __('received_documents.titles.index') }}
             </x-responsive-nav-link>
             @endallowed
 

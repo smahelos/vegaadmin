@@ -27,6 +27,7 @@ use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\ReceivedDocumentAttachmentController;
 use App\Http\Controllers\Frontend\ReceivedDocumentCategoryController;
+use App\Http\Controllers\Frontend\ReceivedDocumentController;
 use App\Http\Controllers\Frontend\SubscriptionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -128,7 +129,14 @@ $registrar->group(
                         $route->whereNumber('document');
                         $route->name('frontend.corrective-documents.destroy');
 
-                        // Received documents; the list, form and detail come with the frontend of received documents
+                        // Received documents; the form comes with the branch ls-received-document-form
+                        $resource = Route::resource('received-documents', ReceivedDocumentController::class);
+                        $resource->only(['index', 'show']);
+                        $resource->parameters(['received-documents' => 'document']);
+                        $resource->names('frontend.received-documents');
+                        $resource->whereNumber('document');
+                        $resource->register();
+
                         $route = Route::get(
                             '/received-documents/{document}/attachments/{attachment}',
                             [ReceivedDocumentAttachmentController::class, 'download'],

@@ -119,7 +119,7 @@ The repository turns the duplicate-key error (1062) of the unique index into Rec
 
 ### Frontend list, detail and delete (pull request 2)
 
-- A Livewire list of the owner's received documents (`frontend.received-documents.index`) sorted by the DUZP or the expense date, with the type, the supplier, the number and the total, paginated by `Paginates` and sortable by an allowlist (`rules/frontend.md`). A detail page per document with the attachment links.
+- A Livewire list of the owner's received documents (`frontend.received-documents.index`) with the type, the supplier, the number and the total, paginated by `Paginates` and sortable by an allowlist (`rules/frontend.md`): by the date (the DUZP of a tax document, the expense date of an other expense; newest first by default) or by the supplier, not by the total, because the totals are in different currencies. The only filter is the type. A detail page per document with the attachment links.
 - Deleting from the detail confirms in `x-dialog` with the retention warning of PRD section 6. The admin delete operation goes away and `received_document.delete` moves from the `backpack` guard to the frontend roles on `web`.
 - "Výdaje" in the main navigation. The Queries are new: a page of the owner's documents and one document with its category names.
 
@@ -137,7 +137,7 @@ The repository turns the duplicate-key error (1062) of the unique index into Rec
 ## 5. Seeder, factory and translations
 
 - `DevelopmentDataSeeder` creates its received documents through `CreateReceivedDocument`: received invoices with and without VAT, receipts and other expenses, with one to three lines in the user's categories. After each Command it sets `created_at` to the document's date, as it does for issued invoices, so the seeded documents do not use up the current month's quota.
-- `ReceivedDocumentFactory` writes only an other expense row without lines, for tests that need a stored document and nothing in it. A document with lines and VAT lines is built through `CreateReceivedDocument` (`tests/Support/BuildsReceivedDocuments.php`), so it passes the Domain checks; the CHECK constraint tests compose the columns of each type themselves.
+- `ReceivedDocumentFactory` writes an other expense with one line for its whole total in a new category of the owner, for tests that need a stored document and nothing more: the mapper builds an other expense only with lines that add up to its total. A document with lines and VAT lines is built through `CreateReceivedDocument` (`tests/Support/BuildsReceivedDocuments.php`), so it passes the Domain checks; the CHECK constraint tests compose the columns of each type themselves.
 - `lang/*/received_documents.php` gets the types (`received_documents.types.*`), the new fields and the Domain exception messages (`add-translation`); the status keys go away.
 
 ## 6. Tests
