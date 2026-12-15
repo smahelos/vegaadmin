@@ -43,7 +43,4 @@ interface FileUploadServiceInterface
      * @return bool True if file was deleted, false if it didn't exist
      */
     public function deleteFile(?string $path, string $disk): bool;
-
-    /** Line Awesome icon class for the file's extension, `la-file` when the extension is unknown. */
-    public function getFileTypeIcon(string $filePath): string;
 }

@@ -34,16 +34,5 @@ interface ReceivedDocumentCategoryReadRepositoryInterface
         bool $ascending,
     ): PaginatedResult;
 
-    /**
-     * The owner's active categories and the kept one, whose names contain the term, by name.
-     *
-     * @return list<ReceivedDocumentCategoryDTO>
-     */
-    public function listSelectable(
-        ReadScope $scope,
-        ?string $term,
-        ?ReceivedDocumentCategoryId $kept,
-    ): array;
-
     public function isUsed(ReceivedDocumentCategoryId $id, ReadScope $scope): bool;
 }

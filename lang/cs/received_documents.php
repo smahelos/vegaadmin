@@ -1,46 +1,55 @@
 <?php
 
 return [
-    'sections' => [
-        'document' => 'Údaje dokladu',
-        'amounts' => 'Částky, DPH a měna',
-        'status' => 'Stav a kategorie',
-        'other' => 'Ostatní údaje a přílohy',
-    ],
     'entity' => [
         'singular' => 'Výdaj',
         'plural' => 'Výdaje',
     ],
+    'types' => [
+        'received_invoice' => 'Přijatá faktura',
+        'receipt' => 'Účtenka',
+        'other_expense' => 'Ostatní výdaj',
+    ],
     'fields' => [
+        'type' => 'Typ',
+        'user_id' => 'Vlastník',
         'supplier' => 'Dodavatel',
         'customer' => 'Odběratel',
+        'number' => 'Číslo dokladu',
+        'reference' => 'Reference',
         'date' => 'Datum',
-        'amount' => 'Částka',
+        'issue_date' => 'Datum vystavení',
+        'tax_point_date' => 'DUZP',
+        'expense_date' => 'Datum výdaje',
+        'received_date' => 'Datum doručení',
+        'due_date' => 'Datum splatnosti',
+        'is_customer_vat_payer' => 'Odběratel je plátce DPH',
+        'is_supplier_vat_payer' => 'Dodavatel je plátce DPH',
+        'vat_lines' => 'Rekapitulace DPH',
+        'total' => 'Celkem',
         'currency' => 'Měna',
-        'category_id' => 'Kategorie',
-        'payment_method_id' => 'Způsob platby',
-        'reference_number' => 'Referenční číslo',
-        'description' => 'Popis',
-        'receipt_file' => 'Doklad',
+        'lines' => 'Rozpis podle kategorií',
+        'note' => 'Poznámka',
         'attachments' => 'Přílohy',
-        'tax_rate' => 'Sazba DPH',
-        'tax_included' => 'Daň je součástí částky',
-        'tax_amount' => 'Částka daně',
-        'status_id' => 'Stav',
-        'user_id' => 'Vlastník',
     ],
-    'hints' => [
-        'reference_number' => 'Např. číslo faktury, číslo účtenky apod.',
-        'attachments' => 'Nahrajte doklad tak, jak jste ho obdrželi: PDF, JPG nebo PNG, každý soubor do 10 MB.',
-        'tax_included' => 'Označte, pokud je daň již zahrnuta v celkové částce',
+    'lines' => [
+        'fields' => [
+            'description' => 'Popis',
+            'category' => 'Kategorie',
+            'small_asset' => 'Drobný majetek',
+            'rate' => 'Sazba DPH',
+            'amount' => 'Základ nebo částka',
+        ],
+    ],
+    'vat_lines' => [
+        'fields' => [
+            'rate' => 'Sazba DPH',
+            'base' => 'Základ',
+            'vat' => 'DPH',
+        ],
     ],
     'messages' => [
-        'created' => 'Výdaj byl vytvořen.',
-        'updated' => 'Výdaj byl upraven.',
         'limit_exceeded' => 'Dosáhli jste měsíčního limitu výdajů svého tarifu (:limit).',
-    ],
-    'filters' => [
-        'date_range' => 'Časové období',
     ],
     'categories' => [
         'entity' => [

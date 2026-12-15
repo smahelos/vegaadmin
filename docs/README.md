@@ -12,11 +12,11 @@
 | [Invoice context](system/INVOICE.md) | Invoices and their lines, numbering, the guest invoice, PDFs, payment reminders |
 | [Payment context](system/PAYMENT.md) | Subscriptions and the GoPay callback, QR payments, banks and payment methods |
 | [Product context](system/PRODUCT.md) | Products, product categories and how a product becomes an invoice line |
-| [ReceivedDocument context](system/RECEIVED_DOCUMENT.md) | Received documents ("Výdaje" in the interface) in the admin: parties, attachments, categories and statuses |
+| [ReceivedDocument context](system/RECEIVED_DOCUMENT.md) | Received documents ("Výdaje" in the interface) of three types with lines, a VAT summary, parties, attachments and categories; the admin only shows them |
 | [Analytics context](system/ANALYTICS.md) | The user's dashboard and its charts, the admin dashboard statistics, the dashboard cache |
 | [Content context](system/CONTENT.md) | The public CMS pages and their categories: the admin screens, the homepage, page lookup by slug and search |
 | [System context](system/SYSTEM.md) | Cron tasks and the scheduler, clearing the application caches, the database maintenance screens and commands |
-| [Shared kernel](system/SHARED.md) | The ports to the framework and their implementations, money, VAT rates and statuses, file uploads, the public currency and country API, the use case gate contracts |
+| [Shared kernel](system/SHARED.md) | The ports to the framework and their implementations, money, VAT rates and VAT summary lines, file uploads, the public currency and country API, the use case gate contracts |
 
 ## Requirements and technical designs
 

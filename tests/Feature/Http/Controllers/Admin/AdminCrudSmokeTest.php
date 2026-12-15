@@ -18,8 +18,6 @@ use App\Models\PerformanceMetric;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ReceivedDocument;
-use App\Models\Status;
-use App\Models\StatusCategory;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPlanFeature;
@@ -71,8 +69,6 @@ class AdminCrudSmokeTest extends TestCase
             'product-category' => ['product-category', ProductCategory::class],
             'product' => ['product', Product::class],
             'role' => ['role', Role::class],
-            'status-category' => ['status-category', StatusCategory::class],
-            'status' => ['status', Status::class],
             'subscription-plan-feature' => ['subscription-plan-feature', SubscriptionPlanFeature::class],
             'subscription-plan' => ['subscription-plan', SubscriptionPlan::class],
             'subscription' => ['subscription', Subscription::class],

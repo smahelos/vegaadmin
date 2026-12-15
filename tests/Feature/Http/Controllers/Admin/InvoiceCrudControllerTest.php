@@ -6,8 +6,6 @@ namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Domain\Invoice\Enums\InvoiceStatus;
 use App\Models\IssuedDocument;
-use App\Models\Status;
-use App\Models\StatusCategory;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsBackendUsers;
@@ -29,14 +27,8 @@ final class InvoiceCrudControllerTest extends TestCase
     }
 
     #[Test]
-    public function the_status_filter_offers_only_the_invoice_statuses(): void
+    public function the_status_filter_offers_the_invoice_statuses(): void
     {
-        $statusFactory = Status::factory();
-        $receivedDocumentCategory = StatusCategory::where('slug', 'expense-statuses');
-        $receivedDocumentStatus = $statusFactory->create(
-            ['category_id' => $receivedDocumentCategory->value('id')],
-        );
-
         $response = $this->get('/admin/invoice');
 
         $response->assertOk();
@@ -45,7 +37,6 @@ final class InvoiceCrudControllerTest extends TestCase
                 __('invoices.statuses.' . $status->value),
             );
         }
-        $response->assertDontSee($receivedDocumentStatus->name);
     }
 
     #[Test]

@@ -10,6 +10,7 @@ use App\Domain\Invoice\DTO\InvoiceProductWriteData;
 use App\Domain\Invoice\Exceptions\NonPayerVatRateException;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 use InvalidArgumentException;
 
 /**
@@ -38,7 +39,7 @@ final readonly class InvoiceTotals
         $zero = Money::fromString('0', $currency);
         $unroundedBases = [];
         foreach ($lines as $line) {
-            $rate = self::normalizedRate($line->taxRate);
+            $rate = VatLine::normalizedRate($line->taxRate);
             $lineBase = $line->price->multiplyBy($line->quantity, 8);
             $rateBase = $unroundedBases[$rate] ?? $zero;
             $unroundedBases[$rate] = $rateBase->add($lineBase);
@@ -88,7 +89,7 @@ final readonly class InvoiceTotals
     {
         $byRate = [];
         foreach ($vatLines as $vatLine) {
-            $rate = self::normalizedRate($vatLine->rate);
+            $rate = VatLine::normalizedRate($vatLine->rate);
             $byRate[$rate] = new VatLine(
                 $rate,
                 $vatLine->base,
@@ -142,27 +143,5 @@ final readonly class InvoiceTotals
     public function total(): Money
     {
         return $this->subtotal->add($this->tax);
-    }
-
-    /**
-     * "21.00" and "21" are one rate.
-     *
-     * @throws InvalidArgumentException when the rate is not a non-negative decimal
-     */
-    private static function normalizedRate(string $rate): string
-    {
-        if (!preg_match('/^\d+(\.\d+)?$/', $rate)) {
-            throw new InvalidArgumentException('Invalid VAT rate: ' . $rate);
-        }
-        $rate = ltrim($rate, '0');
-        if (str_contains($rate, '.')) {
-            $rate = rtrim($rate, '0');
-            $rate = rtrim($rate, '.');
-        }
-        if ($rate === '' || $rate[0] === '.') {
-            return '0' . $rate;
-        }
-
-        return $rate;
     }
 }

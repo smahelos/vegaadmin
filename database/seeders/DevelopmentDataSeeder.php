@@ -9,6 +9,7 @@ use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueInvoice;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
 use App\Application\ReceivedDocument\Commands\CreateDefaultReceivedDocumentCategories;
+use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\Invoice\Contracts\DocumentPdfStorageInterface;
@@ -20,10 +21,24 @@ use App\Domain\Invoice\ValueObjects\InvoiceDueDate;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\InvoiceNumber;
 use App\Domain\Invoice\ValueObjects\InvoiceTotals;
+use App\Domain\Party\DTO\DocumentPartyDTO;
+use App\Domain\Party\ValueObjects\Address;
+use App\Domain\Party\ValueObjects\BankAccountId;
+use App\Domain\Party\ValueObjects\BusinessId;
+use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\Payment\Enums\PaymentMethodCode;
 use App\Domain\Product\ValueObjects\ProductId;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\ValueObjects\OtherExpense;
+use App\Domain\ReceivedDocument\ValueObjects\Receipt;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentLine;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedInvoice;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedTaxDocument;
+use App\Domain\Shared\Geography\Enums\Country;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 use App\Domain\Shared\Unit\Enums\Unit;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Authorization\PermissionCatalog;
@@ -946,8 +961,9 @@ final class DevelopmentDataSeeder extends Seeder
     }
 
     /**
-     * Two to four received documents a month, paid to one of the supplier contacts from its account or to a one-off
-     * supplier that is not in the contacts.
+     * Two to four received documents a month through CreateReceivedDocument: received invoices with VAT from the
+     * supplier contacts, paid to their account, receipts without VAT from one-off shops and other expenses paid to
+     * an insurer, each broken down into one or two lines of the user's categories.
      *
      * @param  list<Contact>  $suppliers
      */
@@ -958,8 +974,9 @@ final class DevelopmentDataSeeder extends Seeder
     ): void {
         $today = new DateTimeImmutable('today');
         $categories = $this->categoryIds($user);
-        $paidStatus = $this->statusId('expense-statuses', 'paid-expense');
-        $customer = $this->documentParty('customer', $business);
+        $owner = UserId::fromInt($user->id);
+        $actor = Actor::user($owner);
+        $receivedDocumentQuery = ReceivedDocument::query();
         $descriptions = [
             'Nájem kanceláře',
             'Software a licence',
@@ -968,26 +985,12 @@ final class DevelopmentDataSeeder extends Seeder
             'Kancelářské potřeby',
             'Reklama',
         ];
-        $oneOffSuppliers = [
-            [
-                'Papírnictví U Mostu s.r.o.',
-                'Mostecká 9',
-                'Praha',
-                '118 00',
-            ],
-            [
-                'Cestovní kancelář Horizont s.r.o.',
-                'Jánská 2',
-                'Brno',
-                '602 00',
-            ],
-            [
-                'Tiskárna Rychlotisk',
-                'Palackého 15',
-                'Olomouc',
-                '779 00',
-            ],
+        $shops = [
+            'Papírnictví U Mostu s.r.o.',
+            'Cestovní kancelář Horizont s.r.o.',
+            'Tiskárna Rychlotisk',
         ];
+        $sequence = 0;
 
         for ($monthsBack = self::MONTHS - 1; $monthsBack >= 0; $monthsBack--) {
             $month = $today->modify('first day of this month');
@@ -999,74 +1002,156 @@ final class DevelopmentDataSeeder extends Seeder
                 if ($date > $today) {
                     continue;
                 }
-
-                if ($this->random->getInt(1, 100) <= 60) {
+                $sequence++;
+                $roll = $this->random->getInt(1, 100);
+                $amount = $roll <= 60 ? $this->random->getInt(800, 18000) : $this->random->getInt(100, 9000);
+                $total = Money::fromString($amount . '.00', Currency::CZK);
+                $lines = $this->receivedDocumentLines(
+                    $total,
+                    $roll <= 60 ? '21' : null,
+                    $categories,
+                    $descriptions,
+                );
+                $contactId = null;
+                $accountId = null;
+                $supplierName = $shops[$this->random->getInt(
+                    0,
+                    count($shops) - 1,
+                )];
+                if ($roll <= 60) {
                     $contact = $suppliers[$this->random->getInt(
                         0,
                         count($suppliers) - 1,
                     )];
-                    $accountQuery = BankAccount::query();
-                    $account = $accountQuery->findOrFail($contact->default_bank_account_id);
-                    $supplier = [
-                        'contact_id' => $contact->id,
-                        'bank_account_id' => $account->id,
-                        ...$this->documentParty('supplier', $contact),
-                        ...$this->documentAccount($account),
-                    ];
+                    $contactId = ContactId::fromInt($contact->id);
+                    $accountId = BankAccountId::fromInt((int) $contact->default_bank_account_id);
+                    $supplierName = $contact->name;
+                    $received = $date->modify('+2 days');
+                    $document = new ReceivedInvoice(
+                        ReceivedTaxDocument::withVat(
+                            'FV' . $date->format('Y') . str_pad(
+                                (string) $sequence,
+                                4,
+                                '0',
+                                STR_PAD_LEFT,
+                            ),
+                            $date,
+                            $date,
+                            $received > $today ? $today : $received,
+                            [
+                                new VatLine(
+                                    '21',
+                                    $total,
+                                    $total->multiplyBy('0.21'),
+                                ),
+                            ],
+                            $lines,
+                        ),
+                        $date->modify('+14 days'),
+                    );
+                } elseif ($roll <= 85) {
+                    $document = new Receipt(
+                        ReceivedTaxDocument::withoutVat(
+                            'UC' . $date->format('ymd') . $sequence,
+                            $date,
+                            $date,
+                            true,
+                            false,
+                            $total,
+                            $lines,
+                        ),
+                    );
                 } else {
-                    [
-                        $name,
-                        $street,
-                        $city,
-                        $postalCode,
-                    ] = $oneOffSuppliers[$this->random->getInt(
-                        0,
-                        count($oneOffSuppliers) - 1,
-                    )];
-                    $supplier = [
-                        'supplier_name' => $name,
-                        'supplier_street' => $street,
-                        'supplier_city' => $city,
-                        'supplier_postal_code' => $postalCode,
-                        'supplier_country' => 'CZ',
-                    ];
+                    $supplierName = 'Pojišťovna Jistota a.s.';
+                    $document = new OtherExpense(
+                        $date,
+                        $total,
+                        $lines,
+                    );
                 }
 
-                $amount = $this->random->getInt(800, 18000);
-                $receivedDocumentQuery = ReceivedDocument::query();
-                // Created on its date, so the seeded received documents do not use up the current month's quota
-                $receivedDocumentQuery->create(
-                    [
-                        'user_id' => $user->id,
-                        'business_id' => $business->id,
-                        ...$customer,
-                        ...$supplier,
-                        'category_id' => $categories[$this->random->getInt(
-                            0,
-                            count($categories) - 1,
-                        )],
-                        'date' => $date->format('Y-m-d'),
-                        'amount' => $amount . '.00',
-                        'currency' => Currency::CZK->value,
-                        'tax_amount' => number_format(
-                            $amount * 21 / 121,
-                            2,
-                            '.',
-                            '',
+                $receivedDocument = $this->useCases->run(
+                    $actor,
+                    new CreateReceivedDocument(
+                        $owner,
+                        new ReceivedDocumentWriteData(
+                            BusinessId::fromInt($business->id),
+                            $contactId,
+                            $accountId,
+                            new DocumentPartyDTO(
+                                $supplierName,
+                                null,
+                                null,
+                                Address::fromParts(
+                                    'Mostecká 9',
+                                    'Praha',
+                                    '118 00',
+                                    Country::CZ,
+                                ),
+                                null,
+                                null,
+                            ),
+                            null,
+                            $document,
+                            $document instanceof OtherExpense ? 'POJ-' . $user->id : null,
+                            null,
                         ),
-                        'tax_included' => true,
-                        'description' => $descriptions[$this->random->getInt(
-                            0,
-                            count($descriptions) - 1,
-                        )],
-                        'status_id' => $paidStatus,
-                        'attachments' => [],
+                    ),
+                );
+                // Created on its date, so the seeded received documents do not use up the current month's quota
+                $receivedDocumentQuery->whereKey($receivedDocument->id->value);
+                $receivedDocumentQuery->update(
+                    [
                         'created_at' => $date,
                         'updated_at' => $date,
                     ],
                 );
+                $receivedDocumentQuery = ReceivedDocument::query();
             }
         }
+    }
+
+    /**
+     * One line, or two when the amount splits into two categories, adding up to the base or the total.
+     *
+     * @param  non-empty-list<int>  $categories
+     * @param  non-empty-list<string>  $descriptions
+     * @return list<ReceivedDocumentLine>
+     */
+    private function receivedDocumentLines(
+        Money $amount,
+        ?string $rate,
+        array $categories,
+        array $descriptions,
+    ): array {
+        $parts = [$amount];
+        if ($this->random->getInt(1, 100) <= 30) {
+            $first = $amount->divideRounding(3);
+            $parts = [
+                $first,
+                $amount->subtract($first),
+            ];
+        }
+        $lines = [];
+        foreach ($parts as $part) {
+            $lines[] = new ReceivedDocumentLine(
+                $descriptions[$this->random->getInt(
+                    0,
+                    count($descriptions) - 1,
+                )],
+                ReceivedDocumentCategoryId::fromInt(
+                    $categories[$this->random->getInt(
+                        0,
+                        count($categories) - 1,
+                    )],
+                ),
+                $this->random->getInt(1, 100) <= 10,
+                $rate,
+                $part,
+            );
+        }
+
+        return $lines;
     }
 
     /**
@@ -1143,27 +1228,6 @@ final class DevelopmentDataSeeder extends Seeder
         if ($id === null) {
             throw new RuntimeException(
                 'Tax rate ' . $rate . ' % is missing; run ReferenceDataSeeder first',
-            );
-        }
-
-        return (int) $id;
-    }
-
-    private function statusId(string $category, string $slug): int
-    {
-        $query = DB::table('statuses');
-        $query->join(
-            'status_categories',
-            'statuses.category_id',
-            '=',
-            'status_categories.id',
-        );
-        $query->where('status_categories.slug', $category);
-        $query->where('statuses.slug', $slug);
-        $id = $query->value('statuses.id');
-        if ($id === null) {
-            throw new RuntimeException(
-                'Status ' . $category . '/' . $slug . ' is missing; run ReferenceDataSeeder first',
             );
         }
 

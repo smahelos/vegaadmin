@@ -45,7 +45,7 @@ Not a use case: `CompanyRegistryApplicationService` looks a Czech company up in 
 - Businesses, contacts and bank accounts are archived (`archived_at`), never deleted. The handler sets the time and publishes the event (bank accounts publish none).
 - Archiving the default business or the default bank account of an owner moves the default first: `ArchiveBusinessHandler` and `ArchiveBankAccountHandler` require an active replacement while other active records remain (`DefaultBusinessRequiredException`, `DefaultBankAccountRequiredException`) and clear the default when none remains; a changed default business also publishes `DefaultBusinessChanged`. The business detail and the business list confirm archiving in a dialog (component `archive-dialog`), which for the default business also asks for the new default (`ArchivesBusinesses`, component `party/archive-business-dialog`).
 - Businesses and contacts are capacity limits ([USER.md](USER.md#entity-limits)): `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler` and `RestoreContactHandler` call `EntityLimit::assertCanCreate()`. Archiving frees a place without a check. Bank accounts are not limited.
-- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Invoice queries, used by `DocumentPartyPicker` and `Admin\DocumentPartyCrudController`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
+- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListActiveDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Invoice queries, used by `DocumentPartyPicker`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
 
 ## Invoicing settings
 
@@ -68,7 +68,6 @@ A document stores its own copy of both parties and the payment account; a later 
 | Step | Code |
 |---|---|
 | The invoice form's party fields (frontend, guest) | `DocumentPartyPicker`, Blade components in `resources/views/components/party/` |
-| The admin document form | `AdminDocumentFormFields`, the lookups of `Admin\DocumentPartyCrudController` |
 | Validation of the document party fields | `DocumentPartyInput` (rules shared with `PartyInput`) |
 | Copying a business or contact into the document | `DocumentBusinessAssembler`, `DocumentCounterpartyAssembler`, called by `InvoicePartiesAssembler` and `ReceivedDocumentPartiesAssembler` |
 | When the copy is refreshed | the business: on create, when the business changes and when the user reloads it; the customer: stored as entered (`InvoicePartiesAssembler`) |
@@ -89,7 +88,7 @@ The profile is written once for both entities, so a new field goes through every
 When documents should carry it too:
 
 - the `supplier_*` and `customer_*` columns of `issued_documents` and `received_documents` (a migration), `App\Models\ReceivedDocument`, `EloquentDocumentPartiesMapper`, `DocumentPartyDTO`;
-- `DocumentPartyInput`, `AdminDocumentFormFields`, `DocumentPartyOptionResource`, the components `resources/views/components/party/document-contact-fields.blade.php` and `resources/views/components/party/document-profile.blade.php`, `resources/views/livewire/party/document-party-picker.blade.php`;
+- `DocumentPartyInput`, the components `resources/views/components/party/document-contact-fields.blade.php` and `resources/views/components/party/document-profile.blade.php`, `resources/views/livewire/party/document-party-picker.blade.php`;
 - `database/factories/DocumentParties.php`;
 - printed: `PartyPrintDTO` and the three PDF templates, whose output is pinned by snapshot tests.
 

@@ -27,7 +27,6 @@ return [
     'system_admin' => [
         'title' => 'Správa systému',
         'automation' => 'Automatizace',
-        'statuses' => 'Stavy',
     ],
     'system_config' => [
         'title' => 'Konfigurace systému',

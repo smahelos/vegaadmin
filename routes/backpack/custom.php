@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 use App\Application\Invoice\Queries\GetIssuedCorrectiveDocumentPdf;
 use App\Application\Invoice\Queries\GetIssuedInvoicePdf;
-use App\Application\Invoice\Queries\ListDocumentBankAccounts;
-use App\Application\Invoice\Queries\ListDocumentBusinesses;
-use App\Application\Invoice\Queries\ListDocumentContacts;
 use App\Application\Party\Commands\ArchiveBankAccount;
 use App\Application\Party\Commands\ArchiveBusiness;
 use App\Application\Party\Commands\ArchiveContact;
@@ -18,7 +15,6 @@ use App\Application\Party\Commands\SetDefaultBusiness;
 use App\Application\Product\Commands\ArchiveProduct;
 use App\Application\Product\Commands\RestoreProduct;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
-use App\Application\ReceivedDocument\Queries\ListSelectableReceivedDocumentCategories;
 use App\Application\User\Queries\GetEntityUsage;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BankAccountCrudController;
@@ -30,7 +26,6 @@ use App\Http\Controllers\Admin\CorrectiveDocumentCrudController;
 use App\Http\Controllers\Admin\CronTaskCrudController;
 use App\Http\Controllers\Admin\DatabaseDashboardController;
 use App\Http\Controllers\Admin\DatabaseMaintenanceLogCrudController;
-use App\Http\Controllers\Admin\DocumentPartyCrudController;
 use App\Http\Controllers\Admin\EntityUsageController;
 use App\Http\Controllers\Admin\InvoiceCrudController;
 use App\Http\Controllers\Admin\MysqlOptimizationLogCrudController;
@@ -42,8 +37,6 @@ use App\Http\Controllers\Admin\ProductCategoryCrudController;
 use App\Http\Controllers\Admin\ProductCrudController;
 use App\Http\Controllers\Admin\ReceivedDocumentCrudController;
 use App\Http\Controllers\Admin\RoleLimitCrudController;
-use App\Http\Controllers\Admin\StatusCategoryCrudController;
-use App\Http\Controllers\Admin\StatusCrudController;
 use App\Http\Controllers\Admin\SubscriptionCrudController;
 use App\Http\Controllers\Admin\SubscriptionPlanCrudController;
 use App\Http\Controllers\Admin\SubscriptionPlanFeatureCrudController;
@@ -65,15 +58,6 @@ Route::group(
         ),
     ],
     function (): void { // custom admin routes
-        $route = Route::get('document-parties/businesses', [DocumentPartyCrudController::class, 'businesses']);
-        $route->name('admin.document-parties.businesses');
-        $route->middleware('allowed:' . ListDocumentBusinesses::class);
-        $route = Route::get('document-parties/contacts', [DocumentPartyCrudController::class, 'contacts']);
-        $route->name('admin.document-parties.contacts');
-        $route->middleware('allowed:' . ListDocumentContacts::class);
-        $route = Route::get('document-parties/accounts', [DocumentPartyCrudController::class, 'accounts']);
-        $route->name('admin.document-parties.accounts');
-        $route->middleware('allowed:' . ListDocumentBankAccounts::class);
         $route = Route::get('entity-usage', [EntityUsageController::class, 'show']);
         $route->name('admin.entity-usage.show');
         // `allowed` names the use case the action runs through the gate: change them together
@@ -127,8 +111,6 @@ Route::group(
         $route->name('admin.bank-accounts.set-default');
         $route->middleware('allowed:' . SetDefaultBankAccount::class);
         Route::crud('payment-method', PaymentMethodCrudController::class);
-        Route::crud('status', StatusCrudController::class);
-        Route::crud('status-category', StatusCategoryCrudController::class);
         Route::crud('cron-task', CronTaskCrudController::class);
         $route = Route::post('cron-task/{id}/run', [CronTaskCrudController::class, 'run']);
         $route->whereNumber('id');
@@ -155,9 +137,6 @@ Route::group(
         $route->where('attachment', '[0-9a-f-]{36}\\.(pdf|jpg|png)');
         $route->name('admin.received-documents.attachments.download');
         $route->middleware('allowed:' . GetAnyReceivedDocumentAttachment::class);
-        $route = Route::get('received-document/categories', [ReceivedDocumentCrudController::class, 'categories']);
-        $route->name('admin.received-documents.categories');
-        $route->middleware('allowed:' . ListSelectableReceivedDocumentCategories::class);
 
         // Database Management Routes
         $route = Route::get('database-dashboard', [DatabaseDashboardController::class, 'index']);

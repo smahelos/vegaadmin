@@ -8,6 +8,8 @@ use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Enums\Permission;
 use App\Models\Contact;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\Support\BuildsBackendUsers;
@@ -164,5 +166,79 @@ final class ContactCrudControllerTest extends TestCase
             );
             $httpResponse->assertForbidden();
         }
+    }
+
+    #[Test]
+    public function contact_upload_is_multipart_and_stores_a_source_logo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'backpack');
+        $httpResponse = $this->get('/admin/contact/create');
+        $httpResponse = $httpResponse->assertOk();
+        $httpResponse->assertSee('enctype="multipart/form-data"', false);
+        $userFactory = User::factory();
+        $owner = $userFactory->create();
+        $owner->assignRole(
+            Role::findByName('frontend_user', 'web'),
+        );
+        $name = 'Contact with logo ' . uniqid();
+        $fileFactory = UploadedFile::fake();
+        $httpResponse = $this->post(
+            '/admin/contact',
+            [
+                'user_id' => $owner->id,
+                'name' => $name,
+                'is_vat_payer' => '0',
+                'logo' => $fileFactory->image('logo.png'),
+            ],
+        );
+        $httpResponse = $httpResponse->assertSessionHasNoErrors();
+        $httpResponse->assertRedirect();
+        $contactQuery = Contact::where('name', $name);
+        $contact = $contactQuery->sole();
+        $this->assertNotNull($contact->logo);
+        $disk = Storage::disk('public');
+        $disk->assertExists($contact->logo);
+        $httpResponse = $this->get('/admin/contact/' . $contact->id . '/edit');
+        $httpResponse = $httpResponse->assertOk();
+        $httpResponse->assertSee('enctype="multipart/form-data"', false);
+        $first = $contact->logo;
+        $httpResponse = $this->put(
+            '/admin/contact/' . $contact->id,
+            [
+                'name' => $name,
+                'is_vat_payer' => '0',
+            ],
+        );
+        $httpResponse->assertSessionHasNoErrors();
+        $this->assertSame($first, $contact->fresh()->logo);
+        $httpResponse = $this->put(
+            '/admin/contact/' . $contact->id,
+            [
+                'name' => $name,
+                'is_vat_payer' => '0',
+                'logo' => $fileFactory->image(
+                    'replacement.png',
+                    300,
+                    120,
+                ),
+            ],
+        );
+        $httpResponse->assertSessionHasNoErrors();
+        $second = $contact->fresh()->logo;
+        $this->assertNotSame($first, $second);
+        $disk->assertMissing($first);
+        $disk->assertExists($second);
+        $httpResponse = $this->put(
+            '/admin/contact/' . $contact->id,
+            [
+                'name' => $name,
+                'is_vat_payer' => '0',
+                'remove_logo' => '1',
+            ],
+        );
+        $httpResponse->assertSessionHasNoErrors();
+        $this->assertNull($contact->fresh()->logo);
+        $disk->assertMissing($second);
     }
 }

@@ -3,8 +3,6 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Models\IssuedDocument;
-use App\Models\ReceivedDocument;
-use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -25,7 +23,6 @@ class AdminDateRangeFilterTest extends TestCase
     {
         return [
             'invoice tax point date' => ['invoice', 'tax_point_date'],
-            'received document date' => ['received-document', 'date'],
         ];
     }
 
@@ -48,16 +45,8 @@ class AdminDateRangeFilterTest extends TestCase
     public function search_returns_only_records_within_the_range(string $route, string $filter): void
     {
         $this->actingAs($this->adminUser, 'backpack');
-        $this->createRecord(
-            $route,
-            $filter,
-            '2026-03-15',
-        );
-        $this->createRecord(
-            $route,
-            $filter,
-            '2026-05-20',
-        );
+        $this->createInvoice($filter, '2026-03-15');
+        $this->createInvoice($filter, '2026-05-20');
 
         $range = json_encode(
             ['from' => '2026-03-01 00:00:00', 'to' => '2026-03-31 23:59:59'],
@@ -76,17 +65,9 @@ class AdminDateRangeFilterTest extends TestCase
         $httpResponse->assertJsonPath('recordsFiltered', 1);
     }
 
-    private function createRecord(
-        string $route,
-        string $filter,
-        string $date,
-    ): Model {
+    private function createInvoice(string $filter, string $date): void
+    {
         $invoiceFactory = IssuedDocument::factory();
-        $receivedDocumentFactory = ReceivedDocument::factory();
-
-        return match ($route) {
-            'invoice' => $invoiceFactory->create([$filter => $date]),
-            'received-document' => $receivedDocumentFactory->create([$filter => $date]),
-        };
+        $invoiceFactory->create([$filter => $date]);
     }
 }

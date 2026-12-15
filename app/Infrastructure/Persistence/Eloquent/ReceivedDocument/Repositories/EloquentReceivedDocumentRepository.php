@@ -9,12 +9,15 @@ use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentReadRepositoryInterfac
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
+use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentDuplicateException;
+use App\Domain\ReceivedDocument\ValueObjects\OtherExpense;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\Shared\Authorization\ValueObjects\AllOwnersScope;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Mappers\EloquentReceivedDocumentMapper;
 use App\Models\ReceivedDocument;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRepositoryInterface, ReceivedDocumentWriteRepositoryInterface
 {
@@ -41,46 +44,43 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         return $receivedDocument === null ? null : EloquentReceivedDocumentMapper::toDTO($receivedDocument);
     }
 
+    /**
+     * @param  list<string>  $attachments
+     *
+     * @throws ReceivedDocumentDuplicateException
+     */
     public function create(
         WriteScope $scope,
         ReceivedDocumentWriteData $data,
         DocumentParties $parties,
         array $attachments,
     ): ReceivedDocumentDTO {
-        return EloquentReceivedDocumentMapper::toDTO(
-            ReceivedDocument::create(
-                EloquentReceivedDocumentMapper::toAttributes(
-                    $scope->owner,
-                    $data,
-                    $parties,
-                    $attachments,
-                ),
-            ),
+        $attributes = EloquentReceivedDocumentMapper::toAttributes(
+            $scope->owner,
+            $data,
+            $parties,
+            $attachments,
         );
-    }
+        try {
+            $receivedDocument = ReceivedDocument::create($attributes);
+        } catch (UniqueConstraintViolationException $e) {
+            $document = $data->document;
+            $number = $document instanceof OtherExpense ? '' : $document->document->number;
 
-    public function update(
-        ReceivedDocumentId $id,
-        WriteScope $scope,
-        ReceivedDocumentWriteData $data,
-        DocumentParties $parties,
-        array $attachments,
-    ): ReceivedDocumentDTO {
-        $query = ReceivedDocument::query();
-        $query->whereKey($id->value);
-        $query->where('user_id', $scope->owner->value);
-        // A delete committed meanwhile leaves no row, so the update fails and its new files are discarded
-        $query->lockForUpdate();
-        $receivedDocument = $query->firstOrFail();
-        $receivedDocument->fill(
-            EloquentReceivedDocumentMapper::toAttributes(
-                $scope->owner,
-                $data,
-                $parties,
-                $attachments,
-            ),
-        );
-        $receivedDocument->save();
+            throw new ReceivedDocumentDuplicateException($number, $e);
+        }
+        $lines = $receivedDocument->lines();
+        foreach ($data->lines() as $line) {
+            $lines->create(
+                EloquentReceivedDocumentMapper::toLineAttributes($line),
+            );
+        }
+        $vatLines = $receivedDocument->vatLines();
+        foreach ($data->vatLines() as $vatLine) {
+            $vatLines->create(
+                EloquentReceivedDocumentMapper::toVatLineAttributes($vatLine),
+            );
+        }
 
         return EloquentReceivedDocumentMapper::toDTO($receivedDocument);
     }

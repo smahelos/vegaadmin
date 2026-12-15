@@ -27,7 +27,6 @@ return [
     'system_admin' => [
         'title' => 'Systemverwaltung',
         'automation' => 'Automatisierung',
-        'statuses' => 'Status',
     ],
     'cache' => [
         'title' => 'Cache-Verwaltung',

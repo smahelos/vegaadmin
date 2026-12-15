@@ -9,6 +9,7 @@ use App\Domain\User\Enums\Permission;
 use App\Livewire\ReceivedDocument\ReceivedDocumentCategories;
 use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
+use App\Models\ReceivedDocumentLine;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\URL;
@@ -177,10 +178,20 @@ final class ReceivedDocumentCategoriesTest extends TestCase
         $user = $this->frontendUser();
         $receivedDocumentFactory = ReceivedDocument::factory();
         $document = $receivedDocumentFactory->create(['user_id' => $user->id]);
+        $categoryFactory = ReceivedDocumentCategory::factory();
+        $category = $categoryFactory->create(['user_id' => $user->id]);
+        ReceivedDocumentLine::create(
+            [
+                'document_id' => $document->id,
+                'description' => 'Office supplies',
+                'category_id' => $category->id,
+                'amount' => $document->total,
+            ],
+        );
         $this->actingAs($user);
 
         $component = Livewire::test(ReceivedDocumentCategories::class);
-        $component->call('confirmRemove', $document->category_id);
+        $component->call('confirmRemove', $category->id);
         $component->assertSee(
             __('received_documents.categories.titles.remove'),
         );
@@ -189,8 +200,7 @@ final class ReceivedDocumentCategoriesTest extends TestCase
         $component->assertSee(
             __('received_documents.categories.messages.archived'),
         );
-        $categoryQuery = ReceivedDocumentCategory::query();
-        $category = $categoryQuery->findOrFail($document->category_id);
+        $category->refresh();
         $this->assertNotNull($category->archived_at);
     }
 

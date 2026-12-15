@@ -108,24 +108,24 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
         DateTimeImmutable $from,
         ?DateTimeImmutable $to,
     ): array {
+        // The month of the DUZP, of the date for an other expense (docs/design/DESIGN_RECEIVED_DOCUMENTS.md)
+        $date = 'COALESCE(received_documents.tax_point_date, received_documents.expense_date)';
         $query = ReceivedDocument::query();
         $query->where('received_documents.user_id', $scope->owner->value);
-        $query->where(
-            'received_documents.date',
-            '>=',
-            $from->format('Y-m-d'),
+        $query->whereRaw(
+            $date . ' >= ?',
+            [$from->format('Y-m-d')],
         );
         $query->when(
             $to !== null,
-            fn (Builder $query) => $query->where(
-                'received_documents.date',
-                '<=',
-                $to?->format('Y-m-d'),
+            fn (Builder $query) => $query->whereRaw(
+                $date . ' <= ?',
+                [$to?->format('Y-m-d')],
             ),
         );
         $query->select(
-            DB::raw('DATE_FORMAT(received_documents.date, "%Y-%m") as month'),
-            DB::raw('SUM(received_documents.amount) as amount'),
+            DB::raw('DATE_FORMAT(' . $date . ', "%Y-%m") as month'),
+            DB::raw('SUM(received_documents.total) as amount'),
             DB::raw('"expense" as type'),
         );
         $query->groupBy('month');

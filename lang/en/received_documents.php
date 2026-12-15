@@ -1,46 +1,55 @@
 <?php
 
 return [
-    'sections' => [
-        'document' => 'Document details',
-        'amounts' => 'Amounts, VAT and currency',
-        'status' => 'Status and category',
-        'other' => 'Other details and attachments',
-    ],
     'entity' => [
         'singular' => 'Expense',
         'plural' => 'Expenses',
     ],
+    'types' => [
+        'received_invoice' => 'Received invoice',
+        'receipt' => 'Receipt',
+        'other_expense' => 'Other expense',
+    ],
     'fields' => [
+        'type' => 'Type',
+        'user_id' => 'Owner',
         'supplier' => 'Supplier',
         'customer' => 'Customer',
+        'number' => 'Document number',
+        'reference' => 'Reference',
         'date' => 'Date',
-        'amount' => 'Amount',
+        'issue_date' => 'Issue date',
+        'tax_point_date' => 'Tax point date',
+        'expense_date' => 'Expense date',
+        'received_date' => 'Date of receipt',
+        'due_date' => 'Due date',
+        'is_customer_vat_payer' => 'Customer is a VAT payer',
+        'is_supplier_vat_payer' => 'Supplier is a VAT payer',
+        'vat_lines' => 'VAT summary',
+        'total' => 'Total',
         'currency' => 'Currency',
-        'category_id' => 'Category',
-        'payment_method_id' => 'Payment Method',
-        'reference_number' => 'Reference Number',
-        'description' => 'Description',
-        'receipt_file' => 'Receipt',
+        'lines' => 'Breakdown by category',
+        'note' => 'Note',
         'attachments' => 'Attachments',
-        'tax_rate' => 'Tax Rate',
-        'tax_included' => 'Tax is included in the amount',
-        'tax_amount' => 'Tax Amount',
-        'status_id' => 'Status',
-        'user_id' => 'Owner',
     ],
-    'hints' => [
-        'reference_number' => 'E.g. invoice number, receipt number, etc.',
-        'attachments' => 'Upload the document as you received it: PDF, JPG or PNG, up to 10 MB per file.',
-        'tax_included' => 'Check if tax is already included in the total amount',
+    'lines' => [
+        'fields' => [
+            'description' => 'Description',
+            'category' => 'Category',
+            'small_asset' => 'Small asset',
+            'rate' => 'VAT rate',
+            'amount' => 'Base or amount',
+        ],
+    ],
+    'vat_lines' => [
+        'fields' => [
+            'rate' => 'VAT rate',
+            'base' => 'Base',
+            'vat' => 'VAT',
+        ],
     ],
     'messages' => [
-        'created' => 'Expense created.',
-        'updated' => 'Expense updated.',
         'limit_exceeded' => 'You have reached your plan\'s monthly limit of expenses (:limit).',
-    ],
-    'filters' => [
-        'date_range' => 'Date Range',
     ],
     'categories' => [
         'entity' => [

@@ -9,11 +9,12 @@ use App\Domain\Party\DTO\DocumentPartyDTO;
 use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\Party\ValueObjects\ContactId;
-use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
+use App\Domain\ReceivedDocument\ValueObjects\OtherExpense;
+use App\Domain\ReceivedDocument\ValueObjects\Receipt;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentLine;
+use App\Domain\ReceivedDocument\ValueObjects\ReceivedInvoice;
 use App\Domain\Shared\File\DTO\IncomingFile;
-use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
-use App\Domain\Shared\Money\ValueObjects\Money;
-use DateTimeImmutable;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 
 final readonly class ReceivedDocumentWriteData
 {
@@ -27,26 +28,27 @@ final readonly class ReceivedDocumentWriteData
         public ?BankAccountId $bankAccountId,
         public DocumentPartyDTO $supplier,
         public ?DocumentAccountDTO $account,
-        public DateTimeImmutable $date,
-        public Money $amount,
-        public ReceivedDocumentCategoryId $categoryId,
-        public ?int $paymentMethodId,
-        public ?string $referenceNumber,
-        public ?string $description,
-        public Money $taxAmount,
-        public bool $taxIncluded,
-        public ?int $statusId,
+        public ReceivedInvoice|Receipt|OtherExpense $document,
+        public ?string $reference,
+        public ?string $note,
         public array $uploads = [],
         public array $removedAttachments = [],
         public ?IncomingFile $supplierLogo = null,
-        public bool $removeSupplierLogo = false,
-    ) {
-        // Received corrective documents (step 13) decide whether a received document may be negative
-        if ($amount->isNegative()) {
-            throw new NegativeAmountException($amount);
-        }
-        if ($taxAmount->isNegative()) {
-            throw new NegativeAmountException($taxAmount);
-        }
+    ) {}
+
+    /** @return list<ReceivedDocumentLine> */
+    public function lines(): array
+    {
+        $document = $this->document;
+
+        return $document instanceof OtherExpense ? $document->lines : $document->document->lines;
+    }
+
+    /** @return list<VatLine> the VAT summary, empty on a document without VAT */
+    public function vatLines(): array
+    {
+        $document = $this->document;
+
+        return $document instanceof OtherExpense ? [] : $document->document->vatLines;
     }
 }

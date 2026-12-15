@@ -27,7 +27,6 @@ return [
     'system_admin' => [
         'title' => 'Správa systému',
         'automation' => 'Automatizácia',
-        'statuses' => 'Stavy',
     ],
     'cache' => [
         'title' => 'Správa cache',
