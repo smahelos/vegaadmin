@@ -13,11 +13,11 @@ use App\Domain\Invoice\Enums\InvoiceTemplate;
 use App\Domain\Invoice\Exceptions\InvoiceNumberTakenException;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Invoice\ValueObjects\StoredPdf;
-use App\Domain\Invoice\ValueObjects\VatLine;
 use App\Domain\Party\DTO\DocumentParties;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 
 interface InvoiceDtoWriteRepositoryInterface
 {

@@ -11,10 +11,10 @@ use App\Domain\Invoice\DTO\InvoiceIssue;
 use App\Domain\Invoice\Exceptions\InvoiceNumberTakenException;
 use App\Domain\Invoice\ValueObjects\CorrectiveDocumentId;
 use App\Domain\Invoice\ValueObjects\StoredPdf;
-use App\Domain\Invoice\ValueObjects\VatLine;
 use App\Domain\Party\DTO\DocumentParties;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Shared\Tax\ValueObjects\VatLine;
 
 interface CorrectiveDocumentWriteRepositoryInterface
 {
