@@ -3,7 +3,6 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Models\CronTask;
-use App\Models\ReceivedDocument;
 use App\Models\Subscription;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -24,12 +23,6 @@ class AdminDatepickerFieldTest extends TestCase
     public static function datepickerFields(): array
     {
         return [
-            'date' => [
-                'received-document',
-                ReceivedDocument::class,
-                'date',
-                '2026-03-15',
-            ],
             'date and time' => [
                 'subscription',
                 Subscription::class,

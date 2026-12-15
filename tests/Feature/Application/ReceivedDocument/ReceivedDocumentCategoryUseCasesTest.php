@@ -15,21 +15,28 @@ use App\Domain\ReceivedDocument\DTO\ReceivedDocumentCategoryWriteData;
 use App\Domain\ReceivedDocument\Enums\ReceivedDocumentCategoryRemoval;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryNameTakenException;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryNotFoundException;
+use App\Domain\ReceivedDocument\ValueObjects\OtherExpense;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentCategoryId;
+use App\Domain\Shared\Money\Enums\Currency;
+use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
-use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Support\Facades\App;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsInvoiceInput;
 use Tests\Support\BuildsParties;
+use Tests\Support\BuildsReceivedDocuments;
 use Tests\Support\RunsUseCases;
 use Tests\TestCase;
 
 final class ReceivedDocumentCategoryUseCasesTest extends TestCase
 {
+    use BuildsInvoiceInput;
     use BuildsParties;
+    use BuildsReceivedDocuments;
     use RunsUseCases;
 
     #[Test]
@@ -150,9 +157,24 @@ final class ReceivedDocumentCategoryUseCasesTest extends TestCase
     public function removing_a_used_category_archives_it_and_restoring_brings_it_back(): void
     {
         $user = $this->frontendUser();
-        $receivedDocumentFactory = ReceivedDocument::factory();
-        $document = $receivedDocumentFactory->create(['user_id' => $user->id]);
-        $id = ReceivedDocumentCategoryId::fromInt($document->category_id);
+        [$business] = $this->issuerOf($user);
+        $id = $this->create($user, 'Školení')->id;
+        $amount = Money::fromString('100.00', Currency::CZK);
+        $document = $this->createReceivedDocument(
+            $user,
+            $this->receivedDocumentData(
+                $business,
+                new OtherExpense(
+                    new DateTimeImmutable('2026-01-15'),
+                    $amount,
+                    [$this->receivedDocumentLine(
+                        $id,
+                        null,
+                        $amount,
+                    )],
+                ),
+            ),
+        );
 
         $removal = $this->remove($user, $id);
         $active = $this->categories($user);
@@ -171,9 +193,9 @@ final class ReceivedDocumentCategoryUseCasesTest extends TestCase
         $this->assertTrue($archived[0]->isArchived());
         $this->assertFalse($restored[0]->isArchived());
         $this->assertDatabaseHas(
-            'received_documents',
+            'received_document_lines',
             [
-                'id' => $document->id,
+                'document_id' => $document->id->value,
                 'category_id' => $id->value,
             ],
         );

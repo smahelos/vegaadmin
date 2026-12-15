@@ -4,69 +4,45 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Application\ReceivedDocument\Commands\DeleteReceivedDocument;
-use App\Application\ReceivedDocument\Commands\UpdateReceivedDocument;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
-use App\Application\ReceivedDocument\Queries\ListSelectableReceivedDocumentCategories;
-use App\Application\Shared\Geography\Presenters\CountryOptionsPresenter;
-use App\Application\Shared\Money\Presenters\CurrencyOptionsPresenter;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
+use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
-use App\Http\Requests\Admin\ReceivedDocumentCategorySelectionRequest;
-use App\Http\Requests\Admin\ReceivedDocumentRequest;
-use App\Http\Requests\Party\AdminDocumentPartyInput;
-use App\Http\Resources\Admin\ReceivedDocumentCategoryOptionResource;
 use App\Http\Support\AttachmentDownload;
-use App\Infrastructure\Forms\Party\PartyFormFields;
-use App\Infrastructure\Forms\ReceivedDocument\ReceivedDocumentFormFields;
-use App\Infrastructure\Forms\Shared\StatusFormFields;
+use App\Infrastructure\Forms\User\OwnerFormFields;
 use App\Models\ReceivedDocument;
+use App\Models\User;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
-use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
-use Backpack\CRUD\app\Library\Widget;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\App;
-use Prologue\Alerts\Facades\Alert;
 
 /**
- * Class ReceivedDocumentCrudController
+ * Received documents read-only (D-051, point 9): the owner enters them in the frontend. Deleting stays here until
+ * the frontend detail deletes (PRD received documents, section 11).
  *
  * @property-read CrudPanel $crud
  */
 final class ReceivedDocumentCrudController extends CrudController
 {
-    use CreateOperation;
     use DeleteOperation;
     use GatesCrudOperations;
     use ListOperation;
     use NarrowsCrudTypes;
     use ShowOperation;
-    use UpdateOperation;
 
     public function __construct(
         private readonly AuthorizingUseCaseRunnerInterface $useCases,
-        private readonly CountryOptionsPresenter $countries,
-        private readonly CurrencyOptionsPresenter $currencies,
     ) {
         parent::__construct();
-        $throttle = $this->middleware('throttle:create');
-        $throttle->only('store');
     }
 
-    /**
-     * Configure the CrudPanel object. Apply settings to all operations.
-     */
     public function setup(): void
     {
         CRUD::setModel(ReceivedDocument::class);
@@ -82,8 +58,6 @@ final class ReceivedDocumentCrudController extends CrudController
             [
                 'list' => Permission::RECEIVED_DOCUMENT_VIEW,
                 'show' => Permission::RECEIVED_DOCUMENT_VIEW,
-                'create' => Permission::RECEIVED_DOCUMENT_CREATE,
-                'update' => Permission::RECEIVED_DOCUMENT_UPDATE,
                 'delete' => Permission::RECEIVED_DOCUMENT_DELETE,
             ],
         );
@@ -103,204 +77,6 @@ final class ReceivedDocumentCrudController extends CrudController
         return AttachmentDownload::response($file);
     }
 
-    /** The categories the form offers for the chosen owner. */
-    public function categories(ReceivedDocumentCategorySelectionRequest $request): AnonymousResourceCollection
-    {
-        // The route names the same use case in its `allowed` middleware: change them together
-        $categories = $this->useCases->run(
-            $this->admin(),
-            new ListSelectableReceivedDocumentCategories(
-                $request->owner(),
-                $request->term(),
-                $request->kept(),
-            ),
-        );
-
-        return ReceivedDocumentCategoryOptionResource::collection($categories);
-    }
-
-    /**
-     * Define what happens when the List operation is loaded.
-     *
-     * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
-     */
-    protected function setupListOperation(): void
-    {
-        $column = CRUD::column('date');
-        $column->label(
-            __('received_documents.fields.date'),
-        );
-        $column->type('date');
-
-        $column = CRUD::column('reference_number');
-        $column->label(
-            __('received_documents.fields.reference_number'),
-        );
-
-        $column = CRUD::column('supplier_name');
-        $column->type('text');
-        $column->label(
-            __('received_documents.fields.supplier'),
-        );
-        $column = CRUD::column('customer_name');
-        $column->type('text');
-        $column->label(
-            __('received_documents.fields.customer'),
-        );
-
-        $column = CRUD::column('category');
-        $column->label(
-            __('received_documents.fields.category_id'),
-        );
-        $column->type('relationship');
-        $column->attribute('name');
-
-        $column = CRUD::column('amount');
-        $column->label(
-            __('received_documents.fields.amount'),
-        );
-        $column->type('number');
-        $column->prefix('');
-
-        $column = CRUD::column('currency');
-        $column->label(
-            __('received_documents.fields.currency'),
-        );
-
-        $column = CRUD::column('status');
-        $column->label(
-            __('received_documents.fields.status_id'),
-        );
-        $column->type('relationship');
-        $column->attribute('name');
-
-        $column = CRUD::column('description');
-        $column->label(
-            __('received_documents.fields.description'),
-        );
-        $column->type('text');
-        $column->limit(80);
-        $column->escaped(true);
-
-        $column = CRUD::column('attachments');
-        $column->label(
-            __('received_documents.fields.attachments'),
-        );
-        $column->type('closure');
-        $column->function(
-            function ($entry) {
-                if (!is_array($entry->attachments)) {
-                    return '';
-                }
-                $fileNames = array_map(
-                    function ($path) {
-                        return basename($path);
-                    },
-                    $entry->attachments,
-                );
-
-                return implode(', ', $fileNames);
-            },
-        );
-        $column->limit(50);
-
-        // Filters
-        $filter = CRUD::filter('date');
-        $filter->type('datepicker_range');
-        $filter->label(
-            __('received_documents.filters.date_range'),
-        );
-        $filter->whenActive(
-            function ($value): void {
-                $dates = json_decode($value);
-                CRUD::addClause(
-                    'where',
-                    'date',
-                    '>=',
-                    $dates->from,
-                );
-                CRUD::addClause(
-                    'where',
-                    'date',
-                    '<=',
-                    $dates->to,
-                );
-            },
-        );
-
-        CRUD::addFilter(
-            ReceivedDocumentFormFields::supplierFilter(),
-            PartyFormFields::contactNames(),
-        );
-        CRUD::addFilter(
-            ReceivedDocumentFormFields::categoryFilter(),
-            ReceivedDocumentFormFields::categoryNames(),
-        );
-        CRUD::addFilter(
-            ReceivedDocumentFormFields::statusFilter(),
-            StatusFormFields::names('expense-statuses'),
-        );
-    }
-
-    /**
-     * Define what happens when the Create operation is loaded.
-     *
-     * @see https://backpackforlaravel.com/docs/crud-operation-create
-     */
-    protected function setupCreateOperation(): void
-    {
-        CRUD::setValidation(ReceivedDocumentRequest::class);
-        $countries = $this->countries->options(App::getLocale());
-        CRUD::addFields(
-            ReceivedDocumentFormFields::fields(
-                $countries,
-                $this->currencies->options(App::getLocale()),
-                CRUD::getCurrentOperation() === 'update' ? CRUD::getCurrentEntry() : null,
-            ),
-        );
-        $widget = Widget::add();
-        $widget->type('script');
-        $widget->content(
-            asset('assets/js/admin/forms/expense-tax-calculator.js'),
-        );
-    }
-
-    public function store(): RedirectResponse
-    {
-        $this->crud->hasAccessOrFail('create');
-        $request = $this->validatedRequest(ReceivedDocumentRequest::class);
-        $receivedDocument = $this->useCases->run(
-            $this->admin(),
-            new CreateReceivedDocument(
-                $request->owner(),
-                $request->toWriteData(),
-            ),
-        );
-
-        return $this->saved('received_documents.messages.created', $receivedDocument->id->value);
-    }
-
-    public function update(): RedirectResponse
-    {
-        $this->crud->hasAccessOrFail('update');
-        $stored = $this->currentEntry(ReceivedDocument::class);
-        // The owner field is disabled on edit (ReceivedDocumentFormFields), so the stored owner is validated and kept
-        $httpRequest = $this->crud->getRequest();
-        $httpRequest->merge(['user_id' => $stored->user_id]);
-        $httpRequest->attributes->set(AdminDocumentPartyInput::STORED_CONTACT, $stored->contact_id);
-        $request = $this->validatedRequest(ReceivedDocumentRequest::class);
-        $receivedDocument = $this->useCases->run(
-            $this->admin(),
-            new UpdateReceivedDocument(
-                $request->owner(),
-                ReceivedDocumentId::fromInt((int) $this->crud->getCurrentEntryId()),
-                $request->toWriteData(),
-            ),
-        );
-
-        return $this->saved('received_documents.messages.updated', $receivedDocument->id->value);
-    }
-
     public function destroy(int|string $id): string
     {
         $this->crud->hasAccessOrFail('delete');
@@ -316,30 +92,47 @@ final class ReceivedDocumentCrudController extends CrudController
         return '1';
     }
 
-    private function saved(string $message, int $id): RedirectResponse
+    protected function setupListOperation(): void
     {
-        $alerts = Alert::success(
-            __($message),
+        CRUD::addFilter(
+            OwnerFormFields::filter(
+                __('received_documents.fields.user_id'),
+            ),
+            OwnerFormFields::names(),
         );
-        $alerts->flash();
-        $this->crud->setSaveAction();
+        CRUD::addFilter(
+            [
+                'name' => 'type',
+                'type' => 'select2',
+                'label' => __('received_documents.fields.type'),
+            ],
+            self::typeLabels(),
+        );
 
-        return $this->crud->performSaveAction($id);
+        $this->typeColumn();
+        $column = CRUD::column('number');
+        $column->label(
+            __('received_documents.fields.number'),
+        );
+        $column = CRUD::column('supplier_name');
+        $column->type('text');
+        $column->label(
+            __('received_documents.fields.supplier'),
+        );
+        $this->dateColumn();
+        $column = CRUD::column('total');
+        $column->type('number');
+        $column->decimals(2);
+        $column->label(
+            __('received_documents.fields.total'),
+        );
+        $column = CRUD::column('currency');
+        $column->label(
+            __('received_documents.fields.currency'),
+        );
+        $this->ownerColumn();
     }
 
-    /**
-     * Define what happens when the Update operation is loaded.
-     *
-     * @see https://backpackforlaravel.com/docs/crud-operation-update
-     */
-    protected function setupUpdateOperation(): void
-    {
-        $this->setupCreateOperation();
-    }
-
-    /**
-     * Configure the Show operation.
-     */
     protected function setupShowOperation(): void
     {
         $column = CRUD::column('supplier_logo');
@@ -348,29 +141,147 @@ final class ReceivedDocumentCrudController extends CrudController
         $column->label(
             __('parties.fields.supplier_logo'),
         );
-        // Re-use most of the same columns from list operation
-        $this->setupListOperation();
-        $this->crud->modifyColumn(
-            'attachments',
+        $this->typeColumn();
+        $this->ownerColumn();
+        $column = CRUD::column('supplier_name');
+        $column->type('text');
+        $column->label(
+            __('received_documents.fields.supplier'),
+        );
+        $column = CRUD::column('customer_name');
+        $column->type('text');
+        $column->label(
+            __('received_documents.fields.customer'),
+        );
+        foreach (['number', 'reference'] as $name) {
+            $column = CRUD::column($name);
+            $column->label(
+                __('received_documents.fields.' . $name),
+            );
+        }
+        foreach (
             [
+                'issue_date',
+                'tax_point_date',
+                'expense_date',
+                'received_date',
+                'due_date',
+            ] as $name
+        ) {
+            $column = CRUD::column($name);
+            $column->type('date');
+            $column->label(
+                __('received_documents.fields.' . $name),
+            );
+        }
+        foreach (['is_customer_vat_payer', 'is_supplier_vat_payer'] as $name) {
+            $column = CRUD::column($name);
+            $column->type('boolean');
+            $column->label(
+                __('received_documents.fields.' . $name),
+            );
+        }
+        $column = CRUD::column('vatLines');
+        $column->type('relationship_table');
+        $column->label(
+            __('received_documents.fields.vat_lines'),
+        );
+        $column->columns(
+            [
+                'rate' => __('received_documents.vat_lines.fields.rate'),
+                'base' => __('received_documents.vat_lines.fields.base'),
+                'vat' => __('received_documents.vat_lines.fields.vat'),
+            ],
+        );
+        $column = CRUD::column('total');
+        $column->type('number');
+        $column->decimals(2);
+        $column->label(
+            __('received_documents.fields.total'),
+        );
+        $column = CRUD::column('currency');
+        $column->label(
+            __('received_documents.fields.currency'),
+        );
+        $column = CRUD::column('lines');
+        $column->type('relationship_table');
+        $column->label(
+            __('received_documents.fields.lines'),
+        );
+        $column->columns(
+            [
+                'description' => __('received_documents.lines.fields.description'),
+                'category.name' => __('received_documents.lines.fields.category'),
+                'is_small_asset' => __('received_documents.lines.fields.small_asset'),
+                'rate' => __('received_documents.lines.fields.rate'),
+                'amount' => __('received_documents.lines.fields.amount'),
+            ],
+        );
+        $column = CRUD::column('note');
+        $column->label(
+            __('received_documents.fields.note'),
+        );
+        CRUD::addColumn(
+            [
+                'name' => 'attachments',
                 'type' => 'attachments',
+                'label' => __('received_documents.fields.attachments'),
                 'download_route' => 'admin.received-documents.attachments.download',
             ],
         );
+    }
 
-        // Also ensure description is properly displayed if null
-        $columns = collect($this->crud->columns());
-        if ($columns->firstWhere('name', 'description')) {
-            $this->crud->modifyColumn(
-                'description',
-                [
-                    'escaped' => true,
-                    'type' => 'closure',
-                    'function' => function ($entry) {
-                        return $entry->description ?? '';
-                    },
-                ],
-            );
+    /** @return array<string, string> label by type */
+    private static function typeLabels(): array
+    {
+        $labels = [];
+        foreach (ReceivedDocumentType::cases() as $type) {
+            $labels[$type->value] = __('received_documents.types.' . $type->value);
         }
+
+        return $labels;
+    }
+
+    private function typeColumn(): void
+    {
+        $column = CRUD::column('type');
+        $column->type('text');
+        $column->label(
+            __('received_documents.fields.type'),
+        );
+        $column->value(
+            fn (ReceivedDocument $entry): string => __('received_documents.types.' . $entry->type->value),
+        );
+        // The search would match the stored value, not the label; the type filter covers it
+        $column->searchLogic(false);
+    }
+
+    /** The DUZP of a tax document, the date of an other expense (docs/design/DESIGN_RECEIVED_DOCUMENTS.md). */
+    private function dateColumn(): void
+    {
+        $column = CRUD::column('tax_point_date');
+        $column->type('date');
+        $column->label(
+            __('received_documents.fields.date'),
+        );
+        $column->value(
+            fn (ReceivedDocument $entry): ?string => ($entry->tax_point_date ?? $entry->expense_date)?->format('Y-m-d'),
+        );
+        // Sorting and searching need the same COALESCE, which Backpack cannot take without a query here; searching the
+        // stored column alone would miss every other expense
+        $column->orderable(false);
+        $column->searchLogic(false);
+    }
+
+    private function ownerColumn(): void
+    {
+        $column = CRUD::column('user_id');
+        $column->type('select');
+        $column->entity('user');
+        $column->attribute('name');
+        $column->model(User::class);
+        $column->label(
+            __('received_documents.fields.user_id'),
+        );
     }
 }

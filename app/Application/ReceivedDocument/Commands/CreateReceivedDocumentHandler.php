@@ -50,13 +50,11 @@ final class CreateReceivedDocumentHandler
                 $data->supplierLogo,
                 fn (?string $logo): ReceivedDocumentDTO => $this->transactions->transaction(
                     function () use ($scope, $data, $logo, $attachments): ReceivedDocumentDTO {
-                        // Locks the owner, so the category is not removed between the check and the insert
+                        // Locks the owner, so no category of a line is removed between the check and the insert
                         $this->limits->assertCanCreate($scope->owner, LimitedEntity::RECEIVED_DOCUMENT);
-                        $this->categories->assertSelectable(
-                            $scope->read,
-                            $data->categoryId,
-                            null,
-                        );
+                        foreach ($data->lines() as $line) {
+                            $this->categories->assertSelectable($scope->read, $line->categoryId);
+                        }
 
                         $parties = $this->parties->assemble(
                             $scope->read,

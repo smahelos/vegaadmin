@@ -1,8 +1,8 @@
 # Shared kernel
 
-Status: maintained map of the code on `main`, last checked 2026-11-25. Start with [the system overview](OVERVIEW.md). What may live in Shared and how its ports are used is in `rules/architecture.md`; money and VAT in `rules/domain.md`; the use case contracts in `rules/application.md` and `rules/permissions.md`.
+Status: maintained map of the code on `main`, last checked 2026-12-15. Start with [the system overview](OVERVIEW.md). What may live in Shared and how its ports are used is in `rules/architecture.md`; money and VAT in `rules/domain.md`; the use case contracts in `rules/application.md` and `rules/permissions.md`.
 
-What every context uses: the ports to the framework, money, VAT rates, countries, units, pagination, file uploads, the statuses of received documents, and the contracts of the use case gate. Shared has no use cases of its own. Composition root: `SharedServiceProvider`, which binds every port below unless the row names another provider. Before adding a port, look here for one that exists.
+What every context uses: the ports to the framework, money, VAT rates, countries, units, pagination, file uploads, and the contracts of the use case gate. Shared has no use cases of its own. Composition root: `SharedServiceProvider`, which binds every port below unless the row names another provider. Before adding a port, look here for one that exists.
 
 ## Ports
 
@@ -35,8 +35,9 @@ The `Locale` port of the User context is implemented here too (`LaravelLocaleAda
 
 | Block | Code | Rule |
 |---|---|---|
-| Money | `Money` (signed decimal string and `Currency`; `isNegative()`), `Currency` (the currencies a document can be in); `InvoiceProductWriteData`, `QrPaymentDTO`, `SubscriptionWriteData` and `ReceivedDocumentWriteData` refuse a negative amount with `NegativeAmountException` | `rules/domain.md`, [D-046](../adr/D-046-money-amounts.md) |
+| Money | `Money` (signed decimal string and `Currency`; `isNegative()`), `Currency` (the currencies a document can be in); `InvoiceProductWriteData`, `QrPaymentDTO`, `SubscriptionWriteData` and the received document value objects refuse a negative amount with `NegativeAmountException` | `rules/domain.md`, [D-046](../adr/D-046-money-amounts.md) |
 | VAT rates | `TaxDTO`, `TaxWriteData`; the rates are rows of `taxes`, see [Reference data](#reference-data) | `rules/domain.md` |
+| VAT summary line | `VatLine` (`app/Domain/Shared/Tax/ValueObjects/`): the base and VAT of one rate, `VatLine::normalizedRate()` writes a rate without trailing zeros; issued invoices (`InvoiceTotals`) and received documents (`ReceivedTaxDocument`) use it | `rules/domain.md` |
 | Units | `Unit`, stored on products and invoice items, labelled by `invoices.units.<value>` | `rules/translations.md` |
 | Countries | `Country` (ISO 3166-1 alpha-2 from ICU) | — |
 | Pagination | `PageRequest`, `PaginatedResult`; Livewire lists render them through the `Paginates` trait | `rules/frontend.md` |
@@ -55,9 +56,8 @@ Livewire components share four traits in `app/Livewire/Shared/`: `ActsForUser` (
 | Entity | Table | Admin | Code |
 |---|---|---|---|
 | VAT rate | `taxes` (`database/migrations/2026_10_25_000005_create_payment_reference_tables.php`) | `Admin\TaxCrudController`, `tax.*` | `App\Models\Tax`; `TaxObserver` (bound in `InvoiceServiceProvider`) publishes `FormDataChanged` |
-| Status and status category | `statuses`, `status_categories` (`database/migrations/2026_10_25_000004_create_status_tables.php`) | `Admin\StatusCrudController`, `Admin\StatusCategoryCrudController`, `status.*` | `App\Models\Status`, `App\Models\StatusCategory`; filter options from `StatusFormFields` |
 
-A fresh database gets both from `ReferenceDataSeeder`. Received documents store their status as a `status_id` of a `statuses` row, labelled by the model: "Status labels are translated in the model" in [TECH_DEBT](../TECH_DEBT.md). Invoices store their `InvoiceStatus` in `issued_documents.payment_status` ([INVOICE.md](INVOICE.md)).
+A fresh database gets the rates from `ReferenceDataSeeder`. Billex has no status table: invoices store their `InvoiceStatus` in `issued_documents.payment_status` ([INVOICE.md](INVOICE.md)), and the payment state of a received document will come from its matched payments ([D-052](../adr/D-052-payments.md)).
 
 ## Files
 

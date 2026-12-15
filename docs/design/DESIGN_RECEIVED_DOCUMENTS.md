@@ -137,7 +137,7 @@ The repository turns the duplicate-key error (1062) of the unique index into Rec
 ## 5. Seeder, factory and translations
 
 - `DevelopmentDataSeeder` creates its received documents through `CreateReceivedDocument`: received invoices with and without VAT, receipts and other expenses, with one to three lines in the user's categories. After each Command it sets `created_at` to the document's date, as it does for issued invoices, so the seeded documents do not use up the current month's quota.
-- `ReceivedDocumentFactory` writes rows of each type with their lines and VAT lines (states per type).
+- `ReceivedDocumentFactory` writes only an other expense row without lines, for tests that need a stored document and nothing in it. A document with lines and VAT lines is built through `CreateReceivedDocument` (`tests/Support/BuildsReceivedDocuments.php`), so it passes the Domain checks; the CHECK constraint tests compose the columns of each type themselves.
 - `lang/*/received_documents.php` gets the types (`received_documents.types.*`), the new fields and the Domain exception messages (`add-translation`); the status keys go away.
 
 ## 6. Tests

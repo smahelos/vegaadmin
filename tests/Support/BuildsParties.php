@@ -28,7 +28,9 @@ trait BuildsParties
     {
         $userFactory = User::factory();
         $user = $userFactory->create();
-        $user->assignRole('frontend_user');
+        $user->assignRole(
+            Role::findByName('frontend_user', 'web'),
+        );
 
         return $user;
     }

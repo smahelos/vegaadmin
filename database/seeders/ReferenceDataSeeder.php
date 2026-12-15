@@ -15,45 +15,6 @@ use Spatie\Permission\Models\Role;
  */
 final class ReferenceDataSeeder extends Seeder
 {
-    /** @var array<string, array{name: string, statuses: list<array{string, string, string}>}> */
-    private const STATUSES = [
-        'expense-statuses' => [
-            'name' => 'Expense statuses',
-            'statuses' => [
-                [
-                    'cancelled-expense',
-                    'Cancelled',
-                    'gray',
-                ],
-                [
-                    'draft',
-                    'Draft',
-                    'yellow',
-                ],
-                [
-                    'in-review',
-                    'In Review',
-                    'blue',
-                ],
-                [
-                    'approved',
-                    'Approved',
-                    'pink',
-                ],
-                [
-                    'rejected',
-                    'Rejected',
-                    'red',
-                ],
-                [
-                    'paid-expense',
-                    'Paid',
-                    'green',
-                ],
-            ],
-        ],
-    ];
-
     /** @var list<string> */
     private const VAT_RATES = [
         '0.00',
@@ -152,7 +113,6 @@ final class ReferenceDataSeeder extends Seeder
     {
         DB::transaction(
             function (): void {
-                $this->seedStatuses();
                 $this->seedTaxes();
                 $this->seedPaymentMethods();
                 $this->seedBanks();
@@ -160,33 +120,6 @@ final class ReferenceDataSeeder extends Seeder
                 $this->seedRoleLimits();
             },
         );
-    }
-
-    private function seedStatuses(): void
-    {
-        foreach (self::STATUSES as $categorySlug => $category) {
-            $this->upsert(
-                'status_categories',
-                ['slug' => $categorySlug],
-                ['name' => $category['name']],
-            );
-            $categoryQuery = DB::table('status_categories');
-            $categoryQuery->where('slug', $categorySlug);
-            $categoryId = $categoryQuery->value('id');
-
-            foreach ($category['statuses'] as [$slug, $name, $color]) {
-                $this->upsert(
-                    'statuses',
-                    ['slug' => $slug],
-                    [
-                        'name' => $name,
-                        'category_id' => $categoryId,
-                        'color' => $color,
-                        'is_active' => true,
-                    ],
-                );
-            }
-        }
     }
 
     private function seedTaxes(): void

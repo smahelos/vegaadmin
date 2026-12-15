@@ -117,20 +117,12 @@
 @endholds
 
 {{-- 5. System Administration --}}
-@holds(Permission::CRON_TASK_VIEW, Permission::STATUS_VIEW)
+@holds(Permission::CRON_TASK_VIEW)
 <x-backpack::menu-dropdown title="{{ __('admin.system_config.title') }}" icon="la la-cogs text-secondary">
     @holds(Permission::CRON_TASK_VIEW)
     <x-backpack::menu-dropdown-header title="{{ __('admin.system_admin.automation') }}" />
     <x-backpack::menu-dropdown-item title="{{ __('cron_tasks.entity.plural') }}" icon="la la-calendar"
         :link="backpack_url('cron-task')" />
-    @endholds
-
-    @holds(Permission::STATUS_VIEW)
-    <x-backpack::menu-dropdown-header title="{{ __('admin.system_admin.statuses') }}" />
-    <x-backpack::menu-dropdown-item title="{{ __('statuses.categories.entity.plural') }}" icon="la la-tags"
-        :link="backpack_url('status-category')" />
-    <x-backpack::menu-dropdown-item title="{{ __('statuses.entity.plural') }}" icon="la la-flag"
-        :link="backpack_url('status')" />
     @endholds
 </x-backpack::menu-dropdown>
 @endholds

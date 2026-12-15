@@ -27,7 +27,6 @@ return [
     'system_admin' => [
         'title' => 'System Administration',
         'automation' => 'Automation',
-        'statuses' => 'Statuses',
     ],
     'system_config' => [
         'title' => 'System Configuration',

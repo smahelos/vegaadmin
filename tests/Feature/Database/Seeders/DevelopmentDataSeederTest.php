@@ -9,6 +9,7 @@ use App\Application\Invoice\Contracts\InvoicePdfRendererInterface;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
 use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
+use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Authorization\PermissionCatalog;
 use App\Infrastructure\Persistence\Eloquent\Invoice\Mappers\EloquentInvoiceMapper;
@@ -18,6 +19,7 @@ use App\Models\CorrectiveDocument;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
 use App\Models\ReceivedDocument;
+use App\Models\ReceivedDocumentLine;
 use App\Models\User;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -113,6 +115,22 @@ final class DevelopmentDataSeederTest extends TestCase
 
             $receivedDocumentQuery = ReceivedDocument::where('user_id', $user->id);
             $receivedDocuments = $receivedDocumentQuery->get();
+            $types = $receivedDocuments->map(
+                fn (ReceivedDocument $receivedDocument): string => $receivedDocument->type->value,
+            );
+            $types = $types->unique();
+            $this->assertEqualsCanonicalizing(
+                array_column(ReceivedDocumentType::cases(), 'value'),
+                $types->all(),
+                $email,
+            );
+            $lineQuery = ReceivedDocumentLine::whereIn('document_id', $receivedDocuments->modelKeys());
+            $lineQuery->distinct();
+            $this->assertSame(
+                $receivedDocuments->count(),
+                $lineQuery->count('document_id'),
+                $email,
+            );
             $this->assertTrue(
                 $receivedDocuments->every(
                     fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->business_id === $default->id,
@@ -134,7 +152,9 @@ final class DevelopmentDataSeederTest extends TestCase
             // Dated when paid, so the seeded received documents leave the current month's quota free
             $this->assertFalse(
                 $receivedDocuments->contains(
-                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->created_at->greaterThan($receivedDocument->date->endOfDay()),
+                    fn (ReceivedDocument $receivedDocument): bool => $receivedDocument->created_at->greaterThan(
+                        ($receivedDocument->tax_point_date ?? $receivedDocument->expense_date)->endOfDay(),
+                    ),
                 ),
                 $email,
             );
@@ -329,9 +349,11 @@ final class DevelopmentDataSeederTest extends TestCase
         $contactQuery->orderBy('name');
         $contactValues = $contactQuery->pluck('name');
         $receivedDocumentQuery = ReceivedDocument::whereIn('user_id', $userIds);
-        $receivedDocumentQuery->orderBy('date');
-        $receivedDocumentQuery->orderBy('amount');
-        $receivedDocumentValues = $receivedDocumentQuery->pluck('amount');
+        $receivedDocumentQuery->orderBy('type');
+        $receivedDocumentQuery->orderBy('tax_point_date');
+        $receivedDocumentQuery->orderBy('expense_date');
+        $receivedDocumentQuery->orderBy('total');
+        $receivedDocumentValues = $receivedDocumentQuery->pluck('total');
         $invoiceQuery = IssuedDocument::whereIn('user_id', $userIds);
         $invoiceQuery->orderBy('user_id');
         $invoiceQuery->orderBy('number');

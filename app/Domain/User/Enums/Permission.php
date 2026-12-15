@@ -78,10 +78,6 @@ enum Permission: string
     case ROLE_LIMIT_UPDATE = 'role_limit.update';
     case ROLE_LIMIT_VIEW = 'role_limit.view';
     case STATISTICS_VIEW = 'statistics.view';
-    case STATUS_CREATE = 'status.create';
-    case STATUS_DELETE = 'status.delete';
-    case STATUS_UPDATE = 'status.update';
-    case STATUS_VIEW = 'status.view';
     case SUBSCRIPTION_CANCEL = 'subscription.cancel';
     case SUBSCRIPTION_CREATE = 'subscription.create';
     case SUBSCRIPTION_DELETE = 'subscription.delete';

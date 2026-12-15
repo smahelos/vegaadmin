@@ -1,46 +1,55 @@
 <?php
 
 return [
-    'sections' => [
-        'document' => 'Belegdaten',
-        'amounts' => 'Beträge, MwSt. und Währung',
-        'status' => 'Status und Kategorie',
-        'other' => 'Weitere Angaben und Anhänge',
-    ],
     'entity' => [
         'singular' => 'Ausgabe',
         'plural' => 'Ausgaben',
     ],
+    'types' => [
+        'received_invoice' => 'Eingangsrechnung',
+        'receipt' => 'Kassenbeleg',
+        'other_expense' => 'Sonstige Ausgabe',
+    ],
     'fields' => [
+        'type' => 'Art',
+        'user_id' => 'Eigentümer',
         'supplier' => 'Lieferant',
         'customer' => 'Kunde',
+        'number' => 'Belegnummer',
+        'reference' => 'Referenz',
         'date' => 'Datum',
-        'amount' => 'Betrag',
+        'issue_date' => 'Ausstellungsdatum',
+        'tax_point_date' => 'Leistungsdatum',
+        'expense_date' => 'Ausgabedatum',
+        'received_date' => 'Eingangsdatum',
+        'due_date' => 'Fälligkeitsdatum',
+        'is_customer_vat_payer' => 'Kunde ist umsatzsteuerpflichtig',
+        'is_supplier_vat_payer' => 'Lieferant ist umsatzsteuerpflichtig',
+        'vat_lines' => 'Umsatzsteuer nach Sätzen',
+        'total' => 'Gesamt',
         'currency' => 'Währung',
-        'category_id' => 'Kategorie',
-        'payment_method_id' => 'Zahlungsmethode',
-        'reference_number' => 'Referenznummer',
-        'description' => 'Beschreibung',
-        'receipt_file' => 'Beleg',
+        'lines' => 'Aufteilung nach Kategorien',
+        'note' => 'Notiz',
         'attachments' => 'Anhänge',
-        'tax_rate' => 'Steuersatz',
-        'tax_included' => 'Steuer ist Teil des Betrags',
-        'tax_amount' => 'Steuerbetrag',
-        'status_id' => 'Status',
-        'user_id' => 'Eigentümer',
     ],
-    'hints' => [
-        'reference_number' => 'Z.B. Rechnungsnummer, Belegnummer usw.',
-        'attachments' => 'Laden Sie den Beleg so hoch, wie Sie ihn erhalten haben: PDF, JPG oder PNG, jede Datei bis 10 MB.',
-        'tax_included' => 'Aktivieren Sie diese Option, wenn die Steuer bereits im Gesamtbetrag enthalten ist',
+    'lines' => [
+        'fields' => [
+            'description' => 'Beschreibung',
+            'category' => 'Kategorie',
+            'small_asset' => 'Geringwertiges Wirtschaftsgut',
+            'rate' => 'Steuersatz',
+            'amount' => 'Bemessungsgrundlage oder Betrag',
+        ],
+    ],
+    'vat_lines' => [
+        'fields' => [
+            'rate' => 'Steuersatz',
+            'base' => 'Bemessungsgrundlage',
+            'vat' => 'Umsatzsteuer',
+        ],
     ],
     'messages' => [
-        'created' => 'Ausgabe erstellt.',
-        'updated' => 'Ausgabe aktualisiert.',
         'limit_exceeded' => 'Sie haben das monatliche Ausgabenlimit Ihres Tarifs erreicht (:limit).',
-    ],
-    'filters' => [
-        'date_range' => 'Datumsbereich',
     ],
     'categories' => [
         'entity' => [

@@ -6,8 +6,6 @@ namespace Tests\Feature\Http\Controllers\Admin\Operations;
 
 use App\Models\IssuedDocument;
 use App\Models\Product;
-use App\Models\ReceivedDocument;
-use App\Models\Status;
 use App\Models\Subscription;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,19 +51,6 @@ final class RestrictedDeleteOperationTest extends TestCase
                     $product = $productFactory->create();
 
                     return $product->category_id;
-                },
-            ],
-            'status' => [
-                'status',
-                'statuses',
-                static function (): int {
-                    $statusFactory = Status::factory();
-                    $status = $statusFactory->create();
-
-                    $receivedDocumentFactory = ReceivedDocument::factory();
-                    $receivedDocument = $receivedDocumentFactory->create(['status_id' => $status->id]);
-
-                    return $receivedDocument->status_id;
                 },
             ],
             'subscription plan' => [

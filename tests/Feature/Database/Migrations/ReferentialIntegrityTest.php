@@ -12,7 +12,8 @@ use App\Models\IssuedDocumentLine;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ReceivedDocument;
-use App\Models\Status;
+use App\Models\ReceivedDocumentCategory;
+use App\Models\ReceivedDocumentLine;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPlanFeature;
 use App\Models\Tax;
@@ -126,10 +127,10 @@ final class ReferentialIntegrityTest extends TestCase
     }
 
     #[Test]
-    public function a_received_document_keeps_its_business_contact_account_category_payment_method_and_status(): void
+    public function a_received_document_keeps_its_business_contact_account_and_line_categories(): void
     {
         $receivedDocumentFactory = ReceivedDocument::factory();
-        $receivedDocument = $receivedDocumentFactory->create(['status_id' => Status::factory()]);
+        $receivedDocument = $receivedDocumentFactory->create();
         $contactFactory = Contact::factory();
         $contact = $contactFactory->create(['user_id' => $receivedDocument->user_id]);
         $bankAccountFactory = BankAccount::factory();
@@ -139,20 +140,27 @@ final class ReferentialIntegrityTest extends TestCase
             ['contact_id' => $contact->id, 'bank_account_id' => $account->id],
         );
         $receivedDocument->save();
+        $categoryFactory = ReceivedDocumentCategory::factory();
+        $category = $categoryFactory->create(['user_id' => $receivedDocument->user_id]);
+        $line = ReceivedDocumentLine::create(
+            [
+                'document_id' => $receivedDocument->id,
+                'description' => 'Office supplies',
+                'category_id' => $category->id,
+                'amount' => $receivedDocument->total,
+            ],
+        );
 
         $this->assertDeleteRefused(
             Business::findOrFail($receivedDocument->business_id),
         );
         $this->assertDeleteRefused($contact);
         $this->assertDeleteRefused($account);
-        $this->assertDeleteRefused($receivedDocument->category);
-        $this->assertDeleteRefused($receivedDocument->paymentMethod);
-        $this->assertDeleteRefused(
-            Status::findOrFail($receivedDocument->status_id),
-        );
+        $this->assertDeleteRefused($category);
 
         $receivedDocument->delete();
         $this->assertDatabaseMissing('received_documents', ['id' => $receivedDocument->id]);
+        $this->assertModelMissing($line);
     }
 
     #[Test]

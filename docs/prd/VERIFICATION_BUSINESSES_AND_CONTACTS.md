@@ -30,20 +30,20 @@ These are the principal regression locations for PRD A01–A29. A row identifies
 | A02 optional profile fields and clearing | `Application/Party/ContactUseCasesTest`, `Livewire/Party/ContactFormTest` |
 | A03 registration country | `tests/Unit/Domain/Party/ValueObjects/RegistrationNumberTest.php`, `Livewire/Party/ContactFormTest` |
 | A04 Czech constraint and foreign warnings | `Database/Migrations/BusinessAndContactConstraintTest`, `Application/Party/ContactUseCasesTest` |
-| A05 contacts without document roles | `Livewire/Party/DocumentPartyPickerTest`, `Http/Controllers/Admin/DocumentPartyCrudControllerTest` |
+| A05 contacts without document roles | `Livewire/Party/DocumentPartyPickerTest` |
 | A06 one-off document data | `Http/Controllers/Admin/ReceivedDocumentCrudControllerTest`, `Domain/Invoice/Services/InvoicePdfServiceFeatureTest`, `Infrastructure/Persistence/Eloquent/Analytics/Repositories/CustomerRevenueTest` |
 | A07 explicit saving, permissions and atomicity | `Application/Invoice/Services/InvoicePartiesAssemblerTest`, `Http/Controllers/Frontend/InvoiceControllerFeatureTest`, `Application/Invoice/Services/Specialized/InvoiceCrudApplicationServiceTest` |
-| A08 stored copies and explicit reload | `Application/Invoice/Services/InvoicePartiesAssemblerTest`, `Livewire/Party/DocumentPartyPickerTest`, `Http/Controllers/Admin/AdminDocumentSnapshotsTest` |
+| A08 stored copies and explicit reload | `Application/Invoice/Services/InvoicePartiesAssemblerTest`, `Livewire/Party/DocumentPartyPickerTest` |
 | A09 address ownership | `Database/Migrations/BusinessAndContactConstraintTest`, `Application/Party/ContactUseCasesTest` |
 | A10 account defaults and owner constraints | `Database/Migrations/BusinessAndContactConstraintTest`, `Application/Party/BankAccountUseCasesTest`, `Domain/Party/Services/BankAccountDefaultSerializationTest` |
 | A11 account validation and archive | `tests/Unit/Domain/Payment/ValueObjects/BankAccountTest.php` (including checksum-valid malformed local and foreign IBANs), `Livewire/Party/BankAccountsTest`, `Application/Party/BankAccountUseCasesTest` |
 | A12 issued-document roles and print | `Domain/Invoice/Services/InvoicePrintDataBuilderTest`, `Domain/Invoice/Services/InvoicePdfSnapshotTest`, `Domain/Invoice/Services/InvoicePdfServiceFeatureTest` |
-| A13 expense roles, optional own-business address and external account | `Http/Controllers/Admin/ReceivedDocumentCrudControllerTest`, `Http/Controllers/Admin/DocumentSupplierLogoTest` |
-| A14 archive, selections and history | `Application/Party/ContactUseCasesTest`, `Livewire/Party/PartyListTest`, `Http/Controllers/Admin/AdminDocumentSnapshotsTest`, `Infrastructure/Persistence/Eloquent/Analytics/Repositories/CustomerRevenueTest` |
+| A13 expense roles, optional own-business address and external account | `Application/ReceivedDocument/ReceivedDocumentUseCasesTest`, `Http/Controllers/Admin/ReceivedDocumentCrudControllerTest` |
+| A14 archive, selections and history | `Application/Party/ContactUseCasesTest`, `Livewire/Party/PartyListTest`, `Infrastructure/Persistence/Eloquent/Analytics/Repositories/CustomerRevenueTest` |
 | A15 default and last business | `Http/Controllers/Admin/BusinessCrudControllerTest`, `Application/Party/BusinessUseCasesTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
 | A16 capacity, restoration and serialization | `Application/Party/ContactUseCasesTest`, `Domain/Party/Services/CapacityLimitTest`, `Http/Controllers/Api/PartyCapacityTest` |
 | A17 downgrade without erasure | `Application/Party/BusinessUseCasesTest`, `Application/Party/ContactUseCasesTest` |
-| A18 ownership across boundaries and invoice filters | `Http/Controllers/Admin/BankAccountCrudControllerTest`, `Http/Controllers/Frontend/PartyPagesTest`, `Http/Controllers/Frontend/InvoiceContactControllerTest`, `Http/Controllers/Admin/DocumentPartyCrudControllerTest`, `Http/Controllers/Api/PartyCapacityTest`, `Livewire/Invoice/InvoiceListFeatureTest`, `Application/Invoice/Services/InvoiceListApplicationServiceTest` |
+| A18 ownership across boundaries and invoice filters | `Http/Controllers/Admin/BankAccountCrudControllerTest`, `Http/Controllers/Frontend/PartyPagesTest`, `Http/Controllers/Frontend/InvoiceContactControllerTest`, `Http/Controllers/Api/PartyCapacityTest`, `Livewire/Invoice/InvoiceListFeatureTest`, `Application/Invoice/Services/InvoiceListApplicationServiceTest` |
 | A19 admin and frontend invariants | `Http/Controllers/Admin/BusinessCrudControllerTest`, `Http/Controllers/Admin/ContactCrudControllerTest`, `Http/Controllers/Admin/InvoiceCrudControllerTest`, `Http/Controllers/Admin/ReceivedDocumentCrudControllerTest` |
 | A20 atomic registration and independent identity | `Application/User/Commands/RegisterTest`, `Livewire/User/RegistrationFormTest` |
 | A21 business prefill and explicit customer | `Livewire/Party/DocumentPartyPickerTest`, `Http/Controllers/Frontend/InvoiceCreateControllerFeatureTest` |
@@ -51,9 +51,9 @@ These are the principal regression locations for PRD A01–A29. A row identifies
 | A23 locales and PDF content | `Architecture/TranslationKeysExistTest`, `Domain/Invoice/Services/InvoicePdfSnapshotTest`, `Infrastructure/Notifications/InvoiceReminderRenderingTest` |
 | A24 document correction and explicit address-book save | `Application/Invoice/Services/InvoiceContactApplicationServiceTest`, `Http/Controllers/Admin/InvoiceCrudControllerTest`, `Http/Controllers/Frontend/InvoiceContactControllerTest` |
 | A25 document-only email and account data | `Http/Controllers/Admin/InvoiceCrudControllerTest`, `Http/Controllers/Admin/ReceivedDocumentCrudControllerTest`; sending an invoice by email remains separate work |
-| A26 archived references during editing | `Http/Controllers/Admin/AdminDocumentSnapshotsTest`, `Livewire/Party/DocumentPartyPickerTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
+| A26 archived references during editing | `Livewire/Party/DocumentPartyPickerTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
 | A27 restoring defaults | `Application/Party/BusinessUseCasesTest` |
-| A28 company change, lines and counterparty identity | `Http/Controllers/Admin/InvoiceCrudControllerTest`, `Http/Controllers/Admin/AdminDocumentSnapshotsTest`, `Http/Controllers/Frontend/InvoiceItemsFeatureTest`, `Http/Controllers/Frontend/InvoiceContactControllerTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
+| A28 company change, lines and counterparty identity | `Http/Controllers/Admin/InvoiceCrudControllerTest`, `Http/Controllers/Frontend/InvoiceItemsFeatureTest`, `Http/Controllers/Frontend/InvoiceContactControllerTest`, `Application/Invoice/Services/InvoicePartiesAssemblerTest` |
 | A29 same identity across entity kinds | `Application/Party/BusinessUseCasesTest`, `Database/Migrations/BusinessAndContactConstraintTest` |
 
 ## Source review against A01–A29

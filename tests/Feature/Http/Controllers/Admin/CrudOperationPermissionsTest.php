@@ -17,10 +17,7 @@ use App\Models\PaymentMethod;
 use App\Models\Permission as PermissionModel;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\ReceivedDocument;
 use App\Models\RoleLimit;
-use App\Models\Status;
-use App\Models\StatusCategory;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPlanFeature;
@@ -65,8 +62,6 @@ final class CrudOperationPermissionsTest extends TestCase
             'product category' => ['product-category', Permission::PRODUCT_CATEGORY_VIEW],
             'role' => ['role', Permission::ROLE_VIEW],
             'role limit' => ['role-limit', Permission::ROLE_LIMIT_VIEW],
-            'status' => ['status', Permission::STATUS_VIEW],
-            'status category' => ['status-category', Permission::STATUS_VIEW],
             'subscription' => ['subscription', Permission::SUBSCRIPTION_VIEW],
             'subscription plan' => ['subscription-plan', Permission::SUBSCRIPTION_PLAN_VIEW],
             'subscription plan feature' => ['subscription-plan-feature', Permission::SUBSCRIPTION_PLAN_FEATURE_VIEW],
@@ -92,11 +87,6 @@ final class CrudOperationPermissionsTest extends TestCase
                 'cron-task',
                 Permission::CRON_TASK_VIEW,
                 CronTask::class,
-            ],
-            'received document' => [
-                'received-document',
-                Permission::RECEIVED_DOCUMENT_VIEW,
-                ReceivedDocument::class,
             ],
             'page' => [
                 'page',
@@ -132,16 +122,6 @@ final class CrudOperationPermissionsTest extends TestCase
                 'role-limit',
                 Permission::ROLE_LIMIT_VIEW,
                 RoleLimit::class,
-            ],
-            'status' => [
-                'status',
-                Permission::STATUS_VIEW,
-                Status::class,
-            ],
-            'status category' => [
-                'status-category',
-                Permission::STATUS_VIEW,
-                StatusCategory::class,
             ],
             'subscription' => [
                 'subscription',

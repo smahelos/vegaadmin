@@ -15,6 +15,7 @@ use App\Domain\Analytics\DTO\StatisticsFilter;
 use App\Domain\Analytics\Enums\StatisticsPeriod;
 use App\Domain\Invoice\Enums\DocumentType;
 use App\Domain\Party\ValueObjects\ContactId;
+use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\User\ValueObjects\UserId;
 use App\Models\Contact;
@@ -473,28 +474,36 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     public function expenses_sum_the_users_expenses_in_the_range_by_month(): void
     {
         $receivedDocumentFactory = ReceivedDocument::factory();
+        foreach (
+            [
+                ['2026-01-03', 120],
+                ['2026-01-28', 80],
+                ['2026-03-01', 50],
+            ] as [$date, $total]
+        ) {
+            $receivedDocumentFactory->create(
+                [
+                    'user_id' => $this->owner->value,
+                    'expense_date' => $date,
+                    'total' => $total,
+                ],
+            );
+        }
+        // A tax document belongs to the month of its DUZP
         $receivedDocumentFactory->create(
             [
                 'user_id' => $this->owner->value,
-                'date' => '2026-01-03',
-                'amount' => 120,
+                'type' => ReceivedDocumentType::RECEIVED_INVOICE->value,
+                'number' => 'FV-' . uniqid(),
+                'issue_date' => '2026-01-20',
+                'tax_point_date' => '2026-01-20',
+                'expense_date' => null,
+                'is_customer_vat_payer' => false,
+                'is_supplier_vat_payer' => false,
+                'total' => 30,
             ],
         );
-        $receivedDocumentFactory->create(
-            [
-                'user_id' => $this->owner->value,
-                'date' => '2026-01-28',
-                'amount' => 80,
-            ],
-        );
-        $receivedDocumentFactory->create(
-            [
-                'user_id' => $this->owner->value,
-                'date' => '2026-03-01',
-                'amount' => 50,
-            ],
-        );
-        $receivedDocumentFactory->create(['date' => '2026-01-10', 'amount' => 999]);
+        $receivedDocumentFactory->create(['expense_date' => '2026-01-10', 'total' => 999]);
 
         $rows = $this->statistics(
             new GetRevenueExpenses(
@@ -511,7 +520,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
             [
                 [
                     'month' => '2026-01',
-                    'amount' => 200.0,
+                    'amount' => 230.0,
                     'type' => 'expense',
                 ],
             ],

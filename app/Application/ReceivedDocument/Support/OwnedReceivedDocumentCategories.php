@@ -28,20 +28,14 @@ final class OwnedReceivedDocumentCategories
     }
 
     /**
-     * A document keeps a category archived after it was stored, but does not newly select one.
+     * A new line does not select an archived category.
      *
      * @throws ReceivedDocumentCategoryNotFoundException
      * @throws ReceivedDocumentCategoryArchivedException
      */
-    public function assertSelectable(
-        ReadScope $scope,
-        ReceivedDocumentCategoryId $selected,
-        ?ReceivedDocumentCategoryId $stored,
-    ): void {
+    public function assertSelectable(ReadScope $scope, ReceivedDocumentCategoryId $selected): void
+    {
         $category = $this->get($scope, $selected);
-        if ($stored !== null && $stored->equals($selected)) {
-            return;
-        }
         if ($category->isArchived()) {
             throw new ReceivedDocumentCategoryArchivedException($selected);
         }

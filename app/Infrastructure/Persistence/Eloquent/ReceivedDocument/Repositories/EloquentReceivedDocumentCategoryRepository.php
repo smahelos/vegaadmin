@@ -14,8 +14,8 @@ use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Infrastructure\Persistence\Eloquent\ReceivedDocument\Mappers\EloquentReceivedDocumentCategoryMapper;
-use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
+use App\Models\ReceivedDocumentLine;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -72,42 +72,16 @@ final class EloquentReceivedDocumentCategoryRepository implements ReceivedDocume
         );
     }
 
-    public function listSelectable(
-        ReadScope $scope,
-        ?string $term,
-        ?ReceivedDocumentCategoryId $kept,
-    ): array {
-        $query = $this->owned($scope->owner->value);
-        $query->where(
-            function (Builder $selectable) use ($kept): void {
-                $selectable->whereNull('archived_at');
-                if ($kept !== null) {
-                    $selectable->orWhere('id', $kept->value);
-                }
-            },
-        );
-        if ($term !== null && $term !== '') {
-            $query->where(
-                'name',
-                'like',
-                '%' . $term . '%',
-            );
-        }
-        $query->orderBy('name');
-        $query->orderBy('id');
-        $categories = [];
-        foreach ($query->get() as $category) {
-            $categories[] = EloquentReceivedDocumentCategoryMapper::toDTO($category);
-        }
-
-        return $categories;
-    }
-
     public function isUsed(ReceivedDocumentCategoryId $id, ReadScope $scope): bool
     {
-        $query = ReceivedDocument::query();
-        $query->where('user_id', $scope->owner->value);
+        $query = ReceivedDocumentLine::query();
         $query->where('category_id', $id->value);
+        $query->whereHas(
+            'document',
+            function (Builder $document) use ($scope): void {
+                $document->where('user_id', $scope->owner->value);
+            },
+        );
 
         return $query->exists();
     }

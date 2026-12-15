@@ -4,37 +4,37 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ReceivedDocument extends Model
 {
     use CrudTrait;
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'user_id',
+        'type',
         'business_id',
         'contact_id',
         'bank_account_id',
-        'category_id',
-        'date',
-        'amount',
+        'number',
+        'reference',
+        'issue_date',
+        'tax_point_date',
+        'expense_date',
+        'received_date',
+        'due_date',
+        'is_customer_vat_payer',
+        'is_supplier_vat_payer',
+        'total',
         'currency',
-        'payment_method_id',
-        'reference_number',
-        'description',
+        'note',
         'attachments',
-        'tax_amount',
-        'tax_included',
-        'status_id',
         'supplier_logo',
         'supplier_name',
         'supplier_company_number',
@@ -64,18 +64,21 @@ class ReceivedDocument extends Model
         'account_bank_name',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'date' => 'date',
-        'amount' => 'decimal:2',
-        'tax_amount' => 'decimal:2',
-        'tax_included' => 'boolean',
-        'attachments' => 'array',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'type' => ReceivedDocumentType::class,
+            'issue_date' => 'immutable_date',
+            'tax_point_date' => 'immutable_date',
+            'expense_date' => 'immutable_date',
+            'received_date' => 'immutable_date',
+            'due_date' => 'immutable_date',
+            'is_customer_vat_payer' => 'boolean',
+            'is_supplier_vat_payer' => 'boolean',
+            'total' => 'decimal:2',
+            'attachments' => 'array',
+        ];
+    }
 
     /**
      * The business whose purchase this document records.
@@ -114,32 +117,18 @@ class ReceivedDocument extends Model
     }
 
     /**
-     * Get the status of this received document.
-     *
-     * @return BelongsTo<Status, $this>
+     * @return HasMany<ReceivedDocumentLine, $this>
      */
-    public function status(): BelongsTo
+    public function lines(): HasMany
     {
-        return $this->belongsTo(Status::class);
+        return $this->hasMany(ReceivedDocumentLine::class, 'document_id');
     }
 
     /**
-     * Get the category of this received document.
-     *
-     * @return BelongsTo<ReceivedDocumentCategory, $this>
+     * @return HasMany<ReceivedVatLine, $this>
      */
-    public function category(): BelongsTo
+    public function vatLines(): HasMany
     {
-        return $this->belongsTo(ReceivedDocumentCategory::class, 'category_id');
-    }
-
-    /**
-     * Get the payment method used for this received document.
-     *
-     * @return BelongsTo<PaymentMethod, $this>
-     */
-    public function paymentMethod(): BelongsTo
-    {
-        return $this->belongsTo(PaymentMethod::class, 'payment_method_id');
+        return $this->hasMany(ReceivedVatLine::class, 'document_id');
     }
 }

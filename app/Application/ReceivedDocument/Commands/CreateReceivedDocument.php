@@ -29,6 +29,6 @@ final readonly class CreateReceivedDocument extends OwnedUseCase implements Call
 
     public static function access(): Access
     {
-        return Access::permissionWithOwner(Permission::RECEIVED_DOCUMENT_CREATE);
+        return Access::permission(Permission::RECEIVED_DOCUMENT_CREATE);
     }
 }

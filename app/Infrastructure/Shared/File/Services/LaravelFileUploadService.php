@@ -559,59 +559,6 @@ class LaravelFileUploadService implements FileUploadServiceInterface
         return $this->getFileUrl($path, $disk);
     }
 
-    public function getFileTypeIcon(string $filePath): string
-    {
-        $extension = strtolower(
-            pathinfo($filePath, PATHINFO_EXTENSION),
-        );
-        $iconMap = [
-            'pdf' => 'la-file-pdf',
-            'doc' => 'la-file-word',
-            'docx' => 'la-file-word',
-            'odt' => 'la-file-word',
-            'rtf' => 'la-file-word',
-            'txt' => 'la-file-alt',
-            'md' => 'la-file-alt',
-            'xls' => 'la-file-excel',
-            'xlsx' => 'la-file-excel',
-            'ods' => 'la-file-excel',
-            'csv' => 'la-file-csv',
-            'ppt' => 'la-file-powerpoint',
-            'pptx' => 'la-file-powerpoint',
-            'odp' => 'la-file-powerpoint',
-            'jpg' => 'la-file-image',
-            'jpeg' => 'la-file-image',
-            'png' => 'la-file-image',
-            'gif' => 'la-file-image',
-            'svg' => 'la-file-image',
-            'webp' => 'la-file-image',
-            'bmp' => 'la-file-image',
-            'tiff' => 'la-file-image',
-            'zip' => 'la-file-archive',
-            'rar' => 'la-file-archive',
-            'tar' => 'la-file-archive',
-            'gz' => 'la-file-archive',
-            '7z' => 'la-file-archive',
-            'mp3' => 'la-file-audio',
-            'wav' => 'la-file-audio',
-            'ogg' => 'la-file-audio',
-            'mp4' => 'la-file-video',
-            'avi' => 'la-file-video',
-            'mov' => 'la-file-video',
-            'wmv' => 'la-file-video',
-            'mkv' => 'la-file-video',
-            'html' => 'la-file-code',
-            'css' => 'la-file-code',
-            'js' => 'la-file-code',
-            'php' => 'la-file-code',
-            'py' => 'la-file-code',
-            'json' => 'la-file-code',
-            'xml' => 'la-file-code',
-        ];
-
-        return $iconMap[$extension] ?? 'la-file';
-    }
-
     private function sanitizeFilename(string $filename): string
     {
         $filename = transliterator_transliterate('Any-Latin; Latin-ASCII', $filename);
