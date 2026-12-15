@@ -33,8 +33,10 @@
                         <option value="{{ $invoiceStatus->value }}">{{ __('invoices.statuses.' . $invoiceStatus->value) }}</option>
                     @endforeach
                 </select>
-                <x-icon-button icon="fa-filter-circle-xmark" :label="__('invoices.filters.reset')"
-                    wire:click="resetFilters" tone="red" class="shrink-0" />
+                @if ($search !== '' || $status !== '' || $businessId !== '' || $contactId !== '')
+                    <x-icon-button icon="fa-filter-circle-xmark" :label="__('invoices.filters.reset')"
+                        wire:click="resetFilters" tone="red" class="shrink-0" />
+                @endif
             </div>
         </div>
     </div>
