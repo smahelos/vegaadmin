@@ -23,7 +23,7 @@ interface ReceivedDocumentCategoryReadRepositoryInterface
     public function findByName(string $name, ReadScope $scope): ?ReceivedDocumentCategoryDTO;
 
     /**
-     * The owner's active or archived categories, by name.
+     * The owner's active or archived categories, by name in the given direction.
      *
      * @return PaginatedResult<ReceivedDocumentCategoryDTO>
      */
@@ -31,6 +31,7 @@ interface ReceivedDocumentCategoryReadRepositoryInterface
         ReadScope $scope,
         bool $archived,
         PageRequest $page,
+        bool $ascending,
     ): PaginatedResult;
 
     /**

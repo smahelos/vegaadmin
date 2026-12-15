@@ -17,6 +17,7 @@ use App\Domain\Shared\Pagination\DTO\PageRequest;
 use App\Domain\Shared\Pagination\DTO\PaginatedResult;
 use App\Livewire\Shared\ActsForUser;
 use App\Livewire\Shared\Paginates;
+use App\Livewire\Shared\Sorts;
 use App\Livewire\Shared\ThrottlesCreation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -31,6 +32,7 @@ final class ReceivedDocumentCategories extends Component
 {
     use ActsForUser;
     use Paginates;
+    use Sorts;
     use ThrottlesCreation;
 
     private const PER_PAGE = 10;
@@ -52,6 +54,13 @@ final class ReceivedDocumentCategories extends Component
     public ?string $errorMessage = null;
 
     public ?string $successMessage = null;
+
+    /** Only the name sorts; the key is kept so the shared sort header and URL work as in the other lists. */
+    #[Url(as: 'sort')]
+    public string $orderBy = 'name';
+
+    #[Url(as: 'direction')]
+    public bool $orderAsc = true;
 
     public function mount(): void
     {
@@ -234,6 +243,7 @@ final class ReceivedDocumentCategories extends Component
                 $this->userId(),
                 $this->archived,
                 new PageRequest($this->getPage(), self::PER_PAGE),
+                $this->orderAsc,
             ),
         );
     }
@@ -260,5 +270,16 @@ final class ReceivedDocumentCategories extends Component
         }
 
         return __('received_documents.categories.validation.name_taken');
+    }
+
+    /** @return array<string, string> */
+    protected function sortableColumns(): array
+    {
+        return ['name' => 'name'];
+    }
+
+    protected function defaultSort(): string
+    {
+        return 'name';
     }
 }

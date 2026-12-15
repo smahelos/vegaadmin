@@ -282,6 +282,7 @@ final class ReceivedDocumentCategoryUseCasesTest extends TestCase
                 $this->idOf($user),
                 $archived,
                 new PageRequest(1, 50),
+                true,
             ),
         );
 

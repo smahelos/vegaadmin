@@ -20,6 +20,7 @@ final readonly class ListReceivedDocumentCategories extends OwnedUseCase impleme
         UserId $owner,
         public bool $archived,
         public PageRequest $page,
+        public bool $ascending,
     ) {
         parent::__construct($owner);
     }
