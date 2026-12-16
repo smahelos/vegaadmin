@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Livewire\Party;
 
-use App\Application\Invoice\Queries\FindDefaultDocumentBankAccount;
-use App\Application\Invoice\Queries\FindDefaultDocumentBusiness;
-use App\Application\Invoice\Queries\FindDocumentContactDuplicates;
-use App\Application\Invoice\Queries\GetDocumentBusiness;
-use App\Application\Invoice\Queries\GetDocumentContact;
 use App\Application\Invoice\Queries\GetInvoiceParties;
-use App\Application\Invoice\Queries\ListActiveDocumentBusinesses;
-use App\Application\Invoice\Queries\ListDocumentBankAccounts;
-use App\Application\Invoice\Queries\ListDocumentContacts;
+use App\Application\Party\Queries\FindDefaultDocumentBankAccount;
+use App\Application\Party\Queries\FindDefaultDocumentBusiness;
+use App\Application\Party\Queries\FindDocumentContactDuplicates;
+use App\Application\Party\Queries\GetDocumentBusiness;
+use App\Application\Party\Queries\GetDocumentContact;
+use App\Application\Party\Queries\ListActiveDocumentBusinesses;
+use App\Application\Party\Queries\ListDocumentBankAccounts;
+use App\Application\Party\Queries\ListDocumentContacts;
 use App\Application\Party\Services\CompanyRegistryApplicationService;
 use App\Domain\Invoice\ValueObjects\InvoiceId;
 use App\Domain\Party\DTO\BankAccountDTO;

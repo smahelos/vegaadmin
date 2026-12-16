@@ -9,17 +9,34 @@ return [
         'index' => 'Výdavky',
         'empty' => 'Zatiaľ nemáte žiadne výdavky.',
         'delete' => 'Zmazať výdavok',
+        'create' => 'Nový výdavok',
+        'edit' => 'Upraviť výdavok',
     ],
     'filters' => [
         'all_types' => 'Všetky typy',
-        'reset' => 'Zrušiť filter',
     ],
     'sections' => [
         'document' => 'Doklad',
     ],
+    'hints' => [
+        'tax_point_date' => 'Nevyplnený dátum dodania sa doplní dátumom vyhotovenia.',
+        'receipt_total' => 'Pri účtenke zadajte celkovú sumu každej sadzby, základ a DPH sa dopočítajú. Ak účtenka uvádza základ a DPH, prepíšte ich podľa nej.',
+        'lines' => 'Kým má výdavok jeden riadok, preberá ten sumu celého dokladu. Pre viac kategórií výdavok rozdeľte na viac riadkov; pri doklade s DPH súčet základov riadkov každej sadzby zodpovedá rekapitulácii.',
+        'attachments' => 'PDF, JPG alebo PNG, každý súbor do 10 MB.',
+    ],
+    'placeholders' => [
+        'category' => 'Vyberte kategóriu',
+    ],
     'actions' => [
         'back_to_list' => 'Späť na zoznam výdavkov',
         'download_attachment' => 'Príloha :number',
+        'create' => 'Nový výdavok',
+        'add_line' => 'Pridať riadok',
+        'remove_line' => 'Odobrať riadok',
+        'add_vat_line' => 'Pridať sadzbu',
+        'remove_vat_line' => 'Odobrať sadzbu',
+        'remove_attachment' => 'Odobrať',
+        'upload_attachments' => 'Nahrať prílohy',
     ],
     'types' => [
         'received_invoice' => 'Prijatá faktúra',
@@ -63,6 +80,7 @@ return [
             'rate' => 'Sadzba DPH',
             'base' => 'Základ',
             'vat' => 'DPH',
+            'total' => 'Spolu s DPH',
         ],
     ],
     'messages' => [
@@ -70,6 +88,14 @@ return [
         'deleted' => 'Výdavok bol zmazaný.',
         'confirm_delete' => 'Výdavok bude zmazaný aj s prílohami a nebude ho možné obnoviť. Platiteľ DPH musí daňové doklady o prijatých plneniach uchovávať 10 rokov od konca zdaňovacieho obdobia, v ktorom bolo plnenie uskutočnené (§ 35 českého zákona o DPH).',
         'no_attachments' => 'Výdavok nemá žiadne prílohy.',
+        'created' => 'Výdavok bol uložený.',
+        'updated' => 'Výdavok bol upravený.',
+    ],
+    'validation' => [
+        'lines_do_not_match_total' => 'Súčet súm riadkov nezodpovedá celkovej sume dokladu.',
+        'lines_do_not_match_vat_summary' => 'Súčet základov riadkov každej sadzby musí zodpovedať základu sadzby v rekapitulácii DPH a každý riadok musí mať sadzbu z rekapitulácie.',
+        'receipt_above_limit' => 'Účtenka (zjednodušený daňový doklad) môže znieť najviac na 10 000 CZK. Vyšší výdavok zadajte ako prijatú faktúru.',
+        'duplicate' => 'Doklad s týmto číslom od rovnakého dodávateľa už máte.',
     ],
     'categories' => [
         'entity' => [

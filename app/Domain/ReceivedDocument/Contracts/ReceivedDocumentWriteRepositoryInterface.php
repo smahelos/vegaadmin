@@ -28,5 +28,20 @@ interface ReceivedDocumentWriteRepositoryInterface
         array $attachments,
     ): ReceivedDocumentDTO;
 
+    /**
+     * Rewrites the document with its lines and VAT summary.
+     *
+     * @param  list<string>  $attachments
+     *
+     * @throws ReceivedDocumentDuplicateException
+     */
+    public function update(
+        ReceivedDocumentId $id,
+        WriteScope $scope,
+        ReceivedDocumentWriteData $data,
+        DocumentParties $parties,
+        array $attachments,
+    ): ReceivedDocumentDTO;
+
     public function delete(ReceivedDocumentId $id, WriteScope $scope): void;
 }

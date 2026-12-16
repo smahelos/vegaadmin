@@ -110,26 +110,47 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         try {
             $receivedDocument = ReceivedDocument::create($attributes);
         } catch (UniqueConstraintViolationException $e) {
-            $document = $data->document;
-            $number = $document instanceof OtherExpense ? '' : $document->document->number;
-
-            throw new ReceivedDocumentDuplicateException($number, $e);
+            throw self::duplicate($data, $e);
         }
+
+        return self::withLines($receivedDocument, $data);
+    }
+
+    /**
+     * @param  list<string>  $attachments
+     *
+     * @throws ReceivedDocumentDuplicateException
+     */
+    public function update(
+        ReceivedDocumentId $id,
+        WriteScope $scope,
+        ReceivedDocumentWriteData $data,
+        DocumentParties $parties,
+        array $attachments,
+    ): ReceivedDocumentDTO {
+        $query = ReceivedDocument::query();
+        $query->whereKey($id->value);
+        $query->where('user_id', $scope->owner->value);
+        $receivedDocument = $query->firstOrFail();
+        $attributes = EloquentReceivedDocumentMapper::toAttributes(
+            $scope->owner,
+            $data,
+            $parties,
+            $attachments,
+        );
+        try {
+            $receivedDocument->update($attributes);
+        } catch (UniqueConstraintViolationException $e) {
+            throw self::duplicate($data, $e);
+        }
+
+        // Nothing refers to a line or a VAT line, so they are written anew
         $lines = $receivedDocument->lines();
-        foreach ($data->lines() as $line) {
-            $lines->create(
-                EloquentReceivedDocumentMapper::toLineAttributes($line),
-            );
-        }
+        $lines->delete();
         $vatLines = $receivedDocument->vatLines();
-        foreach ($data->vatLines() as $vatLine) {
-            $vatLines->create(
-                EloquentReceivedDocumentMapper::toVatLineAttributes($vatLine),
-            );
-        }
-        $receivedDocument->load(self::relations());
+        $vatLines->delete();
 
-        return EloquentReceivedDocumentMapper::toDTO($receivedDocument);
+        return self::withLines($receivedDocument, $data);
     }
 
     public function delete(ReceivedDocumentId $id, WriteScope $scope): void
@@ -138,6 +159,37 @@ final class EloquentReceivedDocumentRepository implements ReceivedDocumentReadRe
         $query->whereKey($id->value);
         $query->where('user_id', $scope->owner->value);
         $query->delete();
+    }
+
+    private static function duplicate(
+        ReceivedDocumentWriteData $data,
+        UniqueConstraintViolationException $e,
+    ): ReceivedDocumentDuplicateException {
+        $document = $data->document;
+        $number = $document instanceof OtherExpense ? '' : $document->document->number;
+
+        return new ReceivedDocumentDuplicateException($number, $e);
+    }
+
+    private static function withLines(ReceivedDocument $receivedDocument, ReceivedDocumentWriteData $data): ReceivedDocumentDTO
+    {
+        $lines = $receivedDocument->lines();
+        foreach ($data->lines() as $line) {
+            $lines->create(
+                EloquentReceivedDocumentMapper::toLineAttributes($line),
+            );
+        }
+
+        $vatLines = $receivedDocument->vatLines();
+        foreach ($data->vatLines() as $vatLine) {
+            $vatLines->create(
+                EloquentReceivedDocumentMapper::toVatLineAttributes($vatLine),
+            );
+        }
+
+        $receivedDocument->load(self::relations());
+
+        return EloquentReceivedDocumentMapper::toDTO($receivedDocument);
     }
 
     /**

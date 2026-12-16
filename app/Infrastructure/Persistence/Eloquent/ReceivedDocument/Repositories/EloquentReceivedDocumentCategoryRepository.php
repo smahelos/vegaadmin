@@ -86,6 +86,16 @@ final class EloquentReceivedDocumentCategoryRepository implements ReceivedDocume
         return $names->all();
     }
 
+    public function activeNames(ReadScope $scope): array
+    {
+        $query = $this->owned($scope->owner->value);
+        $query->whereNull('archived_at');
+        $query->orderBy('name');
+        $names = $query->pluck('name', 'id');
+
+        return $names->all();
+    }
+
     public function isUsed(ReceivedDocumentCategoryId $id, ReadScope $scope): bool
     {
         $query = ReceivedDocumentLine::query();

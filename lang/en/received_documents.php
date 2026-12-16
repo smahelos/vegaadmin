@@ -9,17 +9,34 @@ return [
         'index' => 'Expenses',
         'empty' => 'You have no expenses yet.',
         'delete' => 'Delete expense',
+        'create' => 'New expense',
+        'edit' => 'Edit expense',
     ],
     'filters' => [
         'all_types' => 'All types',
-        'reset' => 'Reset filter',
     ],
     'sections' => [
         'document' => 'Document',
     ],
+    'hints' => [
+        'tax_point_date' => 'An empty tax point date is filled with the issue date.',
+        'receipt_total' => 'For a receipt, enter the total of each rate; the base and VAT are calculated. If the receipt states its base and VAT, overwrite them to match.',
+        'lines' => 'While the expense has one line, the line takes the amount of the whole document. For several categories, split it into more lines; on a document with VAT, the line bases of each rate add up to the VAT summary.',
+        'attachments' => 'PDF, JPG or PNG, up to 10 MB each.',
+    ],
+    'placeholders' => [
+        'category' => 'Select a category',
+    ],
     'actions' => [
         'back_to_list' => 'Back to the expense list',
         'download_attachment' => 'Attachment :number',
+        'create' => 'New expense',
+        'add_line' => 'Add line',
+        'remove_line' => 'Remove line',
+        'add_vat_line' => 'Add rate',
+        'remove_vat_line' => 'Remove rate',
+        'remove_attachment' => 'Remove',
+        'upload_attachments' => 'Upload attachments',
     ],
     'types' => [
         'received_invoice' => 'Received invoice',
@@ -63,6 +80,7 @@ return [
             'rate' => 'VAT rate',
             'base' => 'Base',
             'vat' => 'VAT',
+            'total' => 'Total incl. VAT',
         ],
     ],
     'messages' => [
@@ -70,6 +88,14 @@ return [
         'deleted' => 'The expense has been deleted.',
         'confirm_delete' => 'The expense will be deleted together with its attachments and cannot be restored. A VAT payer must keep tax documents of received supplies for 10 years from the end of the tax period in which the supply took place (section 35 of the Czech VAT Act).',
         'no_attachments' => 'The expense has no attachments.',
+        'created' => 'The expense has been saved.',
+        'updated' => 'The expense has been updated.',
+    ],
+    'validation' => [
+        'lines_do_not_match_total' => 'The line amounts do not add up to the document total.',
+        'lines_do_not_match_vat_summary' => 'The line bases of each rate must add up to the base of that rate in the VAT summary, and every line must have a rate of the summary.',
+        'receipt_above_limit' => 'A receipt (simplified tax document) may be for at most CZK 10,000. Enter a higher expense as a received invoice.',
+        'duplicate' => 'You already have a document with this number from the same supplier.',
     ],
     'categories' => [
         'entity' => [

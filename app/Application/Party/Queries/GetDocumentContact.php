@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;
 use App\Application\Shared\UseCase\OwnedUseCase;
-use App\Domain\Party\DTO\BankAccountDTO;
-use App\Domain\Party\ValueObjects\AccountOwner;
+use App\Domain\Party\DTO\ContactDTO;
+use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 
 /**
- * The bank accounts of the owner's business or contact, archived included; empty for a party outside the scope.
+ * The contact a document refers to, archived included: a stored document keeps an archived contact.
  *
- * @implements QueryInterface<list<BankAccountDTO>>
+ * @implements QueryInterface<ContactDTO>
  */
-final readonly class ListDocumentBankAccounts extends OwnedUseCase implements QueryInterface
+final readonly class GetDocumentContact extends OwnedUseCase implements QueryInterface
 {
     public function __construct(
         UserId $owner,
-        public AccountOwner $accountOwner,
+        public ContactId $id,
     ) {
         parent::__construct($owner);
     }

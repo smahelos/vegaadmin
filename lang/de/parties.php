@@ -17,6 +17,9 @@ return [
         'postal_code' => 'PLZ',
         'country' => 'Land',
         'owner' => 'Eigentümer',
+        'business' => 'Mein Unternehmen',
+        'contact' => 'Kontakt',
+        'save_to_contacts' => 'In Kontakte speichern',
     ],
     'hints' => [
         'logo' => 'PNG, JPG oder WebP bis 2 MB. Jeder Beleg behält eine eigene Kopie.',
@@ -25,7 +28,7 @@ return [
         'document_business_account' => 'Das Konto gehört zum ausgewählten eigenen Unternehmen (Lieferanten). Ein Kontowechsel kopiert die aktuellen Daten in die Rechnung; andernfalls bleibt die gespeicherte Kopie erhalten.',
         'document_contact_account' => 'Das Konto gehört zum ausgewählten Kontakt (Lieferanten). Ohne Kontoauswahl können Sie unten ein optionales einmaliges Konto nur für diese Ausgabe eingeben.',
         'document_business_snapshot' => 'Daten des ausgewählten eigenen Unternehmens auf diesem Beleg. Ein Unternehmenswechsel lädt die aktuellen Daten; bei demselben Unternehmen bleibt die gespeicherte Kopie erhalten.',
-        'document_contact_loaded' => 'Aktuelle Daten des ausgewählten Kontakts. Sie werden beim Speichern in den Beleg kopiert.',
+        'document_contact_loaded' => 'Daten des ausgewählten Kontakts. Sie werden so in den Beleg übernommen, wie sie hier angezeigt werden; Änderungen gelten nur für diesen Beleg, der Kontakt bleibt unverändert.',
         'document_contact_correction' => 'Gespeicherte Kontaktdaten. Sie können diese nur auf diesem Beleg korrigieren; der Kontakt bleibt unverändert.',
         'document_contact_manual' => 'Einmalige Daten nur für diesen Beleg. Es wird kein Kontakt erstellt.',
         'document_selected_account' => 'Ausgewähltes Lieferantenkonto des Kontakts. Angezeigt werden die Daten dieser Ausgabe; das Konto kann hier nicht bearbeitet werden.',
@@ -37,6 +40,10 @@ return [
     ],
     'placeholders' => [
         'search' => 'Nach Name, Kurzbezeichnung, Registernummer, E-Mail oder Ort suchen',
+        'search_contact' => 'Nach Name, ID-Nummer oder E-Mail suchen...',
+        'select_business' => 'Unternehmen auswählen...',
+        'no_account' => 'Ohne Bankkonto',
+        'one_off_account' => 'Anderes Konto (einmalig)',
     ],
     'actions' => [
         'upload_logo' => 'Logo hochladen',
@@ -47,9 +54,14 @@ return [
         'reset_filters' => 'Suche zurücksetzen',
         'open_duplicate' => 'Vorhandenen Eintrag öffnen',
         'save_anyway' => 'Trotzdem speichern',
+        'clear_contact' => 'Kontakt entfernen',
+        'use_contact' => 'Diesen Kontakt verwenden',
+        'fill_in' => 'Ausfüllen',
     ],
     'messages' => [
         'no_logo' => 'Kein Logo.',
+        'document_party_empty' => 'Noch nicht ausgefüllt.',
+        'document_party_invalid' => 'Die Angaben enthalten Fehler, bitte korrigieren.',
         'document_profile_loading' => 'Kontaktdaten werden geladen…',
         'document_profile_unavailable' => 'Die Kontaktdaten konnten nicht geladen werden. Wählen Sie den Kontakt erneut aus.',
         'incomplete_document_address' => 'Der Kontakt hat keine vollständige Belegadresse. Ergänzen Sie sie in den Kontakten.',
@@ -66,6 +78,8 @@ return [
             'name' => 'derselbe Name',
             'email' => 'dieselbe E-Mail',
         ],
+        'no_contacts_found' => 'Kein Kontakt gefunden.',
+        'contact_exists' => 'Der Kontakt :name mit derselben ID-Nummer existiert bereits.',
     ],
     'validation' => [
         'missing_country' => 'Wählen Sie das Registrierungsland.',

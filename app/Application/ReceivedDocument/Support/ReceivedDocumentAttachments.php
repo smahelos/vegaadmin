@@ -7,8 +7,8 @@ namespace App\Application\ReceivedDocument\Support;
 use App\Application\ReceivedDocument\DTO\ReceivedDocumentAttachmentDTO;
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentAttachmentStorageInterface;
 use App\Domain\ReceivedDocument\DTO\ReceivedDocumentDTO;
-use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentNotFoundException;
+use App\Domain\Shared\File\DTO\IncomingFile;
 use App\Domain\User\ValueObjects\UserId;
 
 final class ReceivedDocumentAttachments
@@ -16,46 +16,27 @@ final class ReceivedDocumentAttachments
     public function __construct(private readonly ReceivedDocumentAttachmentStorageInterface $storage) {}
 
     /**
-     * The callback commits the received document before the removed files are deleted. On failure only the new uploads are removed.
+     * Stores the uploads in the owner's directory; when one fails, the ones stored before it are removed.
      *
-     * @template T
-     *
-     * @param  list<string>  $stored
-     * @param  callable(callable(): list<string>): T  $save
-     * @return T
+     * @param  list<IncomingFile>  $uploads
+     * @return list<string>
      */
-    public function saveWithAttachments(
-        UserId $owner,
-        array $stored,
-        ReceivedDocumentWriteData $data,
-        callable $save,
-    ): mixed {
-        $removed = array_values(
-            array_intersect($stored, $data->removedAttachments),
-        );
-        $attachments = array_values(
-            array_diff($stored, $removed),
-        );
-        $uploaded = [];
-        $saved = false;
+    public function store(UserId $owner, array $uploads): array
+    {
+        $stored = [];
+        $done = false;
         try {
-            $result = $save(
-                function () use ($owner, $data, $attachments, &$uploaded): array {
-                    foreach ($data->uploads as $upload) {
-                        $uploaded[] = $this->storage->store($owner, $upload);
-                    }
-
-                    return [...$attachments, ...$uploaded];
-                },
-            );
-            $saved = true;
+            foreach ($uploads as $upload) {
+                $stored[] = $this->storage->store($owner, $upload);
+            }
+            $done = true;
         } finally {
-            foreach ($saved ? $removed : $uploaded as $path) {
-                $this->storage->delete($path);
+            if (!$done) {
+                $this->delete($stored);
             }
         }
 
-        return $result;
+        return $stored;
     }
 
     /** @param list<string> $stored */

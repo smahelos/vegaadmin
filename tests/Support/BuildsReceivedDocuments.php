@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Application\Party\Queries\GetDocumentContact;
 use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Domain\Party\DTO\DocumentAccountDTO;
 use App\Domain\Party\DTO\DocumentPartyDTO;
@@ -22,6 +23,7 @@ use App\Domain\Shared\File\DTO\IncomingFile;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Tax\ValueObjects\VatLine;
+use App\Domain\User\ValueObjects\UserId;
 use App\Models\Business;
 use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
@@ -47,18 +49,29 @@ trait BuildsReceivedDocuments
         array $uploads = [],
         ?IncomingFile $supplierLogo = null,
     ): ReceivedDocumentWriteData {
+        $supplier = new DocumentPartyDTO(
+            'One-off supplier',
+            null,
+            null,
+            $this->brnoAddress(),
+            null,
+            null,
+        );
+        if ($contactId !== null) {
+            // The form stores the contact as it loads it
+            $owner = UserId::fromInt($business->user_id);
+            $contact = $this->runAs(
+                $owner,
+                new GetDocumentContact($owner, $contactId),
+            );
+            $supplier = DocumentPartyDTO::fromProfile($contact->profile);
+        }
+
         return new ReceivedDocumentWriteData(
             BusinessId::fromInt($business->id),
             $contactId,
             $bankAccountId,
-            new DocumentPartyDTO(
-                'One-off supplier',
-                null,
-                null,
-                $this->brnoAddress(),
-                null,
-                null,
-            ),
+            $supplier,
             $account,
             $document,
             'REF-' . uniqid(),
@@ -137,7 +150,7 @@ trait BuildsReceivedDocuments
     }
 
     /** A received invoice of 1 210 CZK with one line at 21 % in a new category of the owner. */
-    private function receivedInvoice(User $owner): ReceivedInvoice
+    private function receivedInvoice(User $owner, string $rate = '21'): ReceivedInvoice
     {
         $base = Money::fromString('1000.00', Currency::CZK);
 
@@ -148,13 +161,13 @@ trait BuildsReceivedDocuments
                 new DateTimeImmutable('2026-01-01'),
                 new DateTimeImmutable('2026-01-05'),
                 [new VatLine(
-                    '21',
+                    $rate,
                     $base,
                     Money::fromString('210.00', Currency::CZK),
                 )],
                 [$this->receivedDocumentLine(
                     $this->categoryOf($owner),
-                    '21',
+                    $rate,
                     $base,
                 )],
             ),

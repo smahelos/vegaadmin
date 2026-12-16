@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;

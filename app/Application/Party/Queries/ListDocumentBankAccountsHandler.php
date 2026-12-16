@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Domain\Party\Contracts\BankAccountReadRepositoryInterface;
 use App\Domain\Party\DTO\BankAccountDTO;

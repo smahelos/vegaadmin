@@ -2,30 +2,26 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;
 use App\Application\Shared\UseCase\OwnedUseCase;
-use App\Domain\Party\DTO\ContactDTO;
-use App\Domain\Party\ValueObjects\ContactId;
-use App\Domain\Shared\Pagination\DTO\PageRequest;
-use App\Domain\Shared\Pagination\DTO\PaginatedResult;
+use App\Domain\Party\DTO\BusinessDTO;
+use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 
 /**
- * The owner's active contacts a document can take, searched by the term, or the one with the id.
+ * The business a document refers to, archived included: a stored document keeps an archived business.
  *
- * @implements QueryInterface<PaginatedResult<ContactDTO>>
+ * @implements QueryInterface<BusinessDTO>
  */
-final readonly class ListDocumentContacts extends OwnedUseCase implements QueryInterface
+final readonly class GetDocumentBusiness extends OwnedUseCase implements QueryInterface
 {
     public function __construct(
         UserId $owner,
-        public ?string $term,
-        public ?ContactId $id,
-        public PageRequest $page,
+        public BusinessId $id,
     ) {
         parent::__construct($owner);
     }

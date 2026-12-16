@@ -16,9 +16,7 @@
 ])
 
 <div>
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-        <x-archive-switch :archived="$archived" :active-label="__('parties.filters.active')"
-            :archived-label="__('parties.filters.archived')" />
+    <div class="flex flex-col md:flex-row md:items-center md:justify-end gap-4 mb-4">
         <div class="flex gap-2">
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.placeholders.search') }}"
                 aria-label="{{ __('parties.placeholders.search') }}"

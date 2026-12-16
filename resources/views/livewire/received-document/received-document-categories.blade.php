@@ -3,9 +3,9 @@
 @use('App\Application\ReceivedDocument\Commands\RestoreReceivedDocumentCategory')
 @use('App\Application\ReceivedDocument\Commands\UpdateReceivedDocumentCategory')
 <div>
+    <x-archive-switch :archived="$archived" :active-label="__('received_documents.categories.filters.active')"
+        :archived-label="__('received_documents.categories.filters.archived')" />
     <x-form.card class="mb-8">
-        <x-archive-switch class="mb-4" :archived="$archived" :active-label="__('received_documents.categories.filters.active')"
-            :archived-label="__('received_documents.categories.filters.archived')" />
 
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
 

@@ -8,10 +8,10 @@
 <div class="mb-6">
     <x-entity-usage :entity="LimitedEntity::PRODUCT" />
 </div>
+<x-archive-switch :archived="$archived" :active-label="__('products.filters.active')"
+    :archived-label="__('products.filters.archived')" />
 <x-form.card class="mb-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-        <x-archive-switch :archived="$archived" :active-label="__('products.filters.active')"
-            :archived-label="__('products.filters.archived')" />
+    <div class="flex flex-col md:flex-row md:items-center md:justify-end gap-4 mb-4">
         <div class="flex gap-2">
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('products.actions.search') }}"
                 aria-label="{{ __('products.actions.search') }}"

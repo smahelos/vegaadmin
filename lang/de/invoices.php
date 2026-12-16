@@ -70,7 +70,6 @@ return [
         'bank_account_id' => 'Bankkonto',
         'contact_id' => 'Kontakt',
         'customer' => 'Kunde',
-        'save_customer_to_contacts' => 'Kunden in Kontakte speichern',
         'is_vat_payer' => 'Umsatzsteuerpflichtig',
         'item_base' => 'Bemessungsgrundlage',
         'language' => 'Belegsprache',

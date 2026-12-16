@@ -9,17 +9,34 @@ return [
         'index' => 'Výdaje',
         'empty' => 'Zatím nemáte žádné výdaje.',
         'delete' => 'Smazat výdaj',
+        'create' => 'Nový výdaj',
+        'edit' => 'Upravit výdaj',
     ],
     'filters' => [
         'all_types' => 'Všechny typy',
-        'reset' => 'Zrušit filtr',
     ],
     'sections' => [
         'document' => 'Doklad',
     ],
+    'hints' => [
+        'tax_point_date' => 'Nevyplněné DUZP se doplní datem vystavení.',
+        'receipt_total' => 'U účtenky zadejte celkovou částku každé sazby, základ a DPH se dopočítají. Uvádí-li účtenka základ a DPH, přepište je podle ní.',
+        'lines' => 'Dokud má výdaj jeden řádek, přebírá ten částku celého dokladu. Pro více kategorií výdaj rozdělte na více řádků; u dokladu s DPH součet základů řádků každé sazby odpovídá rekapitulaci.',
+        'attachments' => 'PDF, JPG nebo PNG, každý soubor do 10 MB.',
+    ],
+    'placeholders' => [
+        'category' => 'Vyberte kategorii',
+    ],
     'actions' => [
         'back_to_list' => 'Zpět na seznam výdajů',
         'download_attachment' => 'Příloha :number',
+        'create' => 'Nový výdaj',
+        'add_line' => 'Přidat řádek',
+        'remove_line' => 'Odebrat řádek',
+        'add_vat_line' => 'Přidat sazbu',
+        'remove_vat_line' => 'Odebrat sazbu',
+        'remove_attachment' => 'Odebrat',
+        'upload_attachments' => 'Nahrát přílohy',
     ],
     'types' => [
         'received_invoice' => 'Přijatá faktura',
@@ -63,6 +80,7 @@ return [
             'rate' => 'Sazba DPH',
             'base' => 'Základ',
             'vat' => 'DPH',
+            'total' => 'Celkem vč. DPH',
         ],
     ],
     'messages' => [
@@ -70,6 +88,14 @@ return [
         'deleted' => 'Výdaj byl smazán.',
         'confirm_delete' => 'Výdaj bude smazán i s přílohami a nepůjde obnovit. Plátce DPH musí daňové doklady o přijatých plněních uchovávat 10 let od konce zdaňovacího období, ve kterém bylo plnění uskutečněno (§ 35 zákona o DPH).',
         'no_attachments' => 'Výdaj nemá žádné přílohy.',
+        'created' => 'Výdaj byl uložen.',
+        'updated' => 'Výdaj byl upraven.',
+    ],
+    'validation' => [
+        'lines_do_not_match_total' => 'Součet částek řádků neodpovídá celkové částce dokladu.',
+        'lines_do_not_match_vat_summary' => 'Součet základů řádků každé sazby musí odpovídat základu sazby v rekapitulaci DPH a každý řádek musí mít sazbu z rekapitulace.',
+        'receipt_above_limit' => 'Účtenka (zjednodušený daňový doklad) může znít nejvýše na 10 000 Kč. Vyšší výdaj zadejte jako přijatou fakturu.',
+        'duplicate' => 'Doklad s tímto číslem od stejného dodavatele už máte.',
     ],
     'categories' => [
         'entity' => [

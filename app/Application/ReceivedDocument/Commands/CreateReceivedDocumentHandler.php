@@ -39,17 +39,16 @@ final class CreateReceivedDocumentHandler
                 ?? throw new ContactNotFoundException($data->contactId);
         }
 
-        return $this->attachments->saveWithAttachments(
-            $scope->owner,
-            [],
-            $data,
-            fn (callable $attachments): ReceivedDocumentDTO => $this->logos->saveWithLogo(
+        $uploaded = $this->attachments->store($scope->owner, $data->uploads);
+        $saved = false;
+        try {
+            $created = $this->logos->saveWithLogo(
                 null,
                 false,
                 $contact?->logo,
                 $data->supplierLogo,
                 fn (?string $logo): ReceivedDocumentDTO => $this->transactions->transaction(
-                    function () use ($scope, $data, $logo, $attachments): ReceivedDocumentDTO {
+                    function () use ($scope, $data, $logo, $uploaded): ReceivedDocumentDTO {
                         // Locks the owner, so no category of a line is removed between the check and the insert
                         $this->limits->assertCanCreate($scope->owner, LimitedEntity::RECEIVED_DOCUMENT);
                         foreach ($data->lines() as $line) {
@@ -57,7 +56,7 @@ final class CreateReceivedDocumentHandler
                         }
 
                         $parties = $this->parties->assemble(
-                            $scope->read,
+                            $scope,
                             $data,
                             null,
                         );
@@ -67,11 +66,18 @@ final class CreateReceivedDocumentHandler
                             $scope,
                             $data,
                             $parties,
-                            $attachments(),
+                            $uploaded,
                         );
                     },
                 ),
-            ),
-        );
+            );
+            $saved = true;
+        } finally {
+            if (!$saved) {
+                $this->attachments->delete($uploaded);
+            }
+        }
+
+        return $created;
     }
 }

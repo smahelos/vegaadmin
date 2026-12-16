@@ -149,7 +149,7 @@
                 <label class="flex items-center gap-2 text-base text-gray-900 dark:text-white">
                     <input type="checkbox" name="save_customer_to_contacts" value="1" wire:model.live="saveToContacts"
                         class="rounded-sm border-blue-100 text-indigo-600 focus:ring-indigo-600">
-                    {{ __('invoices.fields.save_customer_to_contacts') }}
+                    {{ __('parties.fields.save_to_contacts') }}
                 </label>
                 @if ($existingContact)
                     <div class="rounded-sm border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200">

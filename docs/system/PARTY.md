@@ -35,6 +35,7 @@ Commands in `app/Application/Party/Commands/`, queries in `app/Application/Party
 | `ListActiveBusinesses`, `FindDefaultBusiness` | `BusinessDetail`, `BusinessList` | the `BusinessArchive` component | `business.view` | — |
 | `FindBusinessDuplicates`, `FindContactDuplicates` | `BusinessForm`, `ContactForm` (`ChecksPartyDuplicates`) | — | `*.view` | — |
 | `ListBankAccounts`, `FindDefaultBankAccount`, `GetBankAccountForEdit` | `BankAccounts` | — | `bank_account.*` | — |
+| `ListDocument*`, `GetDocument*`, `FindDefaultDocument*`, `FindDocumentContactDuplicates`: the parties a document form offers | `DocumentPartyPicker`, `SelectsDocumentParties` | — | any of `invoice.create`, `invoice.update`, `received_document.create` and `received_document.update` | — |
 
 "With owner" is `Access::permissionWithOwner()`: an admin writing for an owner needs the owner's permission too (`rules/permissions.md`). Other contexts run these Commands as the owner: User's `Register` creates the first business with `CreateBusiness`; Invoice's `SaveInvoiceCustomerToContactsHandler` and `InvoicePartiesAssembler` create a contact with `CreateContact`.
 
@@ -45,7 +46,7 @@ Not a use case: `CompanyRegistryApplicationService` looks a Czech company up in 
 - Businesses, contacts and bank accounts are archived (`archived_at`), never deleted. The handler sets the time and publishes the event (bank accounts publish none).
 - Archiving the default business or the default bank account of an owner moves the default first: `ArchiveBusinessHandler` and `ArchiveBankAccountHandler` require an active replacement while other active records remain (`DefaultBusinessRequiredException`, `DefaultBankAccountRequiredException`) and clear the default when none remains; a changed default business also publishes `DefaultBusinessChanged`. The business detail and the business list confirm archiving in a dialog (component `archive-dialog`), which for the default business also asks for the new default (`ArchivesBusinesses`, component `party/archive-business-dialog`).
 - Businesses and contacts are capacity limits ([USER.md](USER.md#entity-limits)): `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler` and `RestoreContactHandler` call `EntityLimit::assertCanCreate()`. Archiving frees a place without a check. Bank accounts are not limited.
-- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListActiveDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Invoice queries, used by `DocumentPartyPicker`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
+- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListActiveDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Party queries for document forms, used by `DocumentPartyPicker` and `SelectsDocumentParties`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
 
 ## Invoicing settings
 
@@ -68,6 +69,7 @@ A document stores its own copy of both parties and the payment account; a later 
 | Step | Code |
 |---|---|
 | The invoice form's party fields (frontend, guest) | `DocumentPartyPicker`, Blade components in `resources/views/components/party/` |
+| The party fields of a Livewire document form (the received document form) | trait `App\Livewire\Party\SelectsDocumentParties`: the own business, a contact found by search or a one-off counterparty (`PartyDetailsForm $counterparty`) and a stored account of the contact or, when none is selected, an optional one-off account (`BankAccountForm $account`), saving the one-off counterparty to the contacts with the duplicate hint; the component reacts through `businessSelected()` and `contactSelected()` and renders `partiesView()` with `x-party.document-parties`. The counterparty and the one-off account show as a summary and are edited in a dialog (`editParty()`, `applyParty()` validates the group, `cancelParty()` restores it, `editFailedParty()` opens the group with an error after a failed save), rendered with `x-party.document-party-dialogs` outside the document's form. The invoice forms move to it with "Invoice forms" in step 23 of [TECH_DEBT](../TECH_DEBT.md), and `DocumentPartyPicker` goes then |
 | Validation of the document party fields | `DocumentPartyInput` (rules shared with `PartyInput`) |
 | Copying a business or contact into the document | `DocumentBusinessAssembler`, `DocumentCounterpartyAssembler`, called by `InvoicePartiesAssembler` and `ReceivedDocumentPartiesAssembler` |
 | When the copy is refreshed | the business: on create, when the business changes and when the user reloads it; the customer: stored as entered (`InvoicePartiesAssembler`) |

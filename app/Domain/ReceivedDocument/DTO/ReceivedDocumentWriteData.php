@@ -34,6 +34,7 @@ final readonly class ReceivedDocumentWriteData
         public array $uploads = [],
         public array $removedAttachments = [],
         public ?IncomingFile $supplierLogo = null,
+        public bool $saveSupplierToContacts = false,
     ) {}
 
     /** @return list<ReceivedDocumentLine> */
