@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-16T16:28:24+00:00",
+    "generated_at": "2026-12-16T16:34:55+00:00",
     "providers": {
         "App\\Providers\\AppServiceProvider": {
             "bind": [
@@ -346,24 +346,24 @@
                     "concrete": "App\\Domain\\Subscription\\Services\\SubscriptionPaymentService"
                 },
                 {
-                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentDtoReadRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentDtoReadRepository"
+                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentReadRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentRepository"
                 },
                 {
-                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentDtoWriteRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentDtoWriteRepository"
+                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentWriteRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentRepository"
                 },
                 {
-                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionDtoReadRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionDtoReadRepository"
+                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionReadRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionRepository"
                 },
                 {
-                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionDtoWriteRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionDtoWriteRepository"
+                    "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionWriteRepositoryInterface",
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionRepository"
                 },
                 {
                     "abstract": "App\\Domain\\Subscription\\Contracts\\SubscriptionPlanReadRepositoryInterface",
-                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPlanReadRepository"
+                    "concrete": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPlanRepository"
                 }
             ],
             "singleton": [
@@ -961,34 +961,10 @@
             "status": "missing_binding",
             "actual": []
         },
-        "App\\Domain\\Subscription\\Contracts\\SubscriptionDtoReadRepositoryInterface": {
+        "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentReadRepositoryInterface": {
             "status": "ok",
             "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionDtoReadRepository",
-                "provider": "App\\Providers\\SubscriptionServiceProvider",
-                "method": "bind"
-            }
-        },
-        "App\\Domain\\Subscription\\Contracts\\SubscriptionDtoWriteRepositoryInterface": {
-            "status": "ok",
-            "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionDtoWriteRepository",
-                "provider": "App\\Providers\\SubscriptionServiceProvider",
-                "method": "bind"
-            }
-        },
-        "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentDtoReadRepositoryInterface": {
-            "status": "ok",
-            "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentDtoReadRepository",
-                "provider": "App\\Providers\\SubscriptionServiceProvider",
-                "method": "bind"
-            }
-        },
-        "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentDtoWriteRepositoryInterface": {
-            "status": "ok",
-            "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentDtoWriteRepository",
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentRepository",
                 "provider": "App\\Providers\\SubscriptionServiceProvider",
                 "method": "bind"
             }
@@ -1001,10 +977,34 @@
                 "method": "bind"
             }
         },
+        "App\\Domain\\Subscription\\Contracts\\SubscriptionPaymentWriteRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPaymentRepository",
+                "provider": "App\\Providers\\SubscriptionServiceProvider",
+                "method": "bind"
+            }
+        },
         "App\\Domain\\Subscription\\Contracts\\SubscriptionPlanReadRepositoryInterface": {
             "status": "ok",
             "actual": {
-                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPlanReadRepository",
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionPlanRepository",
+                "provider": "App\\Providers\\SubscriptionServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\Subscription\\Contracts\\SubscriptionReadRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionRepository",
+                "provider": "App\\Providers\\SubscriptionServiceProvider",
+                "method": "bind"
+            }
+        },
+        "App\\Domain\\Subscription\\Contracts\\SubscriptionWriteRepositoryInterface": {
+            "status": "ok",
+            "actual": {
+                "implementation": "App\\Infrastructure\\Persistence\\Eloquent\\Subscription\\Repositories\\EloquentSubscriptionRepository",
                 "provider": "App\\Providers\\SubscriptionServiceProvider",
                 "method": "bind"
             }

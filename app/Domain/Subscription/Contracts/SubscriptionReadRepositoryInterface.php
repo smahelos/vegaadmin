@@ -10,7 +10,7 @@ use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 /**
  * Read-only operations for Subscription aggregate.
  */
-interface SubscriptionDtoReadRepositoryInterface
+interface SubscriptionReadRepositoryInterface
 {
     public function findById(int $id): ?SubscriptionDTO;
 

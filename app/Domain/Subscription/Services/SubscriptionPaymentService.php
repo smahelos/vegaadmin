@@ -2,20 +2,20 @@
 
 namespace App\Domain\Subscription\Services;
 
+use App\Domain\Shared\Database\Contracts\TransactionBoundaryInterface;
+use App\Domain\Shared\Log\Contracts\LogInterface;
+use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Domain\Subscription\Contracts\GatewayRegistryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoReadRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoWriteRepositoryInterface;
 use App\Domain\Subscription\Contracts\PaymentGatewayInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoReadRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoWriteRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentReadRepositoryInterface;
 use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentWriteRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionReadRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionWriteRepositoryInterface;
 use App\Domain\Subscription\DTO\SubscriptionPaymentDTO;
 use App\Domain\Subscription\DTO\SubscriptionPaymentWriteData;
 use App\Domain\Subscription\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Subscription\Exceptions\SubscriptionPlanMissingException;
-use App\Domain\Shared\Database\Contracts\TransactionBoundaryInterface;
-use App\Domain\Shared\Log\Contracts\LogInterface;
-use App\Domain\Shared\Time\Contracts\ClockInterface;
 use App\Infrastructure\Gateways\Subscription\GoPayGateway;
 
 /**
@@ -33,17 +33,17 @@ class SubscriptionPaymentService implements SubscriptionPaymentServiceInterface
     /* @var TransactionBoundaryInterface */
     private TransactionBoundaryInterface $tx;
 
-    /* @var SubscriptionPaymentDtoWriteRepositoryInterface */
-    private SubscriptionPaymentDtoWriteRepositoryInterface $paymentsWrite;
+    /* @var SubscriptionPaymentWriteRepositoryInterface */
+    private SubscriptionPaymentWriteRepositoryInterface $paymentsWrite;
 
-    /* @var SubscriptionPaymentDtoReadRepositoryInterface */
-    private SubscriptionPaymentDtoReadRepositoryInterface $paymentsRead;
+    /* @var SubscriptionPaymentReadRepositoryInterface */
+    private SubscriptionPaymentReadRepositoryInterface $paymentsRead;
 
-    /* @var SubscriptionDtoWriteRepositoryInterface */
-    private SubscriptionDtoWriteRepositoryInterface $subscriptionsWrite;
+    /* @var SubscriptionWriteRepositoryInterface */
+    private SubscriptionWriteRepositoryInterface $subscriptionsWrite;
 
-    /* @var SubscriptionDtoReadRepositoryInterface */
-    private SubscriptionDtoReadRepositoryInterface $subscriptionsRead;
+    /* @var SubscriptionReadRepositoryInterface */
+    private SubscriptionReadRepositoryInterface $subscriptionsRead;
 
     /* @var LogInterface */
     private LogInterface $logger;
@@ -52,10 +52,10 @@ class SubscriptionPaymentService implements SubscriptionPaymentServiceInterface
         GatewayRegistryInterface $registry,
         GoPayGateway $goPayGateway,
         TransactionBoundaryInterface $tx,
-        SubscriptionPaymentDtoWriteRepositoryInterface $paymentsWrite,
-        SubscriptionPaymentDtoReadRepositoryInterface $paymentsRead,
-        SubscriptionDtoWriteRepositoryInterface $subscriptionsWrite,
-        SubscriptionDtoReadRepositoryInterface $subscriptionsRead,
+        SubscriptionPaymentWriteRepositoryInterface $paymentsWrite,
+        SubscriptionPaymentReadRepositoryInterface $paymentsRead,
+        SubscriptionWriteRepositoryInterface $subscriptionsWrite,
+        SubscriptionReadRepositoryInterface $subscriptionsRead,
         LogInterface $logger,
         private readonly ClockInterface $clock,
     ) {

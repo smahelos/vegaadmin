@@ -7,7 +7,7 @@ use App\Domain\Subscription\DTO\SubscriptionPaymentDTO;
 /**
  * Read-only operations for Payment aggregate.
  */
-interface SubscriptionPaymentDtoReadRepositoryInterface
+interface SubscriptionPaymentReadRepositoryInterface
 {
     public function findByGatewayPaymentIdForUpdate(string $gateway, ?string $gatewayPaymentId): ?SubscriptionPaymentDTO;
 

@@ -5,20 +5,18 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Subscription\Contracts\GatewayRegistryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoReadRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoWriteRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoReadRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoWriteRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentReadRepositoryInterface;
 use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentWriteRepositoryInterface;
 use App\Domain\Subscription\Contracts\SubscriptionPlanReadRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionReadRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionWriteRepositoryInterface;
 use App\Domain\Subscription\Services\GatewayRegistry;
 use App\Domain\Subscription\Services\SubscriptionPaymentService;
 use App\Infrastructure\Gateways\Subscription\GoPayGateway;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionDtoReadRepository;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionDtoWriteRepository;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPaymentDtoReadRepository;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPaymentDtoWriteRepository;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPlanReadRepository;
+use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPaymentRepository;
+use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPlanRepository;
+use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -34,10 +32,10 @@ final class SubscriptionServiceProvider extends ServiceProvider
         $this->app->singleton(GatewayRegistryInterface::class, GatewayRegistry::class);
         $this->app->singleton(GoPayGateway::class);
 
-        $this->app->bind(SubscriptionPaymentDtoReadRepositoryInterface::class, EloquentSubscriptionPaymentDtoReadRepository::class);
-        $this->app->bind(SubscriptionPaymentDtoWriteRepositoryInterface::class, EloquentSubscriptionPaymentDtoWriteRepository::class);
-        $this->app->bind(SubscriptionDtoReadRepositoryInterface::class, EloquentSubscriptionDtoReadRepository::class);
-        $this->app->bind(SubscriptionDtoWriteRepositoryInterface::class, EloquentSubscriptionDtoWriteRepository::class);
-        $this->app->bind(SubscriptionPlanReadRepositoryInterface::class, EloquentSubscriptionPlanReadRepository::class);
+        $this->app->bind(SubscriptionPaymentReadRepositoryInterface::class, EloquentSubscriptionPaymentRepository::class);
+        $this->app->bind(SubscriptionPaymentWriteRepositoryInterface::class, EloquentSubscriptionPaymentRepository::class);
+        $this->app->bind(SubscriptionReadRepositoryInterface::class, EloquentSubscriptionRepository::class);
+        $this->app->bind(SubscriptionWriteRepositoryInterface::class, EloquentSubscriptionRepository::class);
+        $this->app->bind(SubscriptionPlanReadRepositoryInterface::class, EloquentSubscriptionPlanRepository::class);
     }
 }

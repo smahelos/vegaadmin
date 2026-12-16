@@ -10,7 +10,7 @@ use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Infrastructure\Persistence\Eloquent\Subscription\Mappers\EloquentSubscriptionMapper;
 use App\Models\SubscriptionPlan;
 
-final class EloquentSubscriptionPlanReadRepository implements SubscriptionPlanReadRepositoryInterface
+final class EloquentSubscriptionPlanRepository implements SubscriptionPlanReadRepositoryInterface
 {
     public function __construct(
         private readonly EloquentSubscriptionMapper $mapper,

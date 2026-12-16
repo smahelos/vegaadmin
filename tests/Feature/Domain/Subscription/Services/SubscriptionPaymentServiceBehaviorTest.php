@@ -2,34 +2,30 @@
 
 namespace Tests\Feature\Domain\Subscription\Services;
 
-use App\Domain\Subscription\Contracts\GatewayRegistryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoWriteRepositoryInterface;
-use App\Domain\Subscription\Contracts\PaymentGatewayInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoReadRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionDtoWriteRepositoryInterface;
-use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
-use App\Domain\Subscription\DTO\SubscriptionPaymentDTO;
-use App\Domain\Subscription\DTO\SubscriptionPaymentWriteData;
-use App\Domain\Subscription\DTO\SubscriptionDTO;
-use App\Domain\Subscription\DTO\SubscriptionWriteData;
-use App\Domain\Subscription\ValueObjects\SubscriptionId;
 use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Shared\Log\Contracts\LogInterface;
 use App\Domain\Shared\Time\Contracts\ClockInterface;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Mappers\EloquentSubscriptionPaymentMapper;
-use App\Infrastructure\Persistence\Eloquent\Subscription\Repositories\EloquentSubscriptionPaymentWriteRepository;
-use App\Models\SubscriptionPayment;
+use App\Domain\Subscription\Contracts\GatewayRegistryInterface;
+use App\Domain\Subscription\Contracts\PaymentGatewayInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
+use App\Domain\Subscription\Contracts\SubscriptionReadRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionWriteRepositoryInterface;
+use App\Domain\Subscription\DTO\SubscriptionDTO;
+use App\Domain\Subscription\DTO\SubscriptionPaymentWriteData;
+use App\Domain\Subscription\DTO\SubscriptionWriteData;
+use App\Domain\Subscription\ValueObjects\SubscriptionId;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use DateTimeImmutable;
 use LogicException;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
-use Tests\Support\Fakes\Subscription\FakePaymentGateway;
 use Tests\Support\Fakes\Shared\FixedClock;
 use Tests\Support\Fakes\Shared\RecordingLog;
+use Tests\Support\Fakes\Subscription\FakePaymentGateway;
 use Tests\TestCase;
 
 /**
@@ -124,43 +120,6 @@ class SubscriptionPaymentServiceBehaviorTest extends TestCase
         };
         $application = app();
         $application->instance(GatewayRegistryInterface::class, $registryStub);
-        // Rebind SubscriptionPaymentDtoWriteRepositoryInterface to a safe test implementation (avoid loading undefined relations)
-        $application->bind(
-            SubscriptionPaymentDtoWriteRepositoryInterface::class,
-            function ($app) {
-                $eloquent = $app->make(EloquentSubscriptionPaymentWriteRepository::class);
-                $mapper = $app->make(EloquentSubscriptionPaymentMapper::class);
-
-                return new class($eloquent, $mapper) implements SubscriptionPaymentDtoWriteRepositoryInterface
-                {
-                    public function __construct(
-                        private EloquentSubscriptionPaymentWriteRepository $eloquent,
-                        private EloquentSubscriptionPaymentMapper $mapper,
-                    ) {}
-
-                    public function create(SubscriptionPaymentWriteData $attributes): SubscriptionPaymentDTO
-                    {
-                        $m = $this->eloquent->create($attributes->toModelAttributes());
-
-                        return $this->mapper->toDto($m);
-                    }
-
-                    public function updateById(int $paymentId, SubscriptionPaymentWriteData $attributes): SubscriptionPaymentDTO
-                    {
-                        $paymentQuery = SubscriptionPayment::query();
-                        $m = $paymentQuery->find($paymentId);
-                        if ($m && ($arr = $attributes->toModelAttributes())) {
-                            $m->fill($arr);
-                            $m->save();
-                        }
-                        $paymentQuery = SubscriptionPayment::query();
-                        $m = $paymentQuery->findOrFail($paymentId);
-
-                        return $this->mapper->toDto($m);
-                    }
-                };
-            },
-        );
         // Resolve service after registry prepared
         $this->service = app(SubscriptionPaymentServiceInterface::class);
     }
@@ -333,8 +292,8 @@ class SubscriptionPaymentServiceBehaviorTest extends TestCase
         );
         $application = app();
         $application->instance(
-            SubscriptionDtoWriteRepositoryInterface::class,
-            new class implements SubscriptionDtoWriteRepositoryInterface
+            SubscriptionWriteRepositoryInterface::class,
+            new class implements SubscriptionWriteRepositoryInterface
             {
                 public function activateById(
                     int $subscriptionId,
@@ -395,8 +354,8 @@ class SubscriptionPaymentServiceBehaviorTest extends TestCase
         );
         $application = app();
         $application->instance(
-            SubscriptionDtoReadRepositoryInterface::class,
-            new class implements SubscriptionDtoReadRepositoryInterface
+            SubscriptionReadRepositoryInterface::class,
+            new class implements SubscriptionReadRepositoryInterface
             {
                 public function findById(int $id): ?SubscriptionDTO
                 {

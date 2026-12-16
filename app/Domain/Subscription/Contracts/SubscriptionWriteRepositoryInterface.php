@@ -12,7 +12,7 @@ use App\Domain\Subscription\ValueObjects\SubscriptionId;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use DateTimeImmutable;
 
-interface SubscriptionDtoWriteRepositoryInterface
+interface SubscriptionWriteRepositoryInterface
 {
     public function activateById(
         int $subscriptionId,

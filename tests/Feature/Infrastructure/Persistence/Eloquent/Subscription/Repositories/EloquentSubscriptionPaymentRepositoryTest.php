@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Infrastructure\Persistence\Eloquent\Subscription\Repositories;
 
-use App\Domain\Subscription\Contracts\SubscriptionPaymentDtoWriteRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentWriteRepositoryInterface;
 use App\Domain\Subscription\DTO\SubscriptionPaymentWriteData;
 use App\Models\SubscriptionPayment;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-final class EloquentSubscriptionPaymentDtoWriteRepositoryTest extends TestCase
+final class EloquentSubscriptionPaymentRepositoryTest extends TestCase
 {
     #[Test]
     public function updates_payment_and_returns_its_dto(): void
@@ -21,7 +21,7 @@ final class EloquentSubscriptionPaymentDtoWriteRepositoryTest extends TestCase
             'gateway_data' => null,
         ]);
 
-        $paymentRepository = $this->app->make(SubscriptionPaymentDtoWriteRepositoryInterface::class);
+        $paymentRepository = $this->app->make(SubscriptionPaymentWriteRepositoryInterface::class);
         $dto = $paymentRepository->updateById(
             $payment->id,
             new SubscriptionPaymentWriteData(status: 'processing'),

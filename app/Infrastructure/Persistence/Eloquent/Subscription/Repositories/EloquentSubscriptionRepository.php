@@ -4,34 +4,61 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Eloquent\Subscription\Repositories;
 
-use App\Domain\Subscription\Contracts\SubscriptionDtoWriteRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionReadRepositoryInterface;
+use App\Domain\Subscription\Contracts\SubscriptionWriteRepositoryInterface;
 use App\Domain\Subscription\DTO\SubscriptionDTO;
 use App\Domain\Subscription\DTO\SubscriptionWriteData;
 use App\Domain\Subscription\Enums\SubscriptionStatus;
 use App\Domain\Subscription\Exceptions\SubscriptionInUseException;
 use App\Domain\Subscription\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Subscription\ValueObjects\SubscriptionId;
+use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
 use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Infrastructure\Persistence\Eloquent\Subscription\Mappers\EloquentSubscriptionMapper;
 use App\Models\Subscription;
 use DateTimeImmutable;
 
-final class EloquentSubscriptionDtoWriteRepository implements SubscriptionDtoWriteRepositoryInterface
+final class EloquentSubscriptionRepository implements SubscriptionReadRepositoryInterface, SubscriptionWriteRepositoryInterface
 {
     public function __construct(
-        private readonly EloquentSubscriptionWriteRepository $subscriptionWriteRepository,
         private readonly EloquentSubscriptionMapper $mapper,
     ) {}
+
+    public function findById(int $id): ?SubscriptionDTO
+    {
+        // The activation after a paid notification reads the plan's billing period.
+        $subscriptionQuery = Subscription::with('subscriptionPlan');
+        $subscription = $subscriptionQuery->find($id);
+
+        return $subscription === null ? null : $this->mapper->toDto($subscription);
+    }
+
+    public function findActive(ReadScope $scope): ?SubscriptionDTO
+    {
+        $subscriptionQuery = Subscription::with('subscriptionPlan');
+        $subscriptionQuery->where('user_id', $scope->owner->value);
+        $subscriptionQuery->where('status', SubscriptionStatus::ACTIVE->value);
+        $subscription = $subscriptionQuery->first();
+
+        return $subscription === null ? null : $this->mapper->toDto($subscription);
+    }
 
     public function activateById(
         int $subscriptionId,
         DateTimeImmutable $starts,
         DateTimeImmutable $ends,
     ): bool {
-        return $this->subscriptionWriteRepository->activateById(
-            $subscriptionId,
-            $starts,
-            $ends,
+        $subscription = Subscription::find($subscriptionId);
+        if (!$subscription) {
+            return false;
+        }
+
+        return $subscription->update(
+            [
+                'status' => SubscriptionStatus::ACTIVE->value,
+                'starts_at' => $starts,
+                'ends_at' => $ends,
+            ],
         );
     }
 
