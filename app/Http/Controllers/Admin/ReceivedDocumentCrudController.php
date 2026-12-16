@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Application\ReceivedDocument\Presenters\ReceivedDocumentPresenter;
 use App\Application\ReceivedDocument\Queries\GetAnyReceivedDocumentAttachment;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
 use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\ReceivedDocument\ValueObjects\ReceivedDocumentId;
+use App\Domain\Shared\Money\Enums\Currency;
+use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\User\Enums\Permission;
 use App\Http\Support\AttachmentDownload;
 use App\Infrastructure\Forms\User\OwnerFormFields;
 use App\Models\ReceivedDocument;
+use App\Models\ReceivedDocumentLine;
+use App\Models\ReceivedVatLine;
 use App\Models\User;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
@@ -19,6 +24,7 @@ use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\App;
 
 /**
  * Received documents read-only (D-051, point 9): the owner enters and deletes them in the frontend.
@@ -34,6 +40,7 @@ final class ReceivedDocumentCrudController extends CrudController
 
     public function __construct(
         private readonly AuthorizingUseCaseRunnerInterface $useCases,
+        private readonly ReceivedDocumentPresenter $presenter,
     ) {
         parent::__construct();
     }
@@ -172,15 +179,20 @@ final class ReceivedDocumentCrudController extends CrudController
                 'vat' => __('received_documents.vat_lines.fields.vat'),
             ],
         );
+        $column->formatters(
+            [
+                'rate' => fn (ReceivedVatLine $line): string => $this->rate($line->rate),
+                'base' => fn (ReceivedVatLine $line, ReceivedDocument $entry): string => $this->amount($line->base, $entry),
+                'vat' => fn (ReceivedVatLine $line, ReceivedDocument $entry): string => $this->amount($line->vat, $entry),
+            ],
+        );
         $column = CRUD::column('total');
-        $column->type('number');
-        $column->decimals(2);
+        $column->type('text');
         $column->label(
             __('received_documents.fields.total'),
         );
-        $column = CRUD::column('currency');
-        $column->label(
-            __('received_documents.fields.currency'),
+        $column->value(
+            fn (ReceivedDocument $entry): string => $this->amount($entry->total, $entry),
         );
         $column = CRUD::column('lines');
         $column->type('relationship_table');
@@ -194,6 +206,12 @@ final class ReceivedDocumentCrudController extends CrudController
                 'is_small_asset' => __('received_documents.lines.fields.small_asset'),
                 'rate' => __('received_documents.lines.fields.rate'),
                 'amount' => __('received_documents.lines.fields.amount'),
+            ],
+        );
+        $column->formatters(
+            [
+                'rate' => fn (ReceivedDocumentLine $line): string => $this->rate($line->rate),
+                'amount' => fn (ReceivedDocumentLine $line, ReceivedDocument $entry): string => $this->amount($line->amount, $entry),
             ],
         );
         $column = CRUD::column('note');
@@ -233,6 +251,28 @@ final class ReceivedDocumentCrudController extends CrudController
         );
         // The search would match the stored value, not the label; the type filter covers it
         $column->searchLogic(false);
+    }
+
+    /** An amount of the document in its currency, in the admin's locale. */
+    private function amount(string $amount, ReceivedDocument $document): string
+    {
+        return $this->presenter->amount(
+            Money::fromString(
+                $amount,
+                Currency::from($document->currency),
+            ),
+            App::getLocale(),
+        );
+    }
+
+    /** A line of an other expense has no rate, shown as a dash. */
+    private function rate(?string $rate): string
+    {
+        if ($rate === null) {
+            return '-';
+        }
+
+        return $this->presenter->rate($rate, App::getLocale()) . ' %';
     }
 
     /** The DUZP of a tax document, the date of an other expense (docs/design/DESIGN_RECEIVED_DOCUMENTS.md). */

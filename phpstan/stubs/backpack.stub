@@ -28,6 +28,7 @@ namespace Backpack\CRUD\app\Library\CrudPanel {
      * @method self disk(string $value)
      * @method self entity(string $value)
      * @method self escaped(bool $value)
+     * @method self formatters(array<string, Closure> $value)
      * @method self function(Closure $value)
      * @method self limit(int $value)
      * @method self model(string $value)

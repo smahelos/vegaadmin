@@ -413,9 +413,14 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Fix:** delete structural tests and convert the rest with each context (step 22), use `PermissionCatalog` and migrations (`rules/testing.md`). The business/contact branch removes the obsolete Party interface-presence test and permission-schema fallbacks; both shared HTTP fixtures now use the catalog.
 
 ### Translations
-- **Where:** 44 `trans()` calls in `app/` and `resources/views`; 9 form requests with `messages()`; `lang/*/admin.php` sections `dashboard`, `user_activity`, `user`, `auth`, `general`; `lang/*/emails.php` calls `config()` and `date()`
+- **Where:** 15 `trans()` calls in `app/` and `resources/views`; 9 form requests with `messages()`; `lang/*/admin.php` sections `dashboard`, `user_activity`, `user`, `auth`, `general`; `lang/*/emails.php` calls `config()` and `date()`
 - **Problem:** the structure and every literal key are in place (`rules/translations.md`, `TranslationKeysExistTest`), but some code still uses `trans()`, some requests repeat standard messages, the admin dashboard and user activity texts sit in `lang/cs/admin.php` beside the menu, and the email texts compute the app name and year inside the language file. Keys that no code references were never counted after the restructuring.
 - **Fix:** `__()` on the remaining calls; drop `messages()` that repeat `lang/*/validation.php`; move the dashboard and user activity texts to `lang/*/admin/dashboard.php` (or their entity files); pass the app name and year to the email texts as parameters; delete unreferenced keys file by file. Convert with `/convert-to-standard` context by context.
+
+### Admin amounts ignore the locale
+- **Where:** Backpack `number` columns of the admin CRUD controllers (invoices, corrective documents, products, subscriptions and their plans, the received document list, taxes, banks)
+- **Problem:** Backpack's `number` column formats with a fixed `.` and `,` (`1,210.00`) whatever the admin's locale, and shows the currency, where there is one, in a column of its own; `rules/translations.md` wants locale-dependent formats from formatters. The received document detail formats its amounts and rates through `ReceivedDocumentPresenter` (the `formatters` option of the `relationship_table` column).
+- **Fix:** amounts as `Money` through `MoneyFormatterInterface` with the currency in the same cell, other numbers through `NumberFormatterInterface`, context by context with `/convert-to-standard`.
 
 ### Comments
 - **Where:** history and migration notes ("Wave 2", "Phase 1", "legacy compatibility", "Removed …"), Czech comments (including `bootstrap/app.php`), `TODO`s without an item here
