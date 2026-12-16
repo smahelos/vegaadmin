@@ -1,11 +1,13 @@
 {{--
     Relationship table column (Billex implementation): the related records of a "many" relation as a table.
-    Options: columns ([attribute => label], a dotted attribute reads a relation), raw (attributes rendered as HTML, e.g. accessors returning markup).
+    Options: columns ([attribute => label], a dotted attribute reads a relation), raw (attributes rendered as HTML, e.g. accessors returning markup),
+    formatters ([attribute => closure(record, entry): string] for values shown in the user's locale, such as amounts).
     Boolean values are shown as yes/no.
 --}}
 @php
     $related = data_get($entry, $column['entity'] ?? $column['name']) ?? collect();
     $raw = $column['raw'] ?? [];
+    $formatters = $column['formatters'] ?? [];
 @endphp
 
 @if ($related->isEmpty())
@@ -25,8 +27,10 @@
                     @foreach (array_keys($column['columns']) as $attribute)
                         @php $value = data_get($record, $attribute); @endphp
                         <td>
-                            @if (is_bool($value))
-                                {{ $value ? trans('admin.general.yes') : trans('admin.general.no') }}
+                            @if (isset($formatters[$attribute]))
+                                {{ $formatters[$attribute]($record, $entry) }}
+                            @elseif (is_bool($value))
+                                {{ $value ? __('general.yes') : __('general.no') }}
                             @elseif (in_array($attribute, $raw, true))
                                 {!! $value !!}
                             @else

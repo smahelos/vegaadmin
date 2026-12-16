@@ -1,6 +1,6 @@
 {{--
     Shared select2 assets and initializers for Billex's own select2-based fields
-    (select2, select2_from_array, select2_from_ajax, relationship). Backpack calls the function named
+    (select2, select2_from_array, select2_from_ajax). Backpack calls the function named
     in the field's data-init-function attribute once per field (form_content.blade.php).
 --}}
 @php

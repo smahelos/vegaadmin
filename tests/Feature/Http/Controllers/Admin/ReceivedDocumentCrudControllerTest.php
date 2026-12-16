@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Admin;
 
+use App\Application\ReceivedDocument\Presenters\ReceivedDocumentPresenter;
+use App\Domain\Shared\Money\Enums\Currency;
+use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
 use Carbon\CarbonImmutable;
@@ -132,9 +135,17 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
             ),
         );
         $categoryQuery = ReceivedDocumentCategory::where('user_id', $owner->id);
+        $presenter = $this->app->make(ReceivedDocumentPresenter::class);
 
         $httpResponse = $this->get(
             '/admin/received-document/' . $created->id->value . '/show',
+        );
+
+        // The admin request sets the locale the page renders in
+        $locale = App::getLocale();
+        $base = $presenter->amount(
+            Money::fromString('1000.00', Currency::CZK),
+            $locale,
         );
 
         $httpResponse = $httpResponse->assertOk();
@@ -144,13 +155,22 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
                 'One-off supplier',
                 'FV-2026-001',
                 __('received_documents.fields.vat_lines'),
-                '21.00',
-                '1000.00',
-                '210.00',
+                $presenter->rate('21.00', $locale) . ' %',
+                $base,
+                $presenter->amount(
+                    Money::fromString('210.00', Currency::CZK),
+                    $locale,
+                ),
+                __('received_documents.fields.total'),
+                $presenter->amount(
+                    Money::fromString('1210.00', Currency::CZK),
+                    $locale,
+                ),
                 __('received_documents.fields.lines'),
                 'Office supplies',
                 $categoryQuery->value('name'),
-                '1000.00',
+                $presenter->rate('21.00', $locale) . ' %',
+                $base,
             ],
         );
     }
