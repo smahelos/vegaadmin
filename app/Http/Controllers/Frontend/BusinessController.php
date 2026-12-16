@@ -16,8 +16,10 @@ use Illuminate\View\View;
 
 /**
  * Pages of the business screens; the Livewire components on them run the use cases. The show and edit pages run their
- * Query first, so a missing permission is a 403 and another user's business a 404 before the page renders. The locale
- * is the first route parameter of every frontend page.
+ * Query first, so a missing permission is a 403 and another user's business a 404 before the page renders. The
+ * components run it again while the page renders: the same exception thrown there arrives wrapped in ViewException,
+ * which ExceptionHandling does not map, and would be a 500 (docs/system/OVERVIEW.md, Detail pages). The locale is the
+ * first route parameter of every frontend page.
  */
 final class BusinessController extends Controller
 {
