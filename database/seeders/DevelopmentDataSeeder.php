@@ -8,6 +8,7 @@ use App\Application\Invoice\Commands\CreateCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueCorrectiveDocument;
 use App\Application\Invoice\Commands\IssueInvoice;
 use App\Application\Invoice\Queries\GetCorrectiveDocumentCreateForm;
+use App\Application\Party\Queries\GetDocumentContact;
 use App\Application\ReceivedDocument\Commands\CreateDefaultReceivedDocumentCategories;
 use App\Application\ReceivedDocument\Commands\CreateReceivedDocument;
 use App\Application\Shared\UseCase\Actor;
@@ -1025,7 +1026,6 @@ final class DevelopmentDataSeeder extends Seeder
                     )];
                     $contactId = ContactId::fromInt($contact->id);
                     $accountId = BankAccountId::fromInt((int) $contact->default_bank_account_id);
-                    $supplierName = $contact->name;
                     $received = $date->modify('+2 days');
                     $document = new ReceivedInvoice(
                         ReceivedTaxDocument::withVat(
@@ -1070,6 +1070,28 @@ final class DevelopmentDataSeeder extends Seeder
                     );
                 }
 
+                $supplier = new DocumentPartyDTO(
+                    $supplierName,
+                    null,
+                    null,
+                    Address::fromParts(
+                        'Mostecká 9',
+                        'Praha',
+                        '118 00',
+                        Country::CZ,
+                    ),
+                    null,
+                    null,
+                );
+                if ($contactId !== null) {
+                    // The form stores the contact as it loads it
+                    $contactDto = $this->useCases->run(
+                        $actor,
+                        new GetDocumentContact($owner, $contactId),
+                    );
+                    $supplier = DocumentPartyDTO::fromProfile($contactDto->profile);
+                }
+
                 $receivedDocument = $this->useCases->run(
                     $actor,
                     new CreateReceivedDocument(
@@ -1078,19 +1100,7 @@ final class DevelopmentDataSeeder extends Seeder
                             BusinessId::fromInt($business->id),
                             $contactId,
                             $accountId,
-                            new DocumentPartyDTO(
-                                $supplierName,
-                                null,
-                                null,
-                                Address::fromParts(
-                                    'Mostecká 9',
-                                    'Praha',
-                                    '118 00',
-                                    Country::CZ,
-                                ),
-                                null,
-                                null,
-                            ),
+                            $supplier,
                             null,
                             $document,
                             $document instanceof OtherExpense ? 'POJ-' . $user->id : null,

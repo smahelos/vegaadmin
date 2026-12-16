@@ -70,7 +70,6 @@ return [
         'bank_account_id' => 'Bank account',
         'contact_id' => 'Contact',
         'customer' => 'Client',
-        'save_customer_to_contacts' => 'Save the customer to contacts',
         'is_vat_payer' => 'VAT payer',
         'item_base' => 'Tax base',
         'language' => 'Document language',

@@ -57,12 +57,6 @@ final class ReceivedDocumentList extends Component
         return ReceivedDocumentSort::DATE->value;
     }
 
-    public function resetFilters(): void
-    {
-        $this->type = '';
-        $this->resetPage();
-    }
-
     public function render(ReceivedDocumentPresenter $presenter): View
     {
         $this->requireAllowed(ListReceivedDocuments::class);

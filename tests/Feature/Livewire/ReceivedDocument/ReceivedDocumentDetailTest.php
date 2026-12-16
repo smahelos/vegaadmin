@@ -320,6 +320,22 @@ final class ReceivedDocumentDetailTest extends TestCase
                     );
                 }
 
+                public function update(
+                    ReceivedDocumentId $id,
+                    WriteScope $scope,
+                    ReceivedDocumentWriteData $data,
+                    DocumentParties $parties,
+                    array $attachments,
+                ): ReceivedDocumentDTO {
+                    return $this->repository->update(
+                        $id,
+                        $scope,
+                        $data,
+                        $parties,
+                        $attachments,
+                    );
+                }
+
                 public function delete(ReceivedDocumentId $id, WriteScope $scope): void
                 {
                     throw new RuntimeException('Persistence failed');

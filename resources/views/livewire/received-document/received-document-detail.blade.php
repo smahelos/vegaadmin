@@ -1,4 +1,5 @@
 @use('App\Application\ReceivedDocument\Commands\DeleteReceivedDocument')
+@use('App\Application\ReceivedDocument\Commands\UpdateReceivedDocument')
 <div>
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1 class="main_title text-2xl md:text-3xl font-bold text-gray-900 dark:text-white leading-tight pt-3">
@@ -12,6 +13,10 @@
             <x-back-button />
             <x-icon-button icon="fa-list" :label="__('received_documents.actions.back_to_list')"
                 :href="route('frontend.received-documents.index', ['locale' => $locale])" />
+            @allowed(UpdateReceivedDocument::class)
+                <x-icon-button icon="fa-pencil-alt" tone="pink" :label="__('general.actions.edit')"
+                    :href="route('frontend.received-documents.edit', ['locale' => $locale, 'document' => $document->id->value])" />
+            @endallowed
             @allowed(DeleteReceivedDocument::class)
                 <x-icon-button icon="fa-trash-alt" tone="red" :label="__('general.actions.delete')" wire:click="askDelete" />
             @endallowed

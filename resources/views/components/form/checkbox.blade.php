@@ -2,11 +2,12 @@
     'model',
     'label',
     'hint' => null,
+    'live' => false,
 ])
 
 <div {{ $attributes->only('class') }}>
     <label class="flex items-center gap-2 text-base text-gray-900 dark:text-white">
-        <input type="checkbox" id="{{ $model }}" wire:model="{{ $model }}"
+        <input type="checkbox" id="{{ $model }}" @if ($live) wire:model.live="{{ $model }}" @else wire:model="{{ $model }}" @endif
             class="rounded-sm border-blue-100 text-indigo-600 focus:ring-indigo-600">
         {{ $label }}
     </label>

@@ -17,6 +17,9 @@ return [
         'postal_code' => 'Postcode',
         'country' => 'Country',
         'owner' => 'Owner',
+        'business' => 'My business',
+        'contact' => 'Contact',
+        'save_to_contacts' => 'Save to contacts',
     ],
     'hints' => [
         'logo' => 'PNG, JPG or WebP up to 2 MB. Each document keeps its own copy.',
@@ -25,7 +28,7 @@ return [
         'document_business_account' => 'The account belongs to the selected My business (supplier). Changing the account copies its current details to the invoice; otherwise the saved snapshot is kept.',
         'document_contact_account' => 'The account belongs to the selected contact (supplier). Leave the selection empty to enter an optional one-off account below for this expense only.',
         'document_business_snapshot' => 'Details of the selected My business on this document. Changing the business loads its current details; editing with the same business keeps the saved snapshot.',
-        'document_contact_loaded' => 'Current details of the selected contact. They will be copied to the document on save.',
+        'document_contact_loaded' => 'Details of the selected contact. They are saved to the document as shown here; changes apply to this document only and the contact stays unchanged.',
         'document_contact_correction' => 'Saved contact snapshot. You can correct these details on this document only; the contact will stay unchanged.',
         'document_contact_manual' => 'One-off details for this document only. No contact will be created.',
         'document_selected_account' => 'Selected supplier account from the contact. These are the details copied to this expense; the account cannot be edited here.',
@@ -37,6 +40,10 @@ return [
     ],
     'placeholders' => [
         'search' => 'Search by name, short name, company number, email or town',
+        'search_contact' => 'Search by name, company number or email...',
+        'select_business' => 'Select a business...',
+        'no_account' => 'No bank account',
+        'one_off_account' => 'Other account (one-off)',
     ],
     'actions' => [
         'upload_logo' => 'Upload logo',
@@ -47,9 +54,14 @@ return [
         'reset_filters' => 'Clear search',
         'open_duplicate' => 'Open the existing record',
         'save_anyway' => 'Save anyway',
+        'clear_contact' => 'Remove contact',
+        'use_contact' => 'Use this contact',
+        'fill_in' => 'Fill in',
     ],
     'messages' => [
         'no_logo' => 'No logo.',
+        'document_party_empty' => 'Not filled in yet.',
+        'document_party_invalid' => 'The details contain errors; edit them.',
         'document_profile_loading' => 'Loading contact details…',
         'document_profile_unavailable' => 'The contact details could not be loaded. Select the contact again.',
         'incomplete_document_address' => 'The contact has no complete document address. Complete it in contacts.',
@@ -66,6 +78,8 @@ return [
             'name' => 'same name',
             'email' => 'same email',
         ],
+        'no_contacts_found' => 'No contact found.',
+        'contact_exists' => 'The contact :name with the same company number already exists.',
     ],
     'validation' => [
         'missing_country' => 'Choose the country of registration.',

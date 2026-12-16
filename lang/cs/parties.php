@@ -17,6 +17,9 @@ return [
         'postal_code' => 'PSČ',
         'country' => 'Země',
         'owner' => 'Vlastník',
+        'business' => 'Moje firma',
+        'contact' => 'Kontakt',
+        'save_to_contacts' => 'Uložit do kontaktů',
     ],
     'hints' => [
         'logo' => 'PNG, JPG nebo WebP do 2 MB. Doklad si uchová vlastní kopii.',
@@ -25,7 +28,7 @@ return [
         'document_business_account' => 'Účet patří vybrané Mojí firmě (dodavateli). Při změně účtu se jeho údaje zkopírují na fakturu; uložený snímek se jinak zachová.',
         'document_contact_account' => 'Účet patří vybranému kontaktu (dodavateli). Bez výběru účtu můžete níže zadat jednorázový účet pouze pro tento výdaj.',
         'document_business_snapshot' => 'Údaje vybrané Mojí firmy na tomto dokladu. Změna firmy načte její aktuální údaje; při editaci stejné firmy se zachová uložený snímek.',
-        'document_contact_loaded' => 'Načtené údaje vybraného kontaktu. Při uložení se zkopírují na doklad.',
+        'document_contact_loaded' => 'Údaje vybraného kontaktu. Na doklad se uloží tak, jak je zde vidíte; úpravy platí pouze pro tento doklad a kontakt se nezmění.',
         'document_contact_correction' => 'Uložený snímek kontaktu. Údaje můžete opravit pouze na tomto dokladu; kontakt se nezmění.',
         'document_contact_manual' => 'Jednorázové údaje pouze pro tento doklad. Kontakt se nevytvoří.',
         'document_selected_account' => 'Vybraný účet dodavatele z kontaktu. Zobrazen je snímek pro tento výdaj; údaje účtu zde nelze měnit.',
@@ -37,6 +40,10 @@ return [
     ],
     'placeholders' => [
         'search' => 'Hledat podle názvu, zkratky, IČO, e-mailu nebo města',
+        'search_contact' => 'Hledat podle názvu, IČO nebo e-mailu...',
+        'select_business' => 'Vyberte firmu...',
+        'no_account' => 'Bez bankovního účtu',
+        'one_off_account' => 'Jiný účet (jednorázový)',
     ],
     'actions' => [
         'upload_logo' => 'Nahrát logo',
@@ -47,9 +54,14 @@ return [
         'reset_filters' => 'Zrušit hledání',
         'open_duplicate' => 'Otevřít existující záznam',
         'save_anyway' => 'Přesto uložit',
+        'clear_contact' => 'Odebrat kontakt',
+        'use_contact' => 'Použít tento kontakt',
+        'fill_in' => 'Vyplnit',
     ],
     'messages' => [
         'no_logo' => 'Bez loga.',
+        'document_party_empty' => 'Údaje nejsou vyplněné.',
+        'document_party_invalid' => 'Údaje obsahují chyby, upravte je.',
         'document_profile_loading' => 'Načítání údajů kontaktu…',
         'document_profile_unavailable' => 'Údaje kontaktu se nepodařilo načíst. Vyberte kontakt znovu.',
         'incomplete_document_address' => 'Kontakt nemá úplnou adresu pro doklad. Doplňte ji v kontaktech.',
@@ -66,6 +78,8 @@ return [
             'name' => 'stejný název',
             'email' => 'stejný e-mail',
         ],
+        'no_contacts_found' => 'Žádný kontakt nenalezen.',
+        'contact_exists' => 'Kontakt :name se stejným IČO už existuje.',
     ],
     'validation' => [
         'missing_country' => 'Zvolte zemi registrace.',

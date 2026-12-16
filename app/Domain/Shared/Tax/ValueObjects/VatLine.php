@@ -21,6 +21,38 @@ final readonly class VatLine
         public Money $vat,
     ) {}
 
+    /**
+     * The VAT line of a receipt that states only the total of the rate (§ 37 písm. b ZDPH): the VAT is
+     * total × r / (10 000 + r) with r the rate in hundredths of a percent, so the division by an integer is exact
+     * before its one rounding to 2 places half up; the base is the rest. It equals total − total / (1 + rate) without
+     * an intermediate rounding.
+     *
+     * @throws InvalidArgumentException when the rate is not a decimal with at most two decimal places
+     */
+    public static function fromReceiptTotal(string $rate, Money $total): self
+    {
+        $rate = self::normalizedRate($rate);
+        $parts = explode('.', $rate);
+        $fraction = $parts[1] ?? '';
+        if (strlen($fraction) > 2) {
+            throw new InvalidArgumentException('A receipt rate has at most two decimal places: ' . $rate);
+        }
+
+        $hundredths = (int) ($parts[0] . str_pad(
+            $fraction,
+            2,
+            '0',
+        ));
+        $product = $total->multiply($hundredths);
+        $vat = $product->divideRounding(10000 + $hundredths);
+
+        return new self(
+            $rate,
+            $total->subtract($vat),
+            $vat,
+        );
+    }
+
     public function total(): Money
     {
         return $this->base->add($this->vat);

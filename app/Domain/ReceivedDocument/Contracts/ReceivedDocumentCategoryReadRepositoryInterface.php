@@ -42,5 +42,12 @@ interface ReceivedDocumentCategoryReadRepositoryInterface
      */
     public function namesById(ReadScope $scope, array $ids): array;
 
+    /**
+     * The names of the owner's active categories, the ones a new line can take, by name.
+     *
+     * @return array<int, string> name by category id
+     */
+    public function activeNames(ReadScope $scope): array;
+
     public function isUsed(ReceivedDocumentCategoryId $id, ReadScope $scope): bool;
 }

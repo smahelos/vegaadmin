@@ -14,6 +14,7 @@ use App\Domain\Party\Exceptions\ContactNotFoundException;
 use App\Domain\Party\ValueObjects\BankAccountId;
 use App\Domain\Party\ValueObjects\ContactId;
 use App\Domain\ReceivedDocument\Contracts\ReceivedDocumentWriteRepositoryInterface;
+use App\Domain\ReceivedDocument\DTO\ReceivedDocumentWriteData;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryArchivedException;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentCategoryNotFoundException;
 use App\Domain\ReceivedDocument\Exceptions\ReceivedDocumentDuplicateException;
@@ -303,7 +304,7 @@ final class ReceivedDocumentUseCasesTest extends TestCase
     }
 
     #[Test]
-    public function a_contact_its_account_and_its_logo_are_copied_and_the_entered_supplier_is_ignored(): void
+    public function the_contact_its_account_and_its_logo_are_stored(): void
     {
         Storage::fake('public');
         $disk = Storage::disk('public');
@@ -655,6 +656,59 @@ final class ReceivedDocumentUseCasesTest extends TestCase
         $this->assertDatabaseMissing('received_document_lines', ['document_id' => $created->id->value]);
     }
 
+    #[Test]
+    public function a_one_off_supplier_saved_to_the_contacts_becomes_the_documents_contact(): void
+    {
+        $user = $this->frontendUser();
+        [$business] = $this->issuerOf($user);
+
+        $created = $this->createReceivedDocument(
+            $user,
+            $this->savingSupplier(
+                $this->receivedDocumentData(
+                    $business,
+                    $this->receiptNumbered($user, 'UC-3'),
+                ),
+            ),
+        );
+
+        $contactQuery = Contact::where('user_id', $user->id);
+        $contact = $contactQuery->sole();
+        $this->assertSame('One-off supplier', $contact->name);
+        $this->assertTrue($contact->is_vat_payer);
+        $this->assertTrue(
+            $created->parties->contactId?->equals(
+                ContactId::fromInt($contact->id),
+            ),
+        );
+    }
+
+    #[Test]
+    public function saving_the_supplier_beyond_the_contact_limit_stores_nothing(): void
+    {
+        $user = $this->frontendUser();
+        [$business] = $this->issuerOf($user);
+        $this->limitFrontendUser(LimitedEntity::CONTACT, 0);
+
+        try {
+            $this->createReceivedDocument(
+                $user,
+                $this->savingSupplier(
+                    $this->receivedDocumentData(
+                        $business,
+                        $this->otherExpense($user),
+                    ),
+                ),
+            );
+            $this->fail('The supplier was saved beyond the contact limit');
+        } catch (EntityLimitExceededException $exception) {
+            $this->assertSame(LimitedEntity::CONTACT, $exception->entity);
+        }
+
+        $this->assertDatabaseMissing('received_documents', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('contacts', ['user_id' => $user->id]);
+    }
+
     private function receiptNumbered(User $owner, string $number): Receipt
     {
         $total = $this->czk('80.00');
@@ -684,6 +738,21 @@ final class ReceivedDocumentUseCasesTest extends TestCase
         $addressFactory->create(['business_id' => null, 'contact_id' => $contact->id]);
 
         return $contact;
+    }
+
+    private function savingSupplier(ReceivedDocumentWriteData $data): ReceivedDocumentWriteData
+    {
+        return new ReceivedDocumentWriteData(
+            $data->businessId,
+            null,
+            null,
+            $data->supplier,
+            $data->account,
+            $data->document,
+            $data->reference,
+            $data->note,
+            saveSupplierToContacts: true,
+        );
     }
 
     private function czk(string $amount): Money

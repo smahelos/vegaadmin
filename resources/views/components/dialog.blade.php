@@ -2,6 +2,7 @@
     'title',
     'close',
     'description' => null,
+    'wide' => false,
 ])
 
 {{-- A modal dialog of a Livewire component, rendered while the component keeps it open; $close is the closing action.
@@ -10,7 +11,8 @@
      A button disabled while its request runs drops the focus to the page; the dialog gives it back afterwards.
      When the component removes the dialog, the focus returns to the opening button, or to the component's status
      message when the action removed that button too (an archived row) or the browser did not focus it (Safari).
-     A click closes the dialog only when it starts and ends on the backdrop, not when a drag crosses the panel's edge --}}
+     A click closes the dialog only when it starts and ends on the backdrop, not when a drag crosses the panel's edge.
+     A wide dialog holds a group of form fields --}}
 <dialog wire:ignore.self x-data="{
         opener: document.activeElement,
         focused: null,
@@ -40,7 +42,11 @@
     x-on:focusin="focused = $event.target" x-on:cancel.prevent="$wire.call(@js($close))" x-on:mousedown="onBackdrop = $event.target === $el" x-on:mouseup="onBackdrop = onBackdrop && $event.target === $el"
     x-on:click.self="onBackdrop && $wire.call(@js($close))"
     :aria-labelledby="$id('dialog-title')" @if ($description !== null) :aria-describedby="$id('dialog-description')" @endif
-    class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg bg-white dark:bg-gray-800 shadow-xl text-left backdrop:bg-black/50">
+    @class([
+        'm-auto w-[calc(100%-2rem)] rounded-lg bg-white dark:bg-gray-800 shadow-xl text-left backdrop:bg-black/50',
+        'max-w-3xl' => $wide,
+        'max-w-lg' => ! $wide,
+    ])>
     <div class="p-6 space-y-4">
         <h3 :id="$id('dialog-title')" class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
         @if ($description !== null)

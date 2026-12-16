@@ -9,17 +9,34 @@ return [
         'index' => 'Ausgaben',
         'empty' => 'Sie haben noch keine Ausgaben.',
         'delete' => 'Ausgabe löschen',
+        'create' => 'Neue Ausgabe',
+        'edit' => 'Ausgabe bearbeiten',
     ],
     'filters' => [
         'all_types' => 'Alle Arten',
-        'reset' => 'Filter zurücksetzen',
     ],
     'sections' => [
         'document' => 'Beleg',
     ],
+    'hints' => [
+        'tax_point_date' => 'Ein leeres Leistungsdatum wird mit dem Ausstellungsdatum ausgefüllt.',
+        'receipt_total' => 'Geben Sie bei einer Quittung den Gesamtbetrag jedes Steuersatzes ein; Bemessungsgrundlage und Umsatzsteuer werden berechnet. Weist die Quittung sie aus, überschreiben Sie sie entsprechend.',
+        'lines' => 'Solange die Ausgabe eine Zeile hat, übernimmt diese den Betrag des ganzen Belegs. Für mehrere Kategorien teilen Sie sie in mehrere Zeilen auf; bei einem Beleg mit Umsatzsteuer ergeben die Bemessungsgrundlagen der Zeilen je Steuersatz die Aufstellung.',
+        'attachments' => 'PDF, JPG oder PNG, jeweils bis 10 MB.',
+    ],
+    'placeholders' => [
+        'category' => 'Kategorie auswählen',
+    ],
     'actions' => [
         'back_to_list' => 'Zurück zur Ausgabenliste',
         'download_attachment' => 'Anhang :number',
+        'create' => 'Neue Ausgabe',
+        'add_line' => 'Zeile hinzufügen',
+        'remove_line' => 'Zeile entfernen',
+        'add_vat_line' => 'Steuersatz hinzufügen',
+        'remove_vat_line' => 'Steuersatz entfernen',
+        'remove_attachment' => 'Entfernen',
+        'upload_attachments' => 'Anhänge hochladen',
     ],
     'types' => [
         'received_invoice' => 'Eingangsrechnung',
@@ -63,6 +80,7 @@ return [
             'rate' => 'Steuersatz',
             'base' => 'Bemessungsgrundlage',
             'vat' => 'Umsatzsteuer',
+            'total' => 'Gesamt inkl. USt.',
         ],
     ],
     'messages' => [
@@ -70,6 +88,14 @@ return [
         'deleted' => 'Die Ausgabe wurde gelöscht.',
         'confirm_delete' => 'Die Ausgabe wird samt ihren Anhängen gelöscht und kann nicht wiederhergestellt werden. Ein Mehrwertsteuerzahler muss Steuerbelege über empfangene Leistungen 10 Jahre ab dem Ende des Besteuerungszeitraums aufbewahren, in dem die Leistung erbracht wurde (§ 35 des tschechischen Mehrwertsteuergesetzes).',
         'no_attachments' => 'Die Ausgabe hat keine Anhänge.',
+        'created' => 'Die Ausgabe wurde gespeichert.',
+        'updated' => 'Die Ausgabe wurde aktualisiert.',
+    ],
+    'validation' => [
+        'lines_do_not_match_total' => 'Die Zeilenbeträge ergeben nicht den Gesamtbetrag des Belegs.',
+        'lines_do_not_match_vat_summary' => 'Die Bemessungsgrundlagen der Zeilen je Steuersatz müssen die Bemessungsgrundlage dieses Satzes in der Aufstellung ergeben, und jede Zeile braucht einen Steuersatz der Aufstellung.',
+        'receipt_above_limit' => 'Eine Quittung (vereinfachter Steuerbeleg) darf höchstens 10 000 CZK betragen. Erfassen Sie eine höhere Ausgabe als Eingangsrechnung.',
+        'duplicate' => 'Sie haben bereits einen Beleg mit dieser Nummer vom selben Lieferanten.',
     ],
     'categories' => [
         'entity' => [

@@ -129,9 +129,14 @@ $registrar->group(
                         $route->whereNumber('document');
                         $route->name('frontend.corrective-documents.destroy');
 
-                        // Received documents; the form comes with the branch ls-received-document-form
+                        // Received documents
                         $resource = Route::resource('received-documents', ReceivedDocumentController::class);
-                        $resource->only(['index', 'show']);
+                        $resource->only([
+                            'index',
+                            'create',
+                            'show',
+                            'edit',
+                        ]);
                         $resource->parameters(['received-documents' => 'document']);
                         $resource->names('frontend.received-documents');
                         $resource->whereNumber('document');

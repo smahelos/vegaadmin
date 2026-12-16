@@ -1,21 +1,13 @@
 <div>
+<x-tabs>
+    <x-tab :active="$type === ''" wire:click="$set('type', '')">{{ __('received_documents.filters.all_types') }}</x-tab>
+    @foreach ($types as $documentType)
+        <x-tab :active="$type === $documentType->value" wire:click="$set('type', '{{ $documentType->value }}')">
+            {{ __('received_documents.types.' . $documentType->value) }}
+        </x-tab>
+    @endforeach
+</x-tabs>
 <x-form.card class="mb-8">
-    <div>
-        <label for="received-document-type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('received_documents.fields.type') }}</label>
-        <div class="mb-4 mt-1 flex gap-2">
-            <select id="received-document-type" wire:model.live="type" class="form-select block w-full md:w-72 rounded-sm border-blue-100 dark:border-gray-600 focus:border-indigo-600 focus:ring-indigo-600 text-base py-2 bg-blue-50 dark:bg-gray-700 dark:text-gray-200 enabled:cursor-pointer">
-                <option value="">{{ __('received_documents.filters.all_types') }}</option>
-                @foreach ($types as $documentType)
-                    <option value="{{ $documentType->value }}">{{ __('received_documents.types.' . $documentType->value) }}</option>
-                @endforeach
-            </select>
-            @if ($type !== '')
-                <x-icon-button icon="fa-filter-circle-xmark" :label="__('received_documents.filters.reset')"
-                    wire:click="resetFilters" tone="red" class="shrink-0" />
-            @endif
-        </div>
-    </div>
-
     @if ($documents->total() > 0)
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">

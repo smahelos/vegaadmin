@@ -70,7 +70,6 @@ return [
         'bank_account_id' => 'Bankovní účet',
         'contact_id' => 'Kontakt',
         'customer' => 'Odběratel',
-        'save_customer_to_contacts' => 'Uložit odběratele do kontaktů',
         'is_vat_payer' => 'Plátce DPH',
         'item_base' => 'Základ',
         'language' => 'Jazyk dokladu',
