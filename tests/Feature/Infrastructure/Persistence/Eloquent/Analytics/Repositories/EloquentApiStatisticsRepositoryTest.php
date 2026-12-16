@@ -22,6 +22,7 @@ use App\Models\Contact;
 use App\Models\IssuedDocument;
 use App\Models\PaymentMethod;
 use App\Models\ReceivedDocument;
+use App\Models\ReceivedVatLine;
 use App\Models\User;
 use App\Models\VatLine;
 use DateTimeImmutable;
@@ -471,7 +472,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
     }
 
     #[Test]
-    public function expenses_sum_the_users_expenses_in_the_range_by_month(): void
+    public function expenses_sum_the_base_of_the_users_received_documents_in_the_range_by_month(): void
     {
         $receivedDocumentFactory = ReceivedDocument::factory();
         foreach (
@@ -503,6 +504,45 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
                 'total' => 30,
             ],
         );
+        // A document with VAT counts its base, not its total with the VAT
+        $documentWithVat = $receivedDocumentFactory->create(
+            [
+                'user_id' => $this->owner->value,
+                'type' => ReceivedDocumentType::RECEIVED_INVOICE->value,
+                'number' => 'FV-' . uniqid(),
+                'issue_date' => '2026-01-25',
+                'tax_point_date' => '2026-01-25',
+                'received_date' => '2026-01-26',
+                'expense_date' => null,
+                'is_customer_vat_payer' => true,
+                'is_supplier_vat_payer' => true,
+                'total' => 177,
+            ],
+        );
+        $vatLineQuery = ReceivedVatLine::query();
+        foreach (
+            [
+                [
+                    '21.00',
+                    100,
+                    21,
+                ],
+                [
+                    '12.00',
+                    50,
+                    6,
+                ],
+            ] as [$rate, $base, $vat]
+        ) {
+            $vatLineQuery->create(
+                [
+                    'document_id' => $documentWithVat->id,
+                    'rate' => $rate,
+                    'base' => $base,
+                    'vat' => $vat,
+                ],
+            );
+        }
         $receivedDocumentFactory->create(['expense_date' => '2026-01-10', 'total' => 999]);
 
         $rows = $this->statistics(
@@ -520,7 +560,7 @@ final class EloquentApiStatisticsRepositoryTest extends TestCase
             [
                 [
                     'month' => '2026-01',
-                    'amount' => 230.0,
+                    'amount' => 380.0,
                     'type' => 'expense',
                 ],
             ],

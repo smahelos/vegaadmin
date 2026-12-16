@@ -110,7 +110,20 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
     ): array {
         // The month of the DUZP, of the date for an other expense (docs/design/DESIGN_RECEIVED_DOCUMENTS.md)
         $date = 'COALESCE(received_documents.tax_point_date, received_documents.expense_date)';
+        // A document with VAT counts its base from the VAT summary, a document without VAT has no VAT lines
+        $vat = DB::table('received_vat_lines');
+        $vat->select('document_id');
+        $vat->selectRaw('SUM(base) AS base');
+        $vat->groupBy('document_id');
+
         $query = ReceivedDocument::query();
+        $query->leftJoinSub(
+            $vat,
+            'received_vat',
+            'received_vat.document_id',
+            '=',
+            'received_documents.id',
+        );
         $query->where('received_documents.user_id', $scope->owner->value);
         $query->whereRaw(
             $date . ' >= ?',
@@ -125,7 +138,9 @@ final class EloquentApiStatisticsRepository implements ApiStatisticsRepository
         );
         $query->select(
             DB::raw('DATE_FORMAT(' . $date . ', "%Y-%m") as month'),
-            DB::raw('SUM(received_documents.total) as amount'),
+            DB::raw(
+                'SUM(COALESCE(received_vat.base, received_documents.total)) as amount',
+            ),
             DB::raw('"expense" as type'),
         );
         $query->groupBy('month');

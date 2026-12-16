@@ -1,6 +1,6 @@
 # ReceivedDocument context
 
-Status: maintained map of the code on `main`, last checked 2026-12-16. Start with [the system overview](OVERVIEW.md). The parties a received document stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The model follows [the technical design](../design/DESIGN_RECEIVED_DOCUMENTS.md); the statistics are the last branch of step 13 in [TECH_DEBT](../TECH_DEBT.md#step-13-received-documents).
+Status: maintained map of the code on `main`, last checked 2026-12-16. Start with [the system overview](OVERVIEW.md). The parties a received document stores are described in [PARTY.md](PARTY.md#parties-on-documents), the entity limit in [USER.md](USER.md#entity-limits), money in `rules/domain.md`. The model follows [the technical design](../design/DESIGN_RECEIVED_DOCUMENTS.md).
 
 The documents the user receives and pays, of three types (`ReceivedDocumentType`): a received invoice, a receipt and an other expense, each with a supplier, the own business, lines in the user's categories and attachments. The interface calls them "Výdaje" (`received_documents.entity.*`), as [D-051](../adr/D-051-received-documents.md) decides. The frontend creates, edits, lists, shows and deletes the owner's documents, downloads their attachments and manages the user's categories; the admin only lists and shows them; the dashboard chart (Analytics) sums them. Composition root: `ReceivedDocumentServiceProvider`.
 
@@ -87,7 +87,7 @@ PDF, JPG or PNG up to 10 MB (validated by the form), stored by `PrivateReceivedD
 
 ## Received documents in statistics and limits
 
-- The dashboard chart "revenue and expenses" sums `received_documents.total` by the month of `COALESCE(tax_point_date, expense_date)` through Analytics' `GetRevenueExpenses` (`EloquentApiStatisticsRepository::expenses()`); amounts in different currencies are added together ("Dashboard statistics sum amounts across currencies" in [TECH_DEBT](../TECH_DEBT.md)).
+- The dashboard chart "revenue and expenses" sums the base of a document with VAT from its `received_vat_lines` and the `total` of a document without VAT by the month of `COALESCE(tax_point_date, expense_date)` through Analytics' `GetRevenueExpenses` (`EloquentApiStatisticsRepository::expenses()`); amounts in different currencies are added together ("Dashboard statistics sum amounts across currencies" in [TECH_DEBT](../TECH_DEBT.md)).
 - `EloquentLimitedEntityCounter` counts the received documents created in the quota window; the admin entity usage shows the owner's received document quota (`GetEntityUsage`).
 
 ## Events
