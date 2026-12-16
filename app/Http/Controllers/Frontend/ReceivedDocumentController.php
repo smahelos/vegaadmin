@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Pages of the received documents; the Livewire components on them run the use cases. The detail runs its Query
- * first, so a missing permission is a 403 and another user's document a 404 before the page renders.
+ * first, so a missing permission is a 403 and another user's document a 404 before the page renders. The component
+ * runs it again to render: the same exception thrown there arrives wrapped in ViewException, which ExceptionHandling
+ * does not map, and would be a 500 (docs/system/OVERVIEW.md, Detail pages).
  */
 final class ReceivedDocumentController extends Controller
 {
