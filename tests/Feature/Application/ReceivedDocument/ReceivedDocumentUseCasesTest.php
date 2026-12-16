@@ -30,6 +30,8 @@ use App\Domain\Shared\Tax\ValueObjects\VatLine;
 use App\Domain\User\Enums\LimitedEntity;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\Exceptions\EntityLimitExceededException;
+use App\Domain\User\Exceptions\PermissionDeniedException;
+use App\Domain\User\ValueObjects\UserId;
 use App\Models\Address;
 use App\Models\BankAccount;
 use App\Models\Contact;
@@ -586,17 +588,13 @@ final class ReceivedDocumentUseCasesTest extends TestCase
     #[Test]
     public function deleting_another_owners_received_document_is_not_found_and_keeps_it(): void
     {
-        $admin = $this->backendUser(Permission::RECEIVED_DOCUMENT_DELETE);
         $owner = $this->frontendUser();
         $receivedDocumentFactory = ReceivedDocument::factory();
         $receivedDocument = $receivedDocumentFactory->create();
-        $useCases = $this->app->make(AuthorizingUseCaseRunnerInterface::class);
 
         try {
-            $useCases->run(
-                Actor::admin(
-                    $this->idOf($admin),
-                ),
+            $this->runAs(
+                $this->idOf($owner),
                 new DeleteReceivedDocument(
                     $this->idOf($owner),
                     ReceivedDocumentId::fromInt($receivedDocument->id),
@@ -609,9 +607,32 @@ final class ReceivedDocumentUseCasesTest extends TestCase
     }
 
     #[Test]
+    public function an_admin_cannot_delete_a_received_document(): void
+    {
+        $admin = $this->backendUser(Permission::RECEIVED_DOCUMENT_VIEW);
+        $receivedDocumentFactory = ReceivedDocument::factory();
+        $receivedDocument = $receivedDocumentFactory->create();
+        $useCases = $this->app->make(AuthorizingUseCaseRunnerInterface::class);
+
+        try {
+            $useCases->run(
+                Actor::admin(
+                    $this->idOf($admin),
+                ),
+                new DeleteReceivedDocument(
+                    UserId::fromInt($receivedDocument->user_id),
+                    ReceivedDocumentId::fromInt($receivedDocument->id),
+                ),
+            );
+            $this->fail('An admin deleted a received document');
+        } catch (PermissionDeniedException) {
+            $this->assertModelExists($receivedDocument);
+        }
+    }
+
+    #[Test]
     public function deleting_a_received_document_deletes_its_lines_and_vat_summary(): void
     {
-        $admin = $this->backendUser(Permission::RECEIVED_DOCUMENT_DELETE);
         $owner = $this->frontendUser();
         [$business] = $this->issuerOf($owner);
         $created = $this->createReceivedDocument(
@@ -621,12 +642,9 @@ final class ReceivedDocumentUseCasesTest extends TestCase
                 $this->otherExpense($owner),
             ),
         );
-        $useCases = $this->app->make(AuthorizingUseCaseRunnerInterface::class);
 
-        $useCases->run(
-            Actor::admin(
-                $this->idOf($admin),
-            ),
+        $this->runAs(
+            $this->idOf($owner),
             new DeleteReceivedDocument(
                 $this->idOf($owner),
                 $created->id,

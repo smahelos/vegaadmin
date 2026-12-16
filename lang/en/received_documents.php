@@ -5,6 +5,22 @@ return [
         'singular' => 'Expense',
         'plural' => 'Expenses',
     ],
+    'titles' => [
+        'index' => 'Expenses',
+        'empty' => 'You have no expenses yet.',
+        'delete' => 'Delete expense',
+    ],
+    'filters' => [
+        'all_types' => 'All types',
+        'reset' => 'Reset filter',
+    ],
+    'sections' => [
+        'document' => 'Document',
+    ],
+    'actions' => [
+        'back_to_list' => 'Back to the expense list',
+        'download_attachment' => 'Attachment :number',
+    ],
     'types' => [
         'received_invoice' => 'Received invoice',
         'receipt' => 'Receipt',
@@ -14,6 +30,7 @@ return [
         'type' => 'Type',
         'user_id' => 'Owner',
         'supplier' => 'Supplier',
+        'payee' => 'Payee',
         'customer' => 'Customer',
         'number' => 'Document number',
         'reference' => 'Reference',
@@ -50,6 +67,9 @@ return [
     ],
     'messages' => [
         'limit_exceeded' => 'You have reached your plan\'s monthly limit of expenses (:limit).',
+        'deleted' => 'The expense has been deleted.',
+        'confirm_delete' => 'The expense will be deleted together with its attachments and cannot be restored. A VAT payer must keep tax documents of received supplies for 10 years from the end of the tax period in which the supply took place (section 35 of the Czech VAT Act).',
+        'no_attachments' => 'The expense has no attachments.',
     ],
     'categories' => [
         'entity' => [

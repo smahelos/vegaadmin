@@ -7,13 +7,14 @@ namespace Database\Factories;
 use App\Domain\ReceivedDocument\Enums\ReceivedDocumentType;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Models\ReceivedDocument;
+use App\Models\ReceivedDocumentCategory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * An other expense without lines, the type with the fewest required columns; documents with lines and a VAT
- * summary are created through CreateReceivedDocument.
+ * An other expense with one line for its whole total in a new category of the owner, the type with the fewest
+ * required columns; documents with more lines or a VAT summary are created through CreateReceivedDocument.
  *
  * @extends Factory<ReceivedDocument>
  */
@@ -42,5 +43,24 @@ class ReceivedDocumentFactory extends Factory
             ...$this->party('supplier'),
             ...$this->party('customer'),
         ];
+    }
+
+    /** The mapper builds an other expense only with lines that add up to its total. */
+    public function configure(): static
+    {
+        return $this->afterCreating(
+            function (ReceivedDocument $document): void {
+                $categoryFactory = ReceivedDocumentCategory::factory();
+                $category = $categoryFactory->create(['user_id' => $document->user_id]);
+                $lines = $document->lines();
+                $lines->create(
+                    [
+                        'description' => 'Expense',
+                        'category_id' => $category->id,
+                        'amount' => $document->total,
+                    ],
+                );
+            },
+        );
     }
 }

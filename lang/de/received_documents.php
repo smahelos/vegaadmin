@@ -5,6 +5,22 @@ return [
         'singular' => 'Ausgabe',
         'plural' => 'Ausgaben',
     ],
+    'titles' => [
+        'index' => 'Ausgaben',
+        'empty' => 'Sie haben noch keine Ausgaben.',
+        'delete' => 'Ausgabe löschen',
+    ],
+    'filters' => [
+        'all_types' => 'Alle Arten',
+        'reset' => 'Filter zurücksetzen',
+    ],
+    'sections' => [
+        'document' => 'Beleg',
+    ],
+    'actions' => [
+        'back_to_list' => 'Zurück zur Ausgabenliste',
+        'download_attachment' => 'Anhang :number',
+    ],
     'types' => [
         'received_invoice' => 'Eingangsrechnung',
         'receipt' => 'Kassenbeleg',
@@ -14,6 +30,7 @@ return [
         'type' => 'Art',
         'user_id' => 'Eigentümer',
         'supplier' => 'Lieferant',
+        'payee' => 'Zahlungsempfänger',
         'customer' => 'Kunde',
         'number' => 'Belegnummer',
         'reference' => 'Referenz',
@@ -50,6 +67,9 @@ return [
     ],
     'messages' => [
         'limit_exceeded' => 'Sie haben das monatliche Ausgabenlimit Ihres Tarifs erreicht (:limit).',
+        'deleted' => 'Die Ausgabe wurde gelöscht.',
+        'confirm_delete' => 'Die Ausgabe wird samt ihren Anhängen gelöscht und kann nicht wiederhergestellt werden. Ein Mehrwertsteuerzahler muss Steuerbelege über empfangene Leistungen 10 Jahre ab dem Ende des Besteuerungszeitraums aufbewahren, in dem die Leistung erbracht wurde (§ 35 des tschechischen Mehrwertsteuergesetzes).',
+        'no_attachments' => 'Die Ausgabe hat keine Anhänge.',
     ],
     'categories' => [
         'entity' => [

@@ -40,6 +40,10 @@ Every context uses User (permissions, limits) and Shared. Beyond those, Invoice 
 5. The ports are implemented by Eloquent repositories and mappers in `app/Infrastructure/Persistence/Eloquent/<Context>/` (`rules/persistence.md`).
 6. Domain events go through `EventPublisherInterface`; Laravel listeners run after the commit (`rules/architecture.md`, Events).
 
+### Detail pages
+
+A frontend detail page (contact, business, received document) is a controller action that renders a Livewire component. The controller runs the detail Query and passes only the id; the component runs the same Query again in `render()`, so the first load reads the record twice. The first run is what makes a missing permission a 403 and another user's record a 404: an exception thrown while Blade renders the component arrives wrapped in `Illuminate\View\ViewException`, which hands the response only to an exception with its own `render()`. The domain exceptions have none, `ExceptionHandling` maps them by class and does not see the wrapped one, and the page would answer 500. The component queries on every render because Livewire keeps only its public properties between requests, and a DTO kept there would travel to the browser in the snapshot and go stale after the component's own actions.
+
 ## Events
 
 Wired in `EventServiceProvider`.

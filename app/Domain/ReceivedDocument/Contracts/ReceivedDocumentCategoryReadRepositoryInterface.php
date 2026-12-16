@@ -34,5 +34,13 @@ interface ReceivedDocumentCategoryReadRepositoryInterface
         bool $ascending,
     ): PaginatedResult;
 
+    /**
+     * The names of the owner's categories among the given ones, archived included; another owner's are left out.
+     *
+     * @param  list<ReceivedDocumentCategoryId>  $ids
+     * @return array<int, string> name by category id
+     */
+    public function namesById(ReadScope $scope, array $ids): array;
+
     public function isUsed(ReceivedDocumentCategoryId $id, ReadScope $scope): bool;
 }

@@ -5,6 +5,22 @@ return [
         'singular' => 'Výdavok',
         'plural' => 'Výdavky',
     ],
+    'titles' => [
+        'index' => 'Výdavky',
+        'empty' => 'Zatiaľ nemáte žiadne výdavky.',
+        'delete' => 'Zmazať výdavok',
+    ],
+    'filters' => [
+        'all_types' => 'Všetky typy',
+        'reset' => 'Zrušiť filter',
+    ],
+    'sections' => [
+        'document' => 'Doklad',
+    ],
+    'actions' => [
+        'back_to_list' => 'Späť na zoznam výdavkov',
+        'download_attachment' => 'Príloha :number',
+    ],
     'types' => [
         'received_invoice' => 'Prijatá faktúra',
         'receipt' => 'Pokladničný doklad',
@@ -14,6 +30,7 @@ return [
         'type' => 'Typ',
         'user_id' => 'Vlastník',
         'supplier' => 'Dodávateľ',
+        'payee' => 'Príjemca platby',
         'customer' => 'Odberateľ',
         'number' => 'Číslo dokladu',
         'reference' => 'Referencia',
@@ -50,6 +67,9 @@ return [
     ],
     'messages' => [
         'limit_exceeded' => 'Dosiahli ste mesačný limit výdavkov svojho tarifu (:limit).',
+        'deleted' => 'Výdavok bol zmazaný.',
+        'confirm_delete' => 'Výdavok bude zmazaný aj s prílohami a nebude ho možné obnoviť. Platiteľ DPH musí daňové doklady o prijatých plneniach uchovávať 10 rokov od konca zdaňovacieho obdobia, v ktorom bolo plnenie uskutočnené (§ 35 českého zákona o DPH).',
+        'no_attachments' => 'Výdavok nemá žiadne prílohy.',
     ],
     'categories' => [
         'entity' => [
