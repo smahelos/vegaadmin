@@ -87,7 +87,7 @@ final class ReceivedDocumentCrudControllerTest extends TestCase
                 $expenseDate->isoFormat($format),
                 '1,210.00',
                 '45.60',
-                $owner->name,
+                e($owner->name),
             ] as $text
         ) {
             $this->assertStringContainsString($text, $rows);
