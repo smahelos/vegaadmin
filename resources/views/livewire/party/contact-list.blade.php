@@ -7,6 +7,8 @@
     <div class="mb-6">
         <x-entity-usage :entity="LimitedEntity::CONTACT" />
     </div>
+    <x-archive-switch :archived="$archived" :active-label="__('parties.filters.active')"
+        :archived-label="__('parties.filters.archived')" />
     <x-form.card class="mb-8">
         <x-status-messages :error="$errorMessage" :success="$successMessage" />
         <x-limit-exceeded :message="$limitMessage" />

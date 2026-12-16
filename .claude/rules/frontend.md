@@ -22,7 +22,7 @@ Public frontend: Blade layouts and components, Livewire 3 (which ships Alpine), 
 - Behaviour shared by businesses, contacts and the parties of a document (party fields, validation, ARES lookup, prefill) exists once, in the Livewire form object `PartyDetailsForm` of the Party context.
 - A document form is one Livewire component with form objects: one component creates and edits, each group of fields is a `Livewire\Form` holding its input rules (`ReceivedDocumentDetailsForm`), and the parties come from `SelectsDocumentParties` of the Party context.
 - A large group of fields in a form (a party, a one-off account) shows as a summary in its card and is edited in a wide `x-dialog` that the component opens (`SelectsDocumentParties::editParty`): confirming validates the group, Cancel restores the values it had when the dialog opened, and a failed save opens the dialog of the first group with an error.
-- A choice that switches what a card shows (a document type) is `x-tabs` on the card's top edge, not a select or buttons inside the card.
+- A choice that switches what a card shows (a document type, active and archived records) is `x-tabs` on the card's top edge, not a select or buttons inside the card.
 
 ## Blade
 
