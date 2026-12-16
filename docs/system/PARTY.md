@@ -35,6 +35,7 @@ Commands in `app/Application/Party/Commands/`, queries in `app/Application/Party
 | `ListActiveBusinesses`, `FindDefaultBusiness` | `BusinessDetail`, `BusinessList` | the `BusinessArchive` component | `business.view` | — |
 | `FindBusinessDuplicates`, `FindContactDuplicates` | `BusinessForm`, `ContactForm` (`ChecksPartyDuplicates`) | — | `*.view` | — |
 | `ListBankAccounts`, `FindDefaultBankAccount`, `GetBankAccountForEdit` | `BankAccounts` | — | `bank_account.*` | — |
+| `ListDocument*`, `GetDocument*`, `FindDefaultDocument*`, `FindDocumentContactDuplicates`: the parties a document form offers | `DocumentPartyPicker` | — | any of `invoice.create`, `invoice.update` and the received document pair | — |
 
 "With owner" is `Access::permissionWithOwner()`: an admin writing for an owner needs the owner's permission too (`rules/permissions.md`). Other contexts run these Commands as the owner: User's `Register` creates the first business with `CreateBusiness`; Invoice's `SaveInvoiceCustomerToContactsHandler` and `InvoicePartiesAssembler` create a contact with `CreateContact`.
 
@@ -45,7 +46,7 @@ Not a use case: `CompanyRegistryApplicationService` looks a Czech company up in 
 - Businesses, contacts and bank accounts are archived (`archived_at`), never deleted. The handler sets the time and publishes the event (bank accounts publish none).
 - Archiving the default business or the default bank account of an owner moves the default first: `ArchiveBusinessHandler` and `ArchiveBankAccountHandler` require an active replacement while other active records remain (`DefaultBusinessRequiredException`, `DefaultBankAccountRequiredException`) and clear the default when none remains; a changed default business also publishes `DefaultBusinessChanged`. The business detail and the business list confirm archiving in a dialog (component `archive-dialog`), which for the default business also asks for the new default (`ArchivesBusinesses`, component `party/archive-business-dialog`).
 - Businesses and contacts are capacity limits ([USER.md](USER.md#entity-limits)): `CreateBusinessHandler`, `RestoreBusinessHandler`, `CreateContactHandler` and `RestoreContactHandler` call `EntityLimit::assertCanCreate()`. Archiving frees a place without a check. Bank accounts are not limited.
-- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListActiveDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Invoice queries, used by `DocumentPartyPicker`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
+- An archived record stays on the documents that already name it and in their filters and analytics. New selections offer only active records: `ListActiveDocumentBusinesses`, `ListDocumentContacts` and `ListDocumentBankAccounts` (Party queries for document forms, used by `DocumentPartyPicker`). Choosing an archived record that the document did not already have throws `ArchivedReferenceSelectedException`.
 
 ## Invoicing settings
 

@@ -2,26 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;
 use App\Application\Shared\UseCase\OwnedUseCase;
-use App\Domain\Party\DTO\ContactDTO;
-use App\Domain\Party\ValueObjects\ContactId;
+use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 
 /**
- * The contact a document refers to, archived included: a stored document keeps an archived contact.
+ * The owner's default business, preselected on a new document.
  *
- * @implements QueryInterface<ContactDTO>
+ * @implements QueryInterface<BusinessId|null>
  */
-final readonly class GetDocumentContact extends OwnedUseCase implements QueryInterface
+final readonly class FindDefaultDocumentBusiness extends OwnedUseCase implements QueryInterface
 {
     public function __construct(
         UserId $owner,
-        public ContactId $id,
     ) {
         parent::__construct($owner);
     }

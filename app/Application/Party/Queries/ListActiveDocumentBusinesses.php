@@ -2,26 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Invoice\Queries;
+namespace App\Application\Party\Queries;
 
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\QueryInterface;
 use App\Application\Shared\UseCase\OwnedUseCase;
 use App\Domain\Party\DTO\BusinessDTO;
-use App\Domain\Party\ValueObjects\BusinessId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 
 /**
- * The business a document refers to, archived included: a stored document keeps an archived business.
+ * The owner's active businesses, all of them, offered as the document's supplier.
  *
- * @implements QueryInterface<BusinessDTO>
+ * @implements QueryInterface<list<BusinessDTO>>
  */
-final readonly class GetDocumentBusiness extends OwnedUseCase implements QueryInterface
+final readonly class ListActiveDocumentBusinesses extends OwnedUseCase implements QueryInterface
 {
     public function __construct(
         UserId $owner,
-        public BusinessId $id,
     ) {
         parent::__construct($owner);
     }
