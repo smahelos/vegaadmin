@@ -22,6 +22,7 @@ use App\Domain\Invoice\ValueObjects\Quantity;
 use App\Domain\Party\DTO\DocumentPartyDTO;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\Shared\Unit\Enums\Unit;
+use App\Http\Requests\Rules\AmountRule;
 use App\Livewire\Party\EditsPartyDetails;
 use App\Livewire\Party\Forms\PartyDetailsForm;
 use App\Livewire\Party\ProvidesPartyOptions;
@@ -336,8 +337,7 @@ final class CorrectiveDocumentForm extends Component
             'addedLines.*.price' => [
                 'required',
                 'numeric',
-                'regex:/^\d+(\.\d{1,2})?$/',
-                'min:0',
+                new AmountRule,
                 'max:99999999.99',
             ],
             'addedLines.*.tax_rate' => [
@@ -434,7 +434,7 @@ final class CorrectiveDocumentForm extends Component
             if (
                 $quantity === null
                 || $quantity->isZero()
-                || !preg_match('/^\d+(\.\d{1,2})?$/', $price)
+                || preg_match(AmountRule::PATTERN, $price) !== 1
                 || trim($line['name']) === ''
             ) {
                 continue;

@@ -10,6 +10,7 @@ use App\Domain\Payment\ValueObjects\SubscriptionPlanId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
 use App\Domain\User\ValueObjects\UserId;
+use App\Http\Requests\Rules\AmountRule;
 use DateTimeImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,8 +40,12 @@ final class SubscriptionRequest extends FormRequest
             'ends_at' => 'nullable|date|after:starts_at',
             'trial_ends_at' => 'nullable|date',
             'next_billing_at' => 'nullable|date',
-            // Only the plain decimals Money reads: `numeric` alone accepts `1e2`, `.50` and `+50`
-            'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|min:0|max:999999.99',
+            'amount' => [
+                'required',
+                'numeric',
+                new AmountRule,
+                'max:999999.99',
+            ],
             'currency' => [
                 'required',
                 $currency,
