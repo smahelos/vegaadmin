@@ -13,8 +13,9 @@ Read this page first, then the page of the context you change (table below).
 | ReceivedDocument | received documents, the expenses of the interface ("Výdaje") | [RECEIVED_DOCUMENT.md](RECEIVED_DOCUMENT.md) |
 | Invoice | issued invoices, their items, PDFs, payment reminders | [INVOICE.md](INVOICE.md) |
 | Party | the user's businesses and their contacts, bank accounts, the parties stored on documents | [PARTY.md](PARTY.md) |
-| Payment | subscriptions, payment gateways, QR payments, banks, payment methods | [PAYMENT.md](PAYMENT.md) |
+| Payment | QR payments, banks, payment methods; the payments of the user's business are built in step 14 ([D-052](../adr/D-052-payments.md)) | [PAYMENT.md](PAYMENT.md) |
 | Product | products and product categories | [PRODUCT.md](PRODUCT.md) |
+| Subscription | subscription plans and their features, subscriptions, their gateway payments (GoPay) | [SUBSCRIPTION.md](SUBSCRIPTION.md) |
 | System | admin system screens: caches, cron tasks, database maintenance | [SYSTEM.md](SYSTEM.md) |
 | User | accounts, roles and permissions, entity limits, locale | [USER.md](USER.md) |
 | Shared | the ports to the framework, money, VAT rates, VAT summary lines, files, events and the use case gate contracts | [SHARED.md](SHARED.md) |

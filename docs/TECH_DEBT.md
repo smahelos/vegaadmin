@@ -67,7 +67,7 @@ Items that need a decision of an accountant or the project owner before any work
 
 ### Invoices have no payment records
 - **Where:** `issued_documents.payment_status`, `SetInvoiceStatus`; everything that shows what is still owed: the payment reminders (`SendInvoiceReminders`), the QR payment, the overdue count in `EloquentApiStatisticsRepository`, the overdue mark in `InvoiceListPresenter` (through `InvoiceStatus::isUnpaid()`)
-- **Problem:** an invoice is only pending or paid; nothing records how much was paid or when (the `payments` table belongs to subscriptions). A partial payment cannot be entered, and the amount still owed cannot be shown, reminded or put into a QR payment. `ls-invoice-status-column` removed the partially paid status, which had no amount (D-050).
+- **Problem:** an invoice is only pending or paid; nothing records how much was paid or when (`subscription_payments` belongs to subscriptions). A partial payment cannot be entered, and the amount still owed cannot be shown, reminded or put into a QR payment. `ls-invoice-status-column` removed the partially paid status, which had no amount (D-050).
 - **Fix (decided 2026-12-11, `docs/adr/D-052-payments.md`, `docs/prd/PRD_PAYMENTS.md`):** payments on bank accounts and in cash registers matched with invoices and received documents; `payment_status` (`pending`, `partially_paid`, `paid`, `overpaid`) derived from the matches and stored in the same transaction; `SetInvoiceStatus` removed. Replaces the fix of 2026-11-24 (payment records of invoices only). Delivered in the branches of PRD section 11.
 
 ### Queued reminders carry the amount owed of their dispatch
@@ -163,27 +163,27 @@ Items that need a decision of an accountant or the project owner before any work
 - **Fix:** decide which currencies the plans are sold in (what the GoPay account accepts) and keep that list once, in the gateway: `PaymentGatewayInterface::getSupportedCurrencies()` returns `list<Currency>`, the two requests validate the plan and subscription currency against it and the admin forms take their options from it.
 
 ### GoPay is called inside the database transaction
-- **Where:** `app/Domain/Payment/Services/SubscriptionPaymentService.php::processSubscriptionPayment()`
+- **Where:** `app/Domain/Subscription/Services/SubscriptionPaymentService.php::processSubscriptionPayment()`
 - **Problem:** the transaction wraps `createPayment()` of the gateway. When a later step fails, the rollback deletes the local payment record, but the payment created at GoPay stays and its notification finds no record; the transaction also holds its locks for the whole HTTP call.
 - **Fix:** store the pending payment in one transaction, call the gateway outside it, then store the gateway id and status in a second transaction, and only then redirect the customer to the gateway; a failed gateway call marks the payment failed. Move the use case to Application (`rules/application.md`).
 
 ### A refused subscription payment ends with a 500
-- **Where:** `app/Application/Payment/Commands/SubscribeHandler.php`, `app/Domain/Payment/Services/SubscriptionPaymentService.php::processSubscriptionPayment()`
-- **Problem:** when the gateway refuses a payment, the service has already stored the `payments` row, and the handler then deletes the subscription. A subscription with payments is not deleted (`SubscriptionInUseException`), so the user gets a 500 instead of the `payment_failed` message and the pending subscription stays. A gateway that answers success without a redirect URL leaves the pending subscription behind too: the customer sees `payment_failed` and every retry adds one more.
+- **Where:** `app/Application/Subscription/Commands/SubscribeHandler.php`, `app/Domain/Subscription/Services/SubscriptionPaymentService.php::processSubscriptionPayment()`
+- **Problem:** when the gateway refuses a payment, the service has already stored the `subscription_payments` row, and the handler then deletes the subscription. A subscription with payments is not deleted (`SubscriptionInUseException`), so the user gets a 500 instead of the `payment_failed` message and the pending subscription stays. A gateway that answers success without a redirect URL leaves the pending subscription behind too: the customer sees `payment_failed` and every retry adds one more.
 - **Fix:** decide what a failed attempt leaves behind (the payment row records it) and do it in `Subscribe` for both cases; a test of the refused path with a stored payment, which the fake payment service skips today.
 
 ### A customer can start several pending subscriptions
-- **Where:** `app/Application/Payment/Commands/SubscribeHandler.php`
+- **Where:** `app/Application/Subscription/Commands/SubscribeHandler.php`
 - **Problem:** the check looks only for an active subscription and locks nothing. A double click or two tabs create two pending subscriptions with two gateway payments; when both are paid, both become active and the customer pays twice.
 - **Fix:** refuse a new subscription while the user has a pending or active one, checked under a lock of the user's subscriptions (`lockForUpdate`) in the same transaction as the insert.
 
 ### A cancelled subscription can be activated by its payment
-- **Where:** `app/Application/Payment/Commands/CancelSubscriptionHandler.php`, `SubscriptionPaymentService::cancelSubscriptionPayment()` and `handlePaymentCallback()`, `SubscriptionDtoWriteRepositoryInterface::activateById()`
+- **Where:** `app/Application/Subscription/Commands/CancelSubscriptionHandler.php`, `SubscriptionPaymentService::cancelSubscriptionPayment()` and `handlePaymentCallback()`, `SubscriptionDtoWriteRepositoryInterface::activateById()`
 - **Problem:** the result of cancelling the pending payment at the gateway is ignored and the user always sees "cancelled". When the gateway refuses the cancel and the customer then pays, the callback activates the subscription without checking its status, so the cancelled subscription becomes active and the customer is charged. `cancel()` does not check the status either: cancelling an expired subscription rewrites it to cancelled.
 - **Fix:** activate only a pending subscription; cancel only a pending or active one and refuse the others; a refused gateway cancel ends with `subscriptions.messages.cancellation_failed` (deleted in phase 6a of step 11, add it back with `add-translation`) and the subscription stays as it was.
 
 ### An inactive plan can be subscribed to
-- **Where:** `app/Application/Payment/Commands/SubscribeHandler.php`, `SubscriptionPlanReadRepositoryInterface::findById()`
+- **Where:** `app/Application/Subscription/Commands/SubscribeHandler.php`, `SubscriptionPlanReadRepositoryInterface::findById()`
 - **Problem:** the plans page hides inactive plans, but `POST /{locale}/subscribe/{plan}` with the id of one creates a pending subscription at its old price and starts a payment.
 - **Fix:** `Subscribe` answers an inactive plan like a missing one (`SubscriptionPlanNotFoundException`), with a test.
 
@@ -193,13 +193,13 @@ Items that need a decision of an accountant or the project owner before any work
 - **Fix:** the admin form shows the status read-only; activating, cancelling and expiring are admin actions that run the domain operation (with step 20, which builds the plan roles).
 
 ### Payment DTOs do not match the model casts
-- **Where:** `app/Domain/Payment/DTO/PaymentDTO.php`, `app/Domain/Payment/DTO/PaymentWriteData.php`, `app/Models/Payment.php`
+- **Where:** `app/Domain/Subscription/DTO/SubscriptionPaymentDTO.php`, `app/Domain/Subscription/DTO/SubscriptionPaymentWriteData.php`, `app/Models/SubscriptionPayment.php`
 - **Problem:** the model casts `gateway_data` to an array, but both DTOs type it `?string`: mapping a payment that holds gateway data throws a `TypeError`. Found while adding Larastan (2026-10-23). `SubscriptionDTO` no longer carries the subscription's `metadata`, which nothing read (phase 6a of step 11).
 - **Fix:** type the gateway data in the DTOs (a typed value or `array<string, mixed>`), with a repository test that stores and reads them back.
 
 ### Payment adapter guard checks nothing
-- **Where:** `app/Console/Commands/PaymentAdapterGuardCommand.php`, `app/Domain/Payment/Services/GatewayRegistry.php`
-- **Problem:** `php artisan payment:adapter-guard` reports "No gateways registered" in the console, so the CI step passes without validating any gateway.
+- **Where:** `app/Console/Commands/GatewayGuardCommand.php`, `app/Domain/Subscription/Services/GatewayRegistry.php`
+- **Problem:** `php artisan subscription:gateway-guard` reports "No gateways registered" in the console, so the CI step passes without validating any gateway.
 - **Fix:** register the gateways (GoPay) where the guard can see them, or let the guard resolve the registry the same way the application does.
 
 ### Payment method request does not match the table
@@ -220,7 +220,7 @@ Items that need a decision of an accountant or the project owner before any work
 - **Fix (proposed 2026-11-23, to decide):** choose the renewal model (a new payment each period started by the customer, or GoPay recurring payments) and what a trial means; then one domain operation per transition (renew, mark past due, expire) run by a scheduled command managed as a cron task, ending a subscription with the `frontend_user` role of "Plan roles are not built"; `findActive()` also checks `ends_at`.
 
 ### Typed GoPay request with real customer data
-- **Where:** `app/Infrastructure/Providers/Payment/GoPayGateway.php`, `app/Domain/Payment/Services/SubscriptionPaymentService.php`
+- **Where:** `app/Infrastructure/Gateways/Subscription/GoPayGateway.php`, `app/Domain/Subscription/Services/SubscriptionPaymentService.php`
 - **Problem:** `createPayment(array $paymentData)` is untyped and the amount is not checked against gateway limits; a PaymentAmount value object for the limits had no caller and was deleted with its `payment:limits` report (commit "Delete unused payment code", branch `ls-dead-code`). `SubscriptionPaymentService` also receives amounts in an array and casts the subscription amount to float. Without customer data the gateway sends a placeholder customer (`Test User`, `test@example.com`); `SubscriptionController` passes none.
 - **Fix:** build PaymentAmount (`Money` checked against the gateway's limits) and a request DTO (amount as PaymentAmount, plan, customer, URLs) filled with the subscriber's real data.
 
@@ -358,12 +358,12 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 
 
 ### Two sets of repositories
-- **Where:** 6 repository contracts in `app/Application/*/Contracts` returning Eloquent models (e.g. `PageReadRepositoryInterface`), next to the Domain `*Dto*RepositoryInterface` ports
+- **Where:** the repository contracts `PageReadRepositoryInterface` and `PageWriteRepositoryInterface` in `app/Application/Content/Contracts` returning Eloquent models, next to the Domain `*Dto*RepositoryInterface` ports
 - **Problem:** Application, controllers and Livewire work with models; the same entity has two persistence paths.
-- **Fix:** move every use to the Domain ports, delete the Application repositories and their implementations. Then, per `rules/persistence.md` (decided 2026-10-20): ports without `Dto` and always with `Interface` (`ContactReadRepositoryInterface`; today e.g. `BankDtoRepository`); a read port for every read entity, a write port only where the Domain writes (unsplit today: `BankDtoRepository`); one `Eloquent<Entity>Repository` per entity implementing both (merge `EloquentPaymentDto{Read,Write}Repository`, `EloquentSubscriptionDto{Read,Write}Repository`).
+- **Fix:** move every use to the Domain ports, delete the Application repositories and their implementations. Then, per `rules/persistence.md` (decided 2026-10-20): ports without `Dto` and always with `Interface` (`ContactReadRepositoryInterface`; today e.g. `BankDtoRepository`); a read port for every read entity, a write port only where the Domain writes (unsplit today: `BankDtoRepository`); one `Eloquent<Entity>Repository` per entity implementing both (merge `EloquentSubscriptionPaymentDto{Read,Write}Repository`, `EloquentSubscriptionDto{Read,Write}Repository`).
 
 ### Framework and model dependencies outside Infrastructure
-- **Where:** `App\Models` in 10 Application files and 29 of 57 controllers (2026-11-18); `Illuminate\Http` in 1 Application file; facades/helpers in Application files (e.g. `Cache` in `TemporaryInvoiceStore`, whose tests have to boot Laravel); `config()` in `app/Domain/Shared/File/Config/FileUploadConfig.php`; `app/Domain/Payment/Services/SubscriptionPaymentService.php` imports `GoPayGateway`
+- **Where:** `App\Models` in 10 Application files and 29 of 57 controllers (2026-11-18); `Illuminate\Http` in 1 Application file; facades/helpers in Application files (e.g. `Cache` in `TemporaryInvoiceStore`, whose tests have to boot Laravel); `config()` in `app/Domain/Shared/File/Config/FileUploadConfig.php`; `app/Domain/Subscription/Services/SubscriptionPaymentService.php` imports `GoPayGateway`
 - **Fix:** per `rules/architecture.md` (dependency table).
 
 ### Dependencies taken from the container
@@ -382,7 +382,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Problem:** suffixes `DTO`/`Data`/`Payload`/ResultDTO mixed; 167 snake_case vs 75 camelCase properties, mixed within one class.
 - **Implemented in step 7:** `PrintableInvoiceDTO`, `PrintableInvoiceItemDTO` and `PartyPrintDTO` exist and are used. Their rename is complete.
 - **Also implemented in step 7:** `QrPaymentDTO` and `InvoiceReminderDTO` replace the remaining payload names and all consumers. QR carries `BankAccount` and emits decimal amounts without floats; reminders use stored names, typed identity and Money, with regressions across all six variants and four locales.
-- **Other conversion work:** `SubscriptionPaymentResultDTO` → SubscriptionPaymentResult; replace the untyped `InvoiceMutationPayload` wrapper and the validated array of the guest invoice (`CreateGuestInvoice`, the ad-hoc session keys and JSON of `InvoiceController::storeGuest`, `TemporaryInvoiceStore`, `TemporaryInvoicePrintDataFactory`) with typed data; rename remaining `Enum/` directories to `Enums/`; camelCase properties with `final readonly class`; the `currency` strings of `PrintableInvoiceDTO`, `ProductDTO`, `ProductWriteData`, `SubscriptionDTO`, `SubscriptionPlanDTO`, `PaymentDTO`, `PaymentWriteData` and `SubscriptionPaymentResultDTO` as `Currency` (or with the amount as `Money`), and the `?? 'CZK'` defaults beside them in `ProductCreationValidator`, `SubscriptionPaymentService`, `GoPayGateway` and `ProductListSelect` deleted. These general context conversions are not additional acceptance requirements of the entity replacement.
+- **Other conversion work:** `SubscriptionPaymentResultDTO` → SubscriptionPaymentResult; replace the untyped `InvoiceMutationPayload` wrapper and the validated array of the guest invoice (`CreateGuestInvoice`, the ad-hoc session keys and JSON of `InvoiceController::storeGuest`, `TemporaryInvoiceStore`, `TemporaryInvoicePrintDataFactory`) with typed data; rename remaining `Enum/` directories to `Enums/`; camelCase properties with `final readonly class`; the `currency` strings of `PrintableInvoiceDTO`, `ProductDTO`, `ProductWriteData`, `SubscriptionDTO`, `SubscriptionPlanDTO`, `SubscriptionPaymentDTO`, `SubscriptionPaymentWriteData` and `SubscriptionPaymentResultDTO` as `Currency` (or with the amount as `Money`), and the `?? 'CZK'` defaults beside them in `ProductCreationValidator`, `SubscriptionPaymentService`, `GoPayGateway` and `ProductListSelect` deleted. These general context conversions are not additional acceptance requirements of the entity replacement.
 
 ### Business logic in models
 - **Where:** `Spatie\Permission\Traits\HasRoles` on `PaymentMethod`, `$guarded` in 6 models (`IssuedDocument` among them)
@@ -398,7 +398,7 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Fix:** every new password is built through `UserPassword` (registration and the admin user write path as well), which gets the length rule beside the common list (today it checks only the empty string and the common list), so all three forms share one rule; its `CommonPasswordException` is already rendered as an error of the `password` field. `Password::min(8)` leaves the registration and `PasswordUpdateRequest`, so the length has one source. A test per form.
 
 ### Directory layout
-- **Where:** `app/Infrastructure/Services/`, `app/Infrastructure/Providers/Payment/` (→ `Gateways/Payment/`), `app/Infrastructure/Forms/Products/` (→ `Product/`), `app/Application/Content/Services/`, `app/Application/Shared/Geography/Services/` and `app/Application/Shared/Money/Services/` (`PageApplicationService`, `CountryApplicationService`, `CurrencyApplicationService`, readers outside the gate), `app/Application/Party/Services/` (`CompanyRegistryApplicationService`, a reader outside the gate; `PartyLogoApplicationService`, logo files that delivery stores before the Command, like the product image below), `app/Domain/Payment/Providers/QrPayment/`; contracts without the `Interface` suffix: `Locale`, `BankDtoRepository`, `ApiStatisticsRepository`, `Str`, `Config`, `DomainEvent`
+- **Where:** `app/Infrastructure/Services/`, `app/Infrastructure/Forms/Products/` (→ `Product/`), `app/Application/Content/Services/`, `app/Application/Shared/Geography/Services/` and `app/Application/Shared/Money/Services/` (`PageApplicationService`, `CountryApplicationService`, `CurrencyApplicationService`, readers outside the gate), `app/Application/Party/Services/` (`CompanyRegistryApplicationService`, a reader outside the gate; `PartyLogoApplicationService`, logo files that delivery stores before the Command, like the product image below), `app/Domain/Payment/Providers/QrPayment/`; contracts without the `Interface` suffix: `Locale`, `BankDtoRepository`, `ApiStatisticsRepository`, `Str`, `Config`, `DomainEvent`
 - **Fix:** per `rules/architecture.md` (Directory layout, Ports and interfaces); framework wrappers in `Domain/Shared` that are not ports (`Str`, `Config`, `Console`) are removed.
 
 ### Error handling
@@ -588,6 +588,6 @@ The code standard is defined in `.claude/rules/` (decided 2026-10-20). Each item
 - **Fix (proposed 2026-10-25, to be reviewed by a lawyer, with the terms of service and the data processing agreement):** an application use case, not a cascade: the user requests erasure and receives an export of all their data (invoice PDFs, expenses, businesses, contacts); the account is blocked at once; after the announced period the use case deletes their business data, credentials, tokens, logs and settings in dependency order; only Billex's documents for the subscription stay, with the minimum data about the user as customer.
 
 ### Build refunds
-- **Where:** `payments.refunded_amount`, statuses `refunded` and `partially_refunded` (`database/migrations/2026_10_25_000010_create_subscription_tables.php`, `lang/*/payments.php`), `app/Infrastructure/Providers/Payment/GoPayGateway.php`
+- **Where:** `payments.refunded_amount`, statuses `refunded` and `partially_refunded` (`database/migrations/2026_10_25_000010_create_subscription_tables.php`, `lang/*/payments.php`), `app/Infrastructure/Gateways/Subscription/GoPayGateway.php`
 - **Problem:** Billex cannot refund a payment. A refund flow that nothing called (RefundState, RefundResultDTO, the refund use cases, the gateway's refund call and `Payment::applyRefund()` with the logic in the model) was deleted (commit "Delete unused payment code", branch `ls-dead-code`); the column and the statuses remain.
 - **Fix:** when refunds are needed: a RefundState value object computes the new state (accumulation, partial or full), the gateway refunds through the payment port, the repository only persists the result, returned as RefundResult (`rules/architecture.md`, Data classes).

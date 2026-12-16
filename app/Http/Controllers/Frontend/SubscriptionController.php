@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Application\Payment\Commands\CancelSubscription;
-use App\Application\Payment\Commands\Subscribe;
-use App\Application\Payment\Queries\FindActiveSubscription;
-use App\Application\Payment\Services\PaymentApplicationService;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
-use App\Domain\Payment\Exceptions\ActiveSubscriptionExistsException;
-use App\Domain\Payment\ValueObjects\SubscriptionId;
-use App\Domain\Payment\ValueObjects\SubscriptionPlanId;
+use App\Application\Subscription\Commands\CancelSubscription;
+use App\Application\Subscription\Commands\Subscribe;
+use App\Application\Subscription\Queries\FindActiveSubscription;
+use App\Application\Subscription\Services\GatewayApplicationService;
+use App\Domain\Subscription\Exceptions\ActiveSubscriptionExistsException;
+use App\Domain\Subscription\ValueObjects\SubscriptionId;
+use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Domain\User\ValueObjects\UserId;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Payment\SubscribeRequest;
+use App\Http\Requests\Subscription\SubscribeRequest;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +26,7 @@ final class SubscriptionController extends Controller
 {
     public function __construct(
         private readonly AuthorizingUseCaseRunnerInterface $useCases,
-        private readonly PaymentApplicationService $gateways,
+        private readonly GatewayApplicationService $gateways,
     ) {}
 
     public function index(): View
@@ -66,8 +66,8 @@ final class SubscriptionController extends Controller
         int $plan,
     ): RedirectResponse {
         // Outside production the URLs may point elsewhere (a tunnel to this machine); without an override they are ours
-        $returnUrl = route('payment.return');
-        $notifyUrl = route('payment.notify');
+        $returnUrl = route('subscriptions.payment.return');
+        $notifyUrl = route('subscriptions.payment.notify');
         if (!config('services.gopay.production')) {
             $returnUrl = config('services.gopay.test_return_url') ?: $returnUrl;
             $notifyUrl = config('services.gopay.test_notify_url') ?: $notifyUrl;

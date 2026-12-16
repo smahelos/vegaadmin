@@ -10,8 +10,9 @@
 | [User context](system/USER.md) | Accounts, roles and permissions, entity limits, locale |
 | [Party context](system/PARTY.md) | Businesses, contacts, bank accounts and the parties stored on documents |
 | [Invoice context](system/INVOICE.md) | Invoices and their lines, numbering, the guest invoice, PDFs, payment reminders |
-| [Payment context](system/PAYMENT.md) | Subscriptions and the GoPay callback, QR payments, banks and payment methods |
+| [Payment context](system/PAYMENT.md) | QR payments, banks and payment methods |
 | [Product context](system/PRODUCT.md) | Products, product categories and how a product becomes an invoice line |
+| [Subscription context](system/SUBSCRIPTION.md) | Subscription plans, subscriptions and the GoPay callback |
 | [ReceivedDocument context](system/RECEIVED_DOCUMENT.md) | Received documents ("Výdaje" in the interface) of three types with lines, a VAT summary, parties, attachments and categories; the admin only shows them |
 | [Analytics context](system/ANALYTICS.md) | The user's dashboard and its charts, the admin dashboard statistics, the dashboard cache |
 | [Content context](system/CONTENT.md) | The public CMS pages and their categories: the admin screens, the homepage, page lookup by slug and search |

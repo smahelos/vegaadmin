@@ -233,7 +233,7 @@ final class ProvidersSnapshotCommand extends Command
 
     /**
      * Extract `$this->app->{method}(Abstract::class, Concrete::class|closure)` registrations.
-     * String keys (e.g. 'payment.gateway.gopay') are skipped: they are not contracts.
+     * String keys (e.g. 'cache.store') are skipped: they are not contracts.
      */
     private function extractBinds(
         string $contents,

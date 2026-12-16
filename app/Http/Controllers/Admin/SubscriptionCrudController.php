@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\Payment\Commands\CreateSubscription;
-use App\Application\Payment\Commands\DeleteSubscription;
-use App\Application\Payment\Commands\UpdateSubscription;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
-use App\Domain\Payment\Exceptions\SubscriptionInUseException;
-use App\Domain\Payment\ValueObjects\SubscriptionId;
+use App\Application\Subscription\Commands\CreateSubscription;
+use App\Application\Subscription\Commands\DeleteSubscription;
+use App\Application\Subscription\Commands\UpdateSubscription;
+use App\Domain\Subscription\Exceptions\SubscriptionInUseException;
+use App\Domain\Subscription\ValueObjects\SubscriptionId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 use App\Http\Requests\Admin\SubscriptionRequest;

@@ -188,19 +188,19 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                    {{ __('payments.fields.created_at') }}
+                                    {{ __('subscriptions.payments.fields.created_at') }}
                                 </th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                    {{ __('payments.fields.amount') }}
+                                    {{ __('subscriptions.payments.fields.amount') }}
                                 </th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                    {{ __('payments.fields.status') }}
+                                    {{ __('subscriptions.payments.fields.status') }}
                                 </th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                    {{ __('payments.fields.gateway') }}
+                                    {{ __('subscriptions.payments.fields.gateway') }}
                                 </th>
                             </tr>
                         </thead>
@@ -220,7 +220,7 @@
                                                 @elseif($payment->status === 'failed') bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200
                                                 @else bg-yellow-100 dark:bg-yellow-600 text-yellow-800 dark:text-yellow-200
                                                 @endif">
-                                        {{ __('payments.statuses.' . $payment->status) }}
+                                        {{ __('subscriptions.payments.statuses.' . $payment->status) }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white capitalize">
