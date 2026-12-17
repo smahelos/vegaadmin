@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Application\Subscription\Commands;
 
-use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\CallsOutsideDatabaseInterface;
 use App\Application\Shared\UseCase\Contracts\CommandInterface;
 use App\Application\Shared\UseCase\OwnedUseCase;
+use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;

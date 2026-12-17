@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Subscription\DTO;
 
-use App\Domain\Subscription\Enums\SubscriptionStatus;
-use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Domain\Shared\Money\Exceptions\NegativeAmountException;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Subscription\Enums\SubscriptionStatus;
+use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use DateTimeImmutable;
 
 final readonly class SubscriptionWriteData

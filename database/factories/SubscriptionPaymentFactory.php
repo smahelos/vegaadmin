@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\SubscriptionPayment;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

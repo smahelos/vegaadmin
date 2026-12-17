@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Models;
 
-use App\Models\SubscriptionPayment;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;

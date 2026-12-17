@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Eloquent\Subscription\Repositories;
 
+use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
+use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Subscription\Contracts\SubscriptionReadRepositoryInterface;
 use App\Domain\Subscription\Contracts\SubscriptionWriteRepositoryInterface;
 use App\Domain\Subscription\DTO\SubscriptionDTO;
@@ -12,8 +14,6 @@ use App\Domain\Subscription\Enums\SubscriptionStatus;
 use App\Domain\Subscription\Exceptions\SubscriptionInUseException;
 use App\Domain\Subscription\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Subscription\ValueObjects\SubscriptionId;
-use App\Domain\Shared\Authorization\ValueObjects\ReadScope;
-use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Infrastructure\Persistence\Eloquent\Subscription\Mappers\EloquentSubscriptionMapper;
 use App\Models\Subscription;
 use DateTimeImmutable;

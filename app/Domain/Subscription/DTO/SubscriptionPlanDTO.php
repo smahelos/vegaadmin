@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Subscription\DTO;
 
-use App\Domain\Subscription\Enums\BillingPeriod;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Subscription\Enums\BillingPeriod;
 
 final readonly class SubscriptionPlanDTO
 {

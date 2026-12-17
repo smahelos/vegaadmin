@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Http\Controllers\Frontend;
 
-use App\Models\SubscriptionPayment;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 

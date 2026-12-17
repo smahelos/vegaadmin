@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Domain\Subscription\Services;
 
+use App\Domain\Shared\Log\Contracts\LogInterface;
 use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
 use App\Domain\Subscription\Services\SubscriptionPaymentService;
-use App\Domain\Shared\Log\Contracts\LogInterface;
-use App\Models\SubscriptionPayment;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use Carbon\CarbonImmutable;

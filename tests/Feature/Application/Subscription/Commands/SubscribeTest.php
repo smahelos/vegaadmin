@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Application\Subscription\Commands;
 
-use App\Application\Subscription\Commands\Subscribe;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
+use App\Application\Subscription\Commands\Subscribe;
 use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
 use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Domain\User\Enums\Permission;

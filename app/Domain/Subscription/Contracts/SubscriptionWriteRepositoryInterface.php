@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Subscription\Contracts;
 
+use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use App\Domain\Subscription\DTO\SubscriptionDTO;
 use App\Domain\Subscription\DTO\SubscriptionWriteData;
 use App\Domain\Subscription\Exceptions\SubscriptionInUseException;
 use App\Domain\Subscription\Exceptions\SubscriptionNotFoundException;
 use App\Domain\Subscription\ValueObjects\SubscriptionId;
-use App\Domain\Shared\Authorization\ValueObjects\WriteScope;
 use DateTimeImmutable;
 
 interface SubscriptionWriteRepositoryInterface

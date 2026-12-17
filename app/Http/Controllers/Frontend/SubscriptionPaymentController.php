@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Application\Subscription\Commands\HandlePaymentCallback;
-use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
+use App\Application\Subscription\Commands\HandlePaymentCallback;
+use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

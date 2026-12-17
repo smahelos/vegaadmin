@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Subscription\Contracts;
 
 use App\Domain\Subscription\DTO\SubscriptionPaymentDTO;
 
-/**
- * Read-only operations for Payment aggregate.
- */
 interface SubscriptionPaymentReadRepositoryInterface
 {
     public function findByGatewayPaymentIdForUpdate(string $gateway, ?string $gatewayPaymentId): ?SubscriptionPaymentDTO;

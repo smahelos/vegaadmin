@@ -2,8 +2,6 @@
 
 namespace App\Application\Subscription\DTO;
 
-use App\Models\SubscriptionPayment;
-
 /**
  * Immutable DTO representing the result of initiating or verifying a subscription payment.
  */

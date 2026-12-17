@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Application\Subscription\Commands;
 
-use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 use App\Application\Shared\UseCase\Access;
 use App\Application\Shared\UseCase\Contracts\CallsOutsideDatabaseInterface;
 use App\Application\Shared\UseCase\Contracts\CommandInterface;
+use App\Application\Subscription\DTO\SubscriptionPaymentResultDTO;
 
 /**
  * The gateway's return or notification. Public: only the payment id is taken from the request, the gateway is asked

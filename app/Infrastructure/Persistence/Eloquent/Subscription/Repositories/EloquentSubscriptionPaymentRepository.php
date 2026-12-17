@@ -11,9 +11,7 @@ use App\Domain\Subscription\DTO\SubscriptionPaymentWriteData;
 use App\Infrastructure\Persistence\Eloquent\Subscription\Mappers\EloquentSubscriptionPaymentMapper;
 use App\Models\SubscriptionPayment;
 
-final class EloquentSubscriptionPaymentRepository implements
-    SubscriptionPaymentReadRepositoryInterface,
-    SubscriptionPaymentWriteRepositoryInterface
+final class EloquentSubscriptionPaymentRepository implements SubscriptionPaymentReadRepositoryInterface, SubscriptionPaymentWriteRepositoryInterface
 {
     public function __construct(
         private readonly EloquentSubscriptionPaymentMapper $mapper,

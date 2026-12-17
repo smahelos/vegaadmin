@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Subscription\Contracts;
 
 use App\Domain\Subscription\DTO\SubscriptionPaymentDTO;
