@@ -59,11 +59,11 @@ class Subscription extends Model
     /**
      * Get payments for this subscription
      *
-     * @return HasMany<Payment, $this>
+     * @return HasMany<SubscriptionPayment, $this>
      */
     public function payments(): HasMany
     {
-        return $this->hasMany(Payment::class);
+        return $this->hasMany(SubscriptionPayment::class);
     }
 
     /**

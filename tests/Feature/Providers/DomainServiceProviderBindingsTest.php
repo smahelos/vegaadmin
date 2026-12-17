@@ -24,7 +24,7 @@ final class DomainServiceProviderBindingsTest extends TestCase
 {
     /** @var array<string> */
     private array $skip = [
-        'App\\Domain\\Payment\\Contracts\\PaymentGatewayInterface',
+        'App\\Domain\\Subscription\\Contracts\\PaymentGatewayInterface',
         'App\\Domain\\Payment\\Contracts\\QrPaymentProviderInterface',
         // Removed legacy duplicates in Invoice domain (now only Party domain repositories exist)
     ];

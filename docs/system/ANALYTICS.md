@@ -1,6 +1,6 @@
 # Analytics context
 
-Status: maintained map of the code on `main`, last checked 2026-12-07. Start with [the system overview](OVERVIEW.md). Analytics owns no records: it reads invoices ([INVOICE.md](INVOICE.md)), received documents ([RECEIVED_DOCUMENT.md](RECEIVED_DOCUMENT.md)), businesses and contacts ([PARTY.md](PARTY.md)), subscriptions ([PAYMENT.md](PAYMENT.md)) and users. Permissions are in `rules/permissions.md`.
+Status: maintained map of the code on `main`, last checked 2026-12-07. Start with [the system overview](OVERVIEW.md). Analytics owns no records: it reads invoices ([INVOICE.md](INVOICE.md)), received documents ([RECEIVED_DOCUMENT.md](RECEIVED_DOCUMENT.md)), businesses and contacts ([PARTY.md](PARTY.md)), subscriptions ([SUBSCRIPTION.md](SUBSCRIPTION.md)) and users. Permissions are in `rules/permissions.md`.
 
 The user's dashboard with its counts and charts, and the statistics of the admin dashboard over every owner. Composition root: `AnalyticsServiceProvider`.
 

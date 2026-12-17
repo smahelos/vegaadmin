@@ -2,20 +2,21 @@
 paths:
   - "app/Domain/Payment/**"
   - "app/Application/Payment/**"
+  - "app/Domain/Subscription/**"
+  - "app/Application/Subscription/**"
   - "app/Infrastructure/Gateways/**"
-  - "app/Infrastructure/Providers/Payment/**"
-  - "app/Http/Controllers/Frontend/PaymentController.php"
+  - "app/Http/Controllers/Frontend/SubscriptionPaymentController.php"
   - "app/Http/Controllers/Frontend/SubscriptionController.php"
   - "config/services.php"
 ---
 
 # Payments
 
-Card payments of subscriptions go through GoPay; invoices carry QR payment codes. Mistakes here charge people twice or activate plans nobody paid for.
+Card payments of subscriptions go through GoPay (the Subscription context); invoices carry QR payment codes (the Payment context). Mistakes here charge people twice or activate plans nobody paid for.
 
 ## Gateways
 
-- A gateway implements the Domain port `PaymentGatewayInterface` in Infrastructure (app/Infrastructure/Gateways/Payment/, where `docs/TECH_DEBT.md` moves it, Directory layout) and is registered in `GatewayRegistryInterface`. Domain and Application know only the port — never `GoPayGateway` or the GoPay SDK.
+- A gateway implements the Domain port `PaymentGatewayInterface` in Infrastructure (`app/Infrastructure/Gateways/Subscription/`) and is registered in `GatewayRegistryInterface`. Domain and Application know only the port — never `GoPayGateway` or the GoPay SDK.
 - Requests to the gateway are typed: amount as `Money` (checked by a PaymentAmount value object against gateway limits, `docs/TECH_DEBT.md`), the subscriber's real name and email, return and notify URLs. A placeholder customer is a defect.
 - Credentials come from `config/services.php` / `.env`; tests use the fakes in `tests/Support/Fakes/`.
 

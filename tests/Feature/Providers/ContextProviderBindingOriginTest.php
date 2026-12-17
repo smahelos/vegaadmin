@@ -23,7 +23,7 @@ class ContextProviderBindingOriginTest extends TestCase
      * @var array<string, string> contract => reason
      */
     private const UNBOUND_CONTRACTS = [
-        'App\\Domain\\Payment\\Contracts\\PaymentGatewayInterface' => 'several gateways, selected at runtime by GatewayRegistry',
+        'App\\Domain\\Subscription\\Contracts\\PaymentGatewayInterface' => 'several gateways, selected at runtime by GatewayRegistry',
         'App\\Domain\\Payment\\Contracts\\QrPaymentProviderInterface' => 'one provider per country, created by QrPaymentProviderFactory',
         'App\\Application\\Shared\\UseCase\\Contracts\\CommandInterface' => 'implemented by use case declarations, which the gate runs',
         'App\\Application\\Shared\\UseCase\\Contracts\\QueryInterface' => 'implemented by use case declarations, which the gate runs',

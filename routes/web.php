@@ -6,10 +6,10 @@ use App\Application\Invoice\Commands\CreateInvoice;
 use App\Application\Invoice\Commands\LinkInvoiceContact;
 use App\Application\Invoice\Commands\SetInvoiceTemplate;
 use App\Application\Invoice\Commands\UpdateInvoice;
-use App\Application\Payment\Commands\CancelSubscription;
-use App\Application\Payment\Commands\Subscribe;
 use App\Application\Product\Commands\CreateProduct;
 use App\Application\Product\Commands\UpdateProduct;
+use App\Application\Subscription\Commands\CancelSubscription;
+use App\Application\Subscription\Commands\Subscribe;
 use App\Application\User\Commands\ChangePassword;
 use App\Application\User\Commands\UpdateProfile;
 use App\Domain\Invoice\Enums\InvoiceStatus;
@@ -22,13 +22,13 @@ use App\Http\Controllers\Frontend\DashboardController;
 use App\Http\Controllers\Frontend\InvoiceContactController;
 use App\Http\Controllers\Frontend\InvoiceController;
 use App\Http\Controllers\Frontend\PageController;
-use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\ReceivedDocumentAttachmentController;
 use App\Http\Controllers\Frontend\ReceivedDocumentCategoryController;
 use App\Http\Controllers\Frontend\ReceivedDocumentController;
 use App\Http\Controllers\Frontend\SubscriptionController;
+use App\Http\Controllers\Frontend\SubscriptionPaymentController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -298,9 +298,9 @@ $registrar->group(
     },
 );
 
-// Payment callback routes (outside locale and auth middleware). GoPay calls both with GET and the payment id; the
+// Subscription payment callback routes (outside locale and auth middleware). GoPay calls both with GET and the payment id; the
 // handler asks the gateway for the state, so a repeated or forged call changes nothing the gateway did not confirm
-$route = Route::get('/payment/return', [PaymentController::class, 'return']);
-$route->name('payment.return');
-$route = Route::get('/payment/notify', [PaymentController::class, 'notify']);
-$route->name('payment.notify');
+$route = Route::get('/subscriptions/payments/return', [SubscriptionPaymentController::class, 'return']);
+$route->name('subscriptions.payments.return');
+$route = Route::get('/subscriptions/payments/notify', [SubscriptionPaymentController::class, 'notify']);
+$route->name('subscriptions.payments.notify');

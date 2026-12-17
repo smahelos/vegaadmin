@@ -9,11 +9,11 @@ use App\Models\Business;
 use App\Models\Contact;
 use App\Models\IssuedDocument;
 use App\Models\IssuedDocumentLine;
-use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ReceivedDocument;
 use App\Models\ReceivedDocumentCategory;
 use App\Models\ReceivedDocumentLine;
+use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPlanFeature;
 use App\Models\Tax;
@@ -166,7 +166,7 @@ final class ReferentialIntegrityTest extends TestCase
     #[Test]
     public function billex_payments_keep_their_subscription_plan_and_user(): void
     {
-        $paymentFactory = Payment::factory();
+        $paymentFactory = SubscriptionPayment::factory();
         $payment = $paymentFactory->create();
         $subscription = $payment->subscription;
 

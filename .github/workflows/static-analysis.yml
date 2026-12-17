@@ -68,8 +68,8 @@ jobs:
       - name: DDD guard
         run: php artisan ddd:guard
 
-      - name: Payment adapter guard
-        run: php artisan payment:adapter-guard
+      - name: Subscription gateway guard
+        run: php artisan subscription:gateway-guard
 
       - name: Provider snapshot diff
         run: |

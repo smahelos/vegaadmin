@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Http\Controllers\Frontend;
 
-use App\Domain\Payment\Contracts\SubscriptionPaymentServiceInterface;
-use App\Domain\Payment\DTO\SubscriptionDTO;
+use App\Domain\Subscription\Contracts\SubscriptionPaymentServiceInterface;
+use App\Domain\Subscription\DTO\SubscriptionDTO;
 use App\Domain\User\Enums\Permission;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -11,7 +11,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\Fakes\Payment\FakeSubscriptionPaymentService;
+use Tests\Support\Fakes\Subscription\FakeSubscriptionPaymentService;
 use Tests\TestCase;
 use Tests\Traits\CreatesFrontendTestEnvironment;
 
@@ -337,11 +337,11 @@ final class SubscriptionControllerFeatureTest extends TestCase
         $initiated = $this->subscribeThroughFakeGateway();
 
         $this->assertSame(
-            route('payment.return'),
+            route('subscriptions.payments.return'),
             $initiated['return_url'],
         );
         $this->assertSame(
-            route('payment.notify'),
+            route('subscriptions.payments.notify'),
             $initiated['notify_url'],
         );
     }
@@ -391,11 +391,11 @@ final class SubscriptionControllerFeatureTest extends TestCase
         $initiated = $this->subscribeThroughFakeGateway();
 
         $this->assertSame(
-            route('payment.return'),
+            route('subscriptions.payments.return'),
             $initiated['return_url'],
         );
         $this->assertSame(
-            route('payment.notify'),
+            route('subscriptions.payments.notify'),
             $initiated['notify_url'],
         );
     }

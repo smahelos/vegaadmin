@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Infrastructure\Authorization;
 
-use App\Application\Payment\Commands\CancelSubscription;
 use App\Application\Shared\UseCase\Actor;
 use App\Application\Shared\UseCase\Contracts\AuthorizingUseCaseRunnerInterface;
-use App\Domain\Payment\Exceptions\SubscriptionNotFoundException;
-use App\Domain\Payment\ValueObjects\SubscriptionId;
+use App\Application\Subscription\Commands\CancelSubscription;
+use App\Domain\Subscription\Exceptions\SubscriptionNotFoundException;
+use App\Domain\Subscription\ValueObjects\SubscriptionId;
 use App\Domain\User\Enums\Permission;
 use App\Domain\User\ValueObjects\UserId;
 use App\Infrastructure\Authorization\PermissionCatalog;

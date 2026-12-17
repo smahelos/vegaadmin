@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
-use App\Domain\Payment\DTO\SubscriptionWriteData;
-use App\Domain\Payment\Enums\SubscriptionStatus;
-use App\Domain\Payment\ValueObjects\SubscriptionPlanId;
 use App\Domain\Shared\Money\Enums\Currency;
 use App\Domain\Shared\Money\ValueObjects\Money;
+use App\Domain\Subscription\DTO\SubscriptionWriteData;
+use App\Domain\Subscription\Enums\SubscriptionStatus;
+use App\Domain\Subscription\ValueObjects\SubscriptionPlanId;
 use App\Domain\User\ValueObjects\UserId;
 use App\Http\Requests\Rules\AmountRule;
 use DateTimeImmutable;
