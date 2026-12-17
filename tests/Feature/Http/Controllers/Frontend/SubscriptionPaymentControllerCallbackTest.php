@@ -16,7 +16,7 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
     {
         $this->answerCallbacksWith(['success' => true, 'status' => 'completed']);
 
-        $response = $this->get('/subscription/payment/return?gateway=gopay');
+        $response = $this->get('/subscriptions/payments/return?gateway=gopay');
         $response->assertRedirect();
         $this->assertStringContainsString(
             '/my-subscription',
@@ -29,7 +29,7 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
     {
         $this->answerCallbacksWith(['success' => true, 'status' => 'failed']);
 
-        $response = $this->get('/subscription/payment/return?gateway=gopay');
+        $response = $this->get('/subscriptions/payments/return?gateway=gopay');
         $response->assertRedirectContains('subscriptions');
     }
 
@@ -38,7 +38,7 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
     {
         $this->answerCallbacksWith(['success' => true, 'status' => 'pending']);
 
-        $response = $this->get('/subscription/payment/return?gateway=gopay');
+        $response = $this->get('/subscriptions/payments/return?gateway=gopay');
         $response->assertRedirectContains('subscriptions');
     }
 
@@ -48,7 +48,7 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
         $payments = $this->answerCallbacksWith(['success' => true, 'status' => 'completed']);
 
         $response = $this->getJson(
-            '/subscription/payment/notify?gateway=gopay&id=3000006529&order_id=12&state=PAID',
+            '/subscriptions/payments/notify?gateway=gopay&id=3000006529&order_id=12&state=PAID',
         );
         $assertionResponse = $response->assertOk();
         $assertionResponse->assertJson(['status' => 'ok']);
@@ -66,7 +66,7 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
         $this->answerCallbacksWith(['success' => false, 'error' => 'x']);
 
         // GoPay repeats a notification that does not get HTTP 200
-        $response = $this->getJson('/subscription/payment/notify?gateway=gopay&id=3000006529');
+        $response = $this->getJson('/subscriptions/payments/notify?gateway=gopay&id=3000006529');
         $response->assertStatus(503);
         $response->assertJson(['status' => 'error']);
     }
@@ -75,7 +75,9 @@ final class SubscriptionPaymentControllerCallbackTest extends TestCase
     public function notify_endpoint_refuses_a_gateway_that_is_not_a_string(): void
     {
         // The real payment service: it refuses the gateway it does not know
-        $response = $this->getJson('/subscription/payment/notify?gateway[]=gopay&id=3000006529');
+        $response = $this->getJson(
+            '/subscriptions/payments/notify?gateway[]=gopay&id=3000006529',
+        );
         $response->assertStatus(503);
         $response->assertJson(['status' => 'error']);
     }

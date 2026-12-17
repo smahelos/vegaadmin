@@ -26,7 +26,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
 
         $response = $this->get(
             route(
-                'subscriptions.payment.return',
+                'subscriptions.payments.return',
                 [
                     'gateway' => 'gopay',
                     'id' => 'GP123456789',
@@ -58,7 +58,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
 
         $response = $this->get(
             route(
-                'subscriptions.payment.return',
+                'subscriptions.payments.return',
                 [
                     'gateway' => 'gopay',
                     'id' => 'GP123456789',
@@ -76,7 +76,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     {
         $response = $this->getJson(
             route(
-                'subscriptions.payment.notify',
+                'subscriptions.payments.notify',
                 [
                     'gateway' => 'gopay',
                     'id' => 'GP123456789',
@@ -97,7 +97,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     {
         $response = $this->getJson(
             route(
-                'subscriptions.payment.notify',
+                'subscriptions.payments.notify',
                 [
                     'gateway' => 'gopay',
                     'payment_id' => 'GP123456789',
@@ -113,7 +113,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     public function payment_return_defaults_to_gopay_gateway(): void
     {
         $response = $this->get(
-            route('subscriptions.payment.return', [
+            route('subscriptions.payments.return', [
                 'id' => 'GP123456789',
                 'state' => 'PAID',
             ]),
@@ -128,7 +128,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     {
         $response = $this->get(
             route(
-                'subscriptions.payment.return',
+                'subscriptions.payments.return',
                 [
                     'gateway' => 'gopay',
                     'id' => 'GP123456789',
@@ -146,7 +146,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     {
         $response = $this->getJson(
             route(
-                'subscriptions.payment.notify',
+                'subscriptions.payments.notify',
                 [
                     'gateway' => 'invalid_gateway',
                     'payment_id' => 'GP123456789',
@@ -163,7 +163,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     {
         $response = $this->getJson(
             route(
-                'subscriptions.payment.notify',
+                'subscriptions.payments.notify',
                 [
                     'id' => 'GP123456789',
                     'state' => 'PAID',
@@ -179,7 +179,7 @@ class SubscriptionPaymentControllerFeatureTest extends TestCase
     public function payment_notify_is_not_a_post_route(): void
     {
         $response = $this->post(
-            route('subscriptions.payment.notify'),
+            route('subscriptions.payments.notify'),
             ['id' => 'GP123456789'],
         );
 

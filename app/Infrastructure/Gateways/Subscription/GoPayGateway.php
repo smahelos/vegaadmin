@@ -61,8 +61,8 @@ class GoPayGateway implements PaymentGatewayInterface
                     ],
                 ],
                 'callback' => [
-                    'return_url' => $paymentData['return_url'] ?? route('subscriptions.payment.return'),
-                    'notification_url' => $paymentData['notify_url'] ?? route('subscriptions.payment.notify'),
+                    'return_url' => $paymentData['return_url'] ?? route('subscriptions.payments.return'),
+                    'notification_url' => $paymentData['notify_url'] ?? route('subscriptions.payments.notify'),
                 ],
                 'lang' => $paymentData['lang'] ?? 'CS',
                 'payment_instruments' => $paymentData['payment_instruments'] ?? [

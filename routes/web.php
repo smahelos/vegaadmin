@@ -300,7 +300,7 @@ $registrar->group(
 
 // Subscription payment callback routes (outside locale and auth middleware). GoPay calls both with GET and the payment id; the
 // handler asks the gateway for the state, so a repeated or forged call changes nothing the gateway did not confirm
-$route = Route::get('/subscription/payment/return', [SubscriptionPaymentController::class, 'return']);
-$route->name('subscriptions.payment.return');
-$route = Route::get('/subscription/payment/notify', [SubscriptionPaymentController::class, 'notify']);
-$route->name('subscriptions.payment.notify');
+$route = Route::get('/subscriptions/payments/return', [SubscriptionPaymentController::class, 'return']);
+$route->name('subscriptions.payments.return');
+$route = Route::get('/subscriptions/payments/notify', [SubscriptionPaymentController::class, 'notify']);
+$route->name('subscriptions.payments.notify');

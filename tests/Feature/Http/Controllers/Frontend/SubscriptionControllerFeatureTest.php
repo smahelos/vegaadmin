@@ -337,11 +337,11 @@ final class SubscriptionControllerFeatureTest extends TestCase
         $initiated = $this->subscribeThroughFakeGateway();
 
         $this->assertSame(
-            route('subscriptions.payment.return'),
+            route('subscriptions.payments.return'),
             $initiated['return_url'],
         );
         $this->assertSame(
-            route('subscriptions.payment.notify'),
+            route('subscriptions.payments.notify'),
             $initiated['notify_url'],
         );
     }
@@ -391,11 +391,11 @@ final class SubscriptionControllerFeatureTest extends TestCase
         $initiated = $this->subscribeThroughFakeGateway();
 
         $this->assertSame(
-            route('subscriptions.payment.return'),
+            route('subscriptions.payments.return'),
             $initiated['return_url'],
         );
         $this->assertSame(
-            route('subscriptions.payment.notify'),
+            route('subscriptions.payments.notify'),
             $initiated['notify_url'],
         );
     }

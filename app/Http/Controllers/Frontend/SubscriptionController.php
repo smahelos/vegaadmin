@@ -66,8 +66,8 @@ final class SubscriptionController extends Controller
         int $plan,
     ): RedirectResponse {
         // Outside production the URLs may point elsewhere (a tunnel to this machine); without an override they are ours
-        $returnUrl = route('subscriptions.payment.return');
-        $notifyUrl = route('subscriptions.payment.notify');
+        $returnUrl = route('subscriptions.payments.return');
+        $notifyUrl = route('subscriptions.payments.notify');
         if (!config('services.gopay.production')) {
             $returnUrl = config('services.gopay.test_return_url') ?: $returnUrl;
             $notifyUrl = config('services.gopay.test_notify_url') ?: $notifyUrl;

@@ -17,7 +17,7 @@ Labels are in `lang/*/subscriptions.php`: the plans under `plans`, the features 
 
 ## Use cases
 
-Commands in `app/Application/Subscription/Commands/`, queries in `app/Application/Subscription/Queries/`. The frontend uses `Frontend\SubscriptionController` (`subscriptions.*` routes) and `Frontend\SubscriptionPaymentController` (`subscriptions.payment.return`, `subscriptions.payment.notify`); the admin uses `Admin\SubscriptionCrudController`.
+Commands in `app/Application/Subscription/Commands/`, queries in `app/Application/Subscription/Queries/`. The frontend uses `Frontend\SubscriptionController` (`subscriptions.*` routes) and `Frontend\SubscriptionPaymentController` (`subscriptions.payments.return`, `subscriptions.payments.notify`); the admin uses `Admin\SubscriptionCrudController`.
 
 | Use case | Frontend | Admin | Access |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Reference data without use cases, written by Backpack through the model: plans (
 | Return and notify URLs | `SubscriptionController::subscribe()`; outside production `GOPAY_TEST_RETURN_URL` and `GOPAY_TEST_NOTIFY_URL` replace them (`config/services.php`, `gopay`) |
 | Pending subscription | `SubscribeHandler`: refuses a second active subscription (`ActiveSubscriptionExistsException`), stores a `PENDING` subscription at the plan's price |
 | Gateway payment | `SubscriptionPaymentService::processSubscriptionPayment()` stores a `pending` subscription payment and calls `PaymentGatewayInterface::createPayment()` from `GatewayRegistryInterface`; the customer is redirected to the gateway's URL. A refused payment deletes the subscription again |
-| Callback | GoPay calls `GET /subscription/payment/return` (the customer) and `GET /subscription/payment/notify` (server to server) with the payment id; both run `HandlePaymentCallback` with `Actor::anonymous()` |
+| Callback | GoPay calls `GET /subscriptions/payments/return` (the customer) and `GET /subscriptions/payments/notify` (server to server) with the payment id; both run `HandlePaymentCallback` with `Actor::anonymous()` |
 | State | `SubscriptionPaymentService::handlePaymentCallback()`: `GoPayGateway::processPaymentReturn()` asks GoPay for the state (`verifyPayment()`); under a lock of the payment (`findByGatewayPaymentIdForUpdate()`) the status is stored, and the first `completed` activates the subscription |
 | Activation | `activateById()` sets `ACTIVE` with the start now and the end from `BillingPeriod::end()` and the plan's interval |
 | Answer | `notify` answers 200 after processing and 503 on any failure, so GoPay repeats it; `return` redirects with a flash message |
